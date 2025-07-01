@@ -78,6 +78,300 @@ export class MemStorage implements IStorage {
     this.vehicles = new Map();
     this.routes = new Map();
     this.currentId = 1;
+    
+    // Populate with sample data based on the Google Sheet fields
+    this.populateSampleData();
+  }
+
+  private populateSampleData() {
+    // Create sample trip
+    const sampleTrip: Trip = {
+      id: 1,
+      name: "Summer 2024 Southwest Adventure",
+      description: "14-day journey through Arizona, Utah, and Colorado exploring national parks and scenic destinations",
+      startDate: "2024-06-15",
+      endDate: "2024-06-29",
+      totalMiles: 2847,
+      estimatedBudget: 3250
+    };
+    this.trips.set(1, sampleTrip);
+
+    // Create sample campgrounds
+    const sampleCampgrounds: Campground[] = [
+      {
+        id: 1,
+        tripId: 1,
+        name: "Red Rock State Park",
+        location: "Sedona, AZ",
+        checkInDate: "2024-06-15",
+        checkOutDate: "2024-06-17",
+        siteNumber: "42",
+        pricePerNight: 35,
+        status: "confirmed",
+        amenities: ["Full Hookups", "Wi-Fi", "Dump Station"],
+        petFriendly: true,
+        hasHookups: true,
+        hasWifi: true,
+        hasLaundry: false
+      },
+      {
+        id: 2,
+        tripId: 1,
+        name: "Mather Campground",
+        location: "Grand Canyon National Park, AZ",
+        checkInDate: "2024-06-17",
+        checkOutDate: "2024-06-20",
+        siteNumber: "87",
+        pricePerNight: 18,
+        status: "confirmed",
+        amenities: ["No Hookups", "Restrooms", "Showers"],
+        petFriendly: false,
+        hasHookups: false,
+        hasWifi: false,
+        hasLaundry: true
+      },
+      {
+        id: 3,
+        tripId: 1,
+        name: "Watchman Campground",
+        location: "Zion National Park, UT",
+        checkInDate: "2024-06-20",
+        checkOutDate: "2024-06-23",
+        siteNumber: "123",
+        pricePerNight: 30,
+        status: "pending",
+        amenities: ["Electrical Hookups", "Water", "Restrooms"],
+        petFriendly: true,
+        hasHookups: true,
+        hasWifi: false,
+        hasLaundry: false
+      }
+    ];
+    sampleCampgrounds.forEach(campground => this.campgrounds.set(campground.id, campground));
+
+    // Create sample itinerary days
+    const sampleItineraryDays: ItineraryDay[] = [
+      {
+        id: 1,
+        tripId: 1,
+        dayNumber: 1,
+        date: "2024-06-15",
+        location: "Phoenix, AZ to Sedona, AZ",
+        description: "Departure day - drive to Sedona and settle into Red Rock State Park",
+        miles: 115,
+        driveTime: "2h 30m",
+        campgroundId: 1
+      },
+      {
+        id: 2,
+        tripId: 1,
+        dayNumber: 2,
+        date: "2024-06-16",
+        location: "Sedona, AZ",
+        description: "Explore red rock formations, Cathedral Rock Trail, and local attractions",
+        miles: 25,
+        driveTime: "1h 0m",
+        campgroundId: 1
+      },
+      {
+        id: 3,
+        tripId: 1,
+        dayNumber: 3,
+        date: "2024-06-17",
+        location: "Sedona, AZ to Grand Canyon, AZ",
+        description: "Travel to Grand Canyon South Rim, setup at Mather Campground",
+        miles: 95,
+        driveTime: "2h 15m",
+        campgroundId: 2
+      },
+      {
+        id: 4,
+        tripId: 1,
+        dayNumber: 4,
+        date: "2024-06-18",
+        location: "Grand Canyon, AZ",
+        description: "Full day exploring Grand Canyon - Bright Angel Trail and Rim Trail",
+        miles: 15,
+        driveTime: "0h 45m",
+        campgroundId: 2
+      },
+      {
+        id: 5,
+        tripId: 1,
+        dayNumber: 5,
+        date: "2024-06-19",
+        location: "Grand Canyon, AZ",
+        description: "Visitor Center, IMAX theater, and sunset viewing at Hopi Point",
+        miles: 20,
+        driveTime: "1h 0m",
+        campgroundId: 2
+      }
+    ];
+    sampleItineraryDays.forEach(day => this.itineraryDays.set(day.id, day));
+
+    // Create sample activities
+    const sampleActivities: Activity[] = [
+      {
+        id: 1,
+        tripId: 1,
+        dayId: 2,
+        name: "Cathedral Rock Trail",
+        location: "Sedona, AZ",
+        description: "Moderate 1.2 mile hike with stunning red rock views and vortex sites",
+        category: "hiking",
+        time: "9:00 AM",
+        duration: "2-3 hours",
+        cost: 5,
+        rating: 4.6,
+        petFriendly: true,
+        difficulty: "moderate"
+      },
+      {
+        id: 2,
+        tripId: 1,
+        dayId: 4,
+        name: "Bright Angel Trail",
+        location: "Grand Canyon, AZ",
+        description: "1.5 mile rest house hike into the canyon with incredible views",
+        category: "hiking",
+        time: "7:00 AM",
+        duration: "3-4 hours",
+        cost: 0,
+        rating: 4.8,
+        petFriendly: false,
+        difficulty: "strenuous"
+      },
+      {
+        id: 3,
+        tripId: 1,
+        dayId: 5,
+        name: "Grand Canyon Visitor Center",
+        location: "Grand Canyon, AZ",
+        description: "Educational exhibits, IMAX theater, and park information",
+        category: "museums",
+        time: "10:00 AM",
+        duration: "1-2 hours",
+        cost: 0,
+        rating: 4.4,
+        petFriendly: false,
+        difficulty: "easy"
+      },
+      {
+        id: 4,
+        tripId: 1,
+        dayId: 2,
+        name: "Oak Creek Brewery",
+        location: "Sedona, AZ",
+        description: "Local craft brewery with red rock views and live music",
+        category: "food",
+        time: "5:00 PM",
+        duration: "2 hours",
+        cost: 25,
+        rating: 4.3,
+        petFriendly: false,
+        difficulty: "easy"
+      }
+    ];
+    sampleActivities.forEach(activity => this.activities.set(activity.id, activity));
+
+    // Create sample expenses
+    const sampleExpenses: Expense[] = [
+      {
+        id: 1,
+        tripId: 1,
+        category: "fuel",
+        amount: 127.50,
+        description: "Diesel fuel fill-up at Pilot Travel Center",
+        date: "2024-06-15",
+        location: "Phoenix, AZ"
+      },
+      {
+        id: 2,
+        tripId: 1,
+        category: "campgrounds",
+        amount: 70.00,
+        description: "Red Rock State Park - 2 nights camping fees",
+        date: "2024-06-15",
+        location: "Sedona, AZ"
+      },
+      {
+        id: 3,
+        tripId: 1,
+        category: "food",
+        amount: 45.80,
+        description: "Grocery shopping at Safeway for trip supplies",
+        date: "2024-06-15",
+        location: "Sedona, AZ"
+      },
+      {
+        id: 4,
+        tripId: 1,
+        category: "activities",
+        amount: 10.00,
+        description: "Red Rock Pass for trail access",
+        date: "2024-06-16",
+        location: "Sedona, AZ"
+      },
+      {
+        id: 5,
+        tripId: 1,
+        category: "fuel",
+        amount: 89.25,
+        description: "Fuel stop before Grand Canyon",
+        date: "2024-06-17",
+        location: "Flagstaff, AZ"
+      }
+    ];
+    sampleExpenses.forEach(expense => this.expenses.set(expense.id, expense));
+
+    // Create sample vehicle
+    const sampleVehicle: Vehicle = {
+      id: 1,
+      tripId: 1,
+      type: "class-a",
+      length: 32,
+      fuelTank: 80,
+      mpg: 8.5
+    };
+    this.vehicles.set(1, sampleVehicle);
+
+    // Create sample routes
+    const sampleRoutes: Route[] = [
+      {
+        id: 1,
+        tripId: 1,
+        fromLocation: "Phoenix, AZ",
+        toLocation: "Sedona, AZ",
+        miles: 115,
+        driveTime: "2h 30m",
+        routeDescription: "Via I-17 N and AZ-179 N through scenic Oak Creek Canyon",
+        dayNumber: 1
+      },
+      {
+        id: 2,
+        tripId: 1,
+        fromLocation: "Sedona, AZ",
+        toLocation: "Grand Canyon, AZ",
+        miles: 95,
+        driveTime: "2h 15m",
+        routeDescription: "Via AZ-89A N and AZ-64 N with scenic viewpoints",
+        dayNumber: 3
+      },
+      {
+        id: 3,
+        tripId: 1,
+        fromLocation: "Grand Canyon, AZ",
+        toLocation: "Zion, UT",
+        miles: 158,
+        driveTime: "3h 45m",
+        routeDescription: "Via US-89 N and UT-9 E through Kanab",
+        dayNumber: 6
+      }
+    ];
+    sampleRoutes.forEach(route => this.routes.set(route.id, route));
+
+    // Update currentId to be higher than any sample data
+    this.currentId = 100;
   }
 
   // Trips
