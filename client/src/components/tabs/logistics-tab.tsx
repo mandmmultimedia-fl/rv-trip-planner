@@ -1,0 +1,316 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Calculator, Fuel, Route, Settings } from "lucide-react";
+import type { Vehicle, Route as RouteType } from "@shared/schema";
+
+interface LogisticsTabProps {
+  tripId: number;
+}
+
+export default function LogisticsTab({ tripId }: LogisticsTabProps) {
+  const [gasPrice, setGasPrice] = useState("3.85");
+  const [totalMiles, setTotalMiles] = useState("2847");
+  const [vehicleType, setVehicleType] = useState("class-a");
+  const [vehicleLength, setVehicleLength] = useState("32");
+  const [fuelTank, setFuelTank] = useState("80");
+  const [mpg, setMpg] = useState("8.5");
+
+  const { data: vehicles = [] } = useQuery<Vehicle[]>({
+    queryKey: [`/api/trips/${tripId}/vehicles`],
+    enabled: !!tripId,
+  });
+
+  const { data: routes = [] } = useQuery<RouteType[]>({
+    queryKey: [`/api/trips/${tripId}/routes`],
+    enabled: !!tripId,
+  });
+
+  const calculateFuelCost = () => {
+    const miles = parseFloat(totalMiles);
+    const price = parseFloat(gasPrice);
+    const efficiency = parseFloat(mpg);
+    
+    if (miles && price && efficiency) {
+      const gallons = miles / efficiency;
+      const cost = gallons * price;
+      const costPerMile = cost / miles;
+      
+      return {
+        gallons: Math.round(gallons),
+        cost: Math.round(cost),
+        costPerMile: costPerMile.toFixed(2)
+      };
+    }
+    
+    return { gallons: 0, cost: 0, costPerMile: "0.00" };
+  };
+
+  const fuelCalculation = calculateFuelCost();
+
+  // Sample route data if none in database
+  const sampleRoutes = routes.length > 0 ? routes : [
+    {
+      id: 1,
+      tripId,
+      fromLocation: "Phoenix, AZ",
+      toLocation: "Sedona, AZ",
+      miles: 115,
+      driveTime: "2h 30m",
+      routeDescription: "Via I-17 N and AZ-179 N",
+      dayNumber: 1
+    },
+    {
+      id: 2,
+      tripId,
+      fromLocation: "Sedona, AZ",
+      toLocation: "Grand Canyon, AZ",
+      miles: 95,
+      driveTime: "2h 15m",
+      routeDescription: "Via AZ-89A N and AZ-64 N",
+      dayNumber: 2
+    },
+    {
+      id: 3,
+      tripId,
+      fromLocation: "Grand Canyon, AZ",
+      toLocation: "Zion, UT",
+      miles: 158,
+      driveTime: "3h 45m",
+      routeDescription: "Via US-89 N and UT-9 E",
+      dayNumber: 3
+    }
+  ];
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      {/* Route Planning */}
+      <div>
+        <h3 className="text-xl font-semibold text-gray-900 mb-4">Route & Transportation</h3>
+        
+        {/* Vehicle Information */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Settings className="w-5 h-5 mr-2" />
+              Vehicle Details
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="rv-type">RV Type</Label>
+                <Select value={vehicleType} onValueChange={setVehicleType}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="class-a">Class A Motorhome</SelectItem>
+                    <SelectItem value="class-b">Class B Motorhome</SelectItem>
+                    <SelectItem value="class-c">Class C Motorhome</SelectItem>
+                    <SelectItem value="travel-trailer">Travel Trailer</SelectItem>
+                    <SelectItem value="fifth-wheel">Fifth Wheel</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="length">Length (ft)</Label>
+                <Input
+                  id="length"
+                  type="number"
+                  value={vehicleLength}
+                  onChange={(e) => setVehicleLength(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="fuel-tank">Fuel Tank (gal)</Label>
+                <Input
+                  id="fuel-tank"
+                  type="number"
+                  value={fuelTank}
+                  onChange={(e) => setFuelTank(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="mpg">MPG</Label>
+                <Input
+                  id="mpg"
+                  type="number"
+                  step="0.1"
+                  value={mpg}
+                  onChange={(e) => setMpg(e.target.value)}
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Route Segments */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Route className="w-5 h-5 mr-2" />
+              Route Segments
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {sampleRoutes.map((route, index) => (
+                <div key={route.id || index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div>
+                    <div className="font-medium">{route.fromLocation} → {route.toLocation}</div>
+                    <div className="text-sm text-gray-600">{route.routeDescription}</div>
+                  </div>
+                  <div className="text-right text-sm">
+                    <div className="font-medium">{route.miles} mi</div>
+                    <div className="text-gray-600">{route.driveTime}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Fuel & Costs */}
+      <div>
+        <h3 className="text-xl font-semibold text-gray-900 mb-4">Fuel & Cost Calculator</h3>
+        
+        {/* Fuel Calculator */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Fuel className="w-5 h-5 mr-2" />
+              Fuel Cost Estimation
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="gas-price">Current Gas Price</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2 text-gray-500">$</span>
+                    <Input
+                      id="gas-price"
+                      type="number"
+                      step="0.01"
+                      className="pl-8"
+                      value={gasPrice}
+                      onChange={(e) => setGasPrice(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="total-miles">Total Miles</Label>
+                  <Input
+                    id="total-miles"
+                    type="number"
+                    value={totalMiles}
+                    onChange={(e) => setTotalMiles(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <Card className="bg-gradient-to-r from-sunset to-earth text-white">
+                <CardContent className="p-4">
+                  <h5 className="font-semibold mb-2">Fuel Cost Breakdown</h5>
+                  <div className="space-y-1 text-sm">
+                    <div className="flex justify-between">
+                      <span>Gallons Needed:</span>
+                      <span>{fuelCalculation.gallons} gal</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Estimated Fuel Cost:</span>
+                      <span>${fuelCalculation.cost}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Cost per Mile:</span>
+                      <span>${fuelCalculation.costPerMile}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Button className="w-full bg-forest hover:bg-forest/90 text-white">
+                <Calculator className="w-4 h-4 mr-2" />
+                Recalculate Costs
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Travel Preferences */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Travel Preferences</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <Label>Max Driving Hours/Day</Label>
+                <Select defaultValue="4">
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="4">4 hours</SelectItem>
+                    <SelectItem value="6">6 hours</SelectItem>
+                    <SelectItem value="8">8 hours</SelectItem>
+                    <SelectItem value="10">10 hours</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Route Preferences</Label>
+                <RadioGroup defaultValue="scenic" className="mt-2">
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="scenic" id="scenic" />
+                    <Label htmlFor="scenic" className="text-sm">Scenic routes preferred</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="fastest" id="fastest" />
+                    <Label htmlFor="fastest" className="text-sm">Fastest routes preferred</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="efficient" id="efficient" />
+                    <Label htmlFor="efficient" className="text-sm">Most fuel efficient</Label>
+                  </div>
+                </RadioGroup>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Avoid</Label>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="tolls" />
+                    <Label htmlFor="tolls" className="text-sm">Tolls</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="highways" />
+                    <Label htmlFor="highways" className="text-sm">Highways</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="bridges" defaultChecked />
+                    <Label htmlFor="bridges" className="text-sm">Low Bridges</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="grades" />
+                    <Label htmlFor="grades" className="text-sm">Steep Grades</Label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

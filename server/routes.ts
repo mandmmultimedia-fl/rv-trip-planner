@@ -1,0 +1,315 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { 
+  insertTripSchema, insertCampgroundSchema, insertItineraryDaySchema,
+  insertActivitySchema, insertExpenseSchema, insertVehicleSchema, insertRouteSchema
+} from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Trip routes
+  app.get("/api/trips", async (req, res) => {
+    try {
+      const trips = await storage.getAllTrips();
+      res.json(trips);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch trips" });
+    }
+  });
+
+  app.get("/api/trips/:id", async (req, res) => {
+    try {
+      const trip = await storage.getTrip(parseInt(req.params.id));
+      if (!trip) {
+        return res.status(404).json({ error: "Trip not found" });
+      }
+      res.json(trip);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch trip" });
+    }
+  });
+
+  app.post("/api/trips", async (req, res) => {
+    try {
+      const validatedData = insertTripSchema.parse(req.body);
+      const trip = await storage.createTrip(validatedData);
+      res.status(201).json(trip);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid trip data" });
+    }
+  });
+
+  app.put("/api/trips/:id", async (req, res) => {
+    try {
+      const validatedData = insertTripSchema.partial().parse(req.body);
+      const trip = await storage.updateTrip(parseInt(req.params.id), validatedData);
+      if (!trip) {
+        return res.status(404).json({ error: "Trip not found" });
+      }
+      res.json(trip);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid trip data" });
+    }
+  });
+
+  // Campground routes
+  app.get("/api/trips/:tripId/campgrounds", async (req, res) => {
+    try {
+      const campgrounds = await storage.getCampgroundsByTrip(parseInt(req.params.tripId));
+      res.json(campgrounds);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch campgrounds" });
+    }
+  });
+
+  app.post("/api/campgrounds", async (req, res) => {
+    try {
+      const validatedData = insertCampgroundSchema.parse(req.body);
+      const campground = await storage.createCampground(validatedData);
+      res.status(201).json(campground);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid campground data" });
+    }
+  });
+
+  app.put("/api/campgrounds/:id", async (req, res) => {
+    try {
+      const validatedData = insertCampgroundSchema.partial().parse(req.body);
+      const campground = await storage.updateCampground(parseInt(req.params.id), validatedData);
+      if (!campground) {
+        return res.status(404).json({ error: "Campground not found" });
+      }
+      res.json(campground);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid campground data" });
+    }
+  });
+
+  app.delete("/api/campgrounds/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteCampground(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ error: "Campground not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete campground" });
+    }
+  });
+
+  // Itinerary routes
+  app.get("/api/trips/:tripId/itinerary", async (req, res) => {
+    try {
+      const days = await storage.getItineraryDaysByTrip(parseInt(req.params.tripId));
+      res.json(days);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch itinerary" });
+    }
+  });
+
+  app.post("/api/itinerary", async (req, res) => {
+    try {
+      const validatedData = insertItineraryDaySchema.parse(req.body);
+      const day = await storage.createItineraryDay(validatedData);
+      res.status(201).json(day);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid itinerary data" });
+    }
+  });
+
+  app.put("/api/itinerary/:id", async (req, res) => {
+    try {
+      const validatedData = insertItineraryDaySchema.partial().parse(req.body);
+      const day = await storage.updateItineraryDay(parseInt(req.params.id), validatedData);
+      if (!day) {
+        return res.status(404).json({ error: "Itinerary day not found" });
+      }
+      res.json(day);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid itinerary data" });
+    }
+  });
+
+  app.delete("/api/itinerary/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteItineraryDay(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ error: "Itinerary day not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete itinerary day" });
+    }
+  });
+
+  // Activity routes
+  app.get("/api/trips/:tripId/activities", async (req, res) => {
+    try {
+      const activities = await storage.getActivitiesByTrip(parseInt(req.params.tripId));
+      res.json(activities);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch activities" });
+    }
+  });
+
+  app.post("/api/activities", async (req, res) => {
+    try {
+      const validatedData = insertActivitySchema.parse(req.body);
+      const activity = await storage.createActivity(validatedData);
+      res.status(201).json(activity);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid activity data" });
+    }
+  });
+
+  app.put("/api/activities/:id", async (req, res) => {
+    try {
+      const validatedData = insertActivitySchema.partial().parse(req.body);
+      const activity = await storage.updateActivity(parseInt(req.params.id), validatedData);
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+      res.json(activity);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid activity data" });
+    }
+  });
+
+  app.delete("/api/activities/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteActivity(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete activity" });
+    }
+  });
+
+  // Expense routes
+  app.get("/api/trips/:tripId/expenses", async (req, res) => {
+    try {
+      const expenses = await storage.getExpensesByTrip(parseInt(req.params.tripId));
+      res.json(expenses);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch expenses" });
+    }
+  });
+
+  app.post("/api/expenses", async (req, res) => {
+    try {
+      const validatedData = insertExpenseSchema.parse(req.body);
+      const expense = await storage.createExpense(validatedData);
+      res.status(201).json(expense);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid expense data" });
+    }
+  });
+
+  app.put("/api/expenses/:id", async (req, res) => {
+    try {
+      const validatedData = insertExpenseSchema.partial().parse(req.body);
+      const expense = await storage.updateExpense(parseInt(req.params.id), validatedData);
+      if (!expense) {
+        return res.status(404).json({ error: "Expense not found" });
+      }
+      res.json(expense);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid expense data" });
+    }
+  });
+
+  app.delete("/api/expenses/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteExpense(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ error: "Expense not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete expense" });
+    }
+  });
+
+  // Vehicle routes
+  app.get("/api/trips/:tripId/vehicles", async (req, res) => {
+    try {
+      const vehicles = await storage.getVehiclesByTrip(parseInt(req.params.tripId));
+      res.json(vehicles);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch vehicles" });
+    }
+  });
+
+  app.post("/api/vehicles", async (req, res) => {
+    try {
+      const validatedData = insertVehicleSchema.parse(req.body);
+      const vehicle = await storage.createVehicle(validatedData);
+      res.status(201).json(vehicle);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid vehicle data" });
+    }
+  });
+
+  app.put("/api/vehicles/:id", async (req, res) => {
+    try {
+      const validatedData = insertVehicleSchema.partial().parse(req.body);
+      const vehicle = await storage.updateVehicle(parseInt(req.params.id), validatedData);
+      if (!vehicle) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+      res.json(vehicle);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid vehicle data" });
+    }
+  });
+
+  // Route routes
+  app.get("/api/trips/:tripId/routes", async (req, res) => {
+    try {
+      const routes = await storage.getRoutesByTrip(parseInt(req.params.tripId));
+      res.json(routes);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch routes" });
+    }
+  });
+
+  app.post("/api/routes", async (req, res) => {
+    try {
+      const validatedData = insertRouteSchema.parse(req.body);
+      const route = await storage.createRoute(validatedData);
+      res.status(201).json(route);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid route data" });
+    }
+  });
+
+  // Weather API
+  app.get("/api/weather/:location", async (req, res) => {
+    try {
+      const location = req.params.location;
+      const apiKey = process.env.WEATHER_API_KEY || process.env.OPENWEATHER_API_KEY;
+      
+      if (!apiKey) {
+        return res.status(500).json({ error: "Weather API key not configured" });
+      }
+
+      const response = await fetch(
+        `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(location)}&appid=${apiKey}&units=imperial`
+      );
+
+      if (!response.ok) {
+        return res.status(response.status).json({ error: "Failed to fetch weather data" });
+      }
+
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch weather data" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

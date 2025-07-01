@@ -1,0 +1,107 @@
+# RV Trip Planner
+
+## Overview
+
+The RV Trip Planner is a comprehensive web application designed to help RV enthusiasts plan, organize, and manage their travel adventures. The application provides tools for itinerary planning, campground reservations, activity management, budget tracking, weather monitoring, and logistics coordination.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack Query (React Query) for server state management
+- **UI Framework**: Radix UI components with shadcn/ui design system
+- **Styling**: Tailwind CSS with custom RV-themed color palette
+- **Build Tool**: Vite for fast development and optimized production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **API Pattern**: RESTful API design
+- **Database ORM**: Drizzle ORM for type-safe database operations
+- **Database**: PostgreSQL (configured for Neon serverless)
+- **Session Management**: Express sessions with PostgreSQL store
+
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL with Drizzle ORM
+- **Schema Location**: Shared schema definitions in `/shared/schema.ts`
+- **Migration Strategy**: Drizzle Kit for database migrations
+- **Connection**: Neon serverless PostgreSQL for cloud deployment
+
+## Key Components
+
+### Database Schema
+The application uses a relational database with the following core entities:
+- **Trips**: Main trip records with dates, budget, and metadata
+- **Campgrounds**: Campground reservations with amenities and pricing
+- **Itinerary Days**: Daily travel plans with locations and activities
+- **Activities**: Planned activities linked to trips and specific days
+- **Expenses**: Budget tracking with categories and trip association
+- **Vehicles**: RV specifications and logistics information
+- **Routes**: Travel route planning and navigation data
+
+### Frontend Components
+- **Trip Header**: Overview component displaying trip summary and statistics
+- **Tabbed Interface**: Six main sections (Itinerary, Campgrounds, Logistics, Activities, Weather, Budget)
+- **Responsive Design**: Mobile-optimized with collapsible navigation
+- **Form Handling**: React Hook Form with Zod validation
+- **Toast Notifications**: User feedback system for actions
+
+### API Structure
+RESTful endpoints organized by resource:
+- `/api/trips` - Trip CRUD operations
+- `/api/campgrounds` - Campground management
+- `/api/activities` - Activity planning
+- `/api/expenses` - Budget tracking
+- `/api/vehicles` - RV information
+- `/api/routes` - Route planning
+
+## Data Flow
+
+1. **Client Requests**: React components make API calls using TanStack Query
+2. **Server Processing**: Express routes handle requests and validate data using Zod schemas
+3. **Database Operations**: Drizzle ORM executes type-safe database queries
+4. **Response Handling**: Data is returned to client and cached by React Query
+5. **UI Updates**: Components automatically re-render with fresh data
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: Neon PostgreSQL driver for serverless environments
+- **drizzle-orm**: Type-safe ORM for database operations
+- **@tanstack/react-query**: Server state management and caching
+- **@radix-ui/***: Headless UI components for accessibility
+- **wouter**: Lightweight routing library
+- **zod**: Runtime type validation and schema definition
+
+### Development Tools
+- **Vite**: Build tool with HMR and optimized bundling
+- **TypeScript**: Static type checking and enhanced development experience
+- **Tailwind CSS**: Utility-first CSS framework
+- **ESBuild**: Fast JavaScript bundler for production builds
+
+## Deployment Strategy
+
+### Development Environment
+- **Development Server**: Vite dev server with Express API proxy
+- **Hot Module Replacement**: Enabled for rapid development iteration
+- **Error Handling**: Runtime error overlay for debugging
+
+### Production Build
+- **Frontend**: Vite builds optimized static assets to `/dist/public`
+- **Backend**: ESBuild bundles server code to `/dist/index.js`
+- **Deployment**: Single-artifact deployment with static file serving
+
+### Environment Configuration
+- **Database**: Configured via `DATABASE_URL` environment variable
+- **Session Storage**: PostgreSQL-backed session store using `connect-pg-simple`
+- **CORS**: Configured for cross-origin requests in development
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## Changelog
+
+Changelog:
+- July 01, 2025. Initial setup

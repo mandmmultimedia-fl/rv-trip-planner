@@ -1,0 +1,136 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "wouter";
+import TripHeader from "@/components/trip-header";
+import ItineraryTab from "@/components/tabs/itinerary-tab";
+import CampgroundsTab from "@/components/tabs/campgrounds-tab";
+import LogisticsTab from "@/components/tabs/logistics-tab";
+import ActivitiesTab from "@/components/tabs/activities-tab";
+import WeatherTab from "@/components/tabs/weather-tab";
+import BudgetTab from "@/components/tabs/budget-tab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Menu } from "lucide-react";
+
+export default function TripPlanner() {
+  const { id } = useParams();
+  const tripId = id ? parseInt(id) : 1; // Default to trip 1 for demo
+
+  const { data: trip, isLoading } = useQuery({
+    queryKey: [`/api/trips/${tripId}`],
+    enabled: !!tripId,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-forest"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white shadow-md sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-3">
+              <Construction className="h-8 w-8 text-forest" />
+              <h1 className="text-2xl font-bold text-gray-900">RV Trip Planner</h1>
+            </div>
+            <nav className="hidden md:flex space-x-8">
+              <a href="#" className="text-gray-700 hover:text-forest transition-colors">Dashboard</a>
+              <a href="#" className="text-gray-700 hover:text-forest transition-colors">My Trips</a>
+              <a href="#" className="text-gray-700 hover:text-forest transition-colors">Saved Places</a>
+              <a href="#" className="text-gray-700 hover:text-forest transition-colors">Profile</a>
+            </nav>
+            <button className="md:hidden text-gray-700">
+              <Menu className="h-6 w-6" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <TripHeader tripId={tripId} />
+
+        {/* Navigation Tabs */}
+        <div className="bg-white rounded-lg shadow-md">
+          <Tabs defaultValue="itinerary" className="w-full">
+            <TabsList className="grid w-full grid-cols-6 bg-transparent border-b rounded-none h-auto p-0">
+              <TabsTrigger 
+                value="itinerary" 
+                className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+              >
+                <Construction className="h-4 w-4" />
+                <span className="hidden sm:inline">Itinerary</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="campgrounds"
+                className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+              >
+                <MapPin className="h-4 w-4" />
+                <span className="hidden sm:inline">Campgrounds</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="logistics"
+                className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+              >
+                <Truck className="h-4 w-4" />
+                <span className="hidden sm:inline">Logistics</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="activities"
+                className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+              >
+                <Mountain className="h-4 w-4" />
+                <span className="hidden sm:inline">Activities</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="weather"
+                className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+              >
+                <CloudSun className="h-4 w-4" />
+                <span className="hidden sm:inline">Weather</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="budget"
+                className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+              >
+                <Calculator className="h-4 w-4" />
+                <span className="hidden sm:inline">Budget</span>
+              </TabsTrigger>
+            </TabsList>
+
+            <div className="p-6">
+              <TabsContent value="itinerary">
+                <ItineraryTab tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="campgrounds">
+                <CampgroundsTab tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="logistics">
+                <LogisticsTab tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="activities">
+                <ActivitiesTab tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="weather">
+                <WeatherTab tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="budget">
+                <BudgetTab tripId={tripId} />
+              </TabsContent>
+            </div>
+          </Tabs>
+        </div>
+      </main>
+    </div>
+  );
+}
