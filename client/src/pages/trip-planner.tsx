@@ -9,8 +9,9 @@ import ActivitiesTab from "@/components/tabs/activities-tab";
 import WeatherTab from "@/components/tabs/weather-tab";
 import BudgetTab from "@/components/tabs/budget-tab";
 import MaintenanceTab from "@/components/tabs/maintenance-tab";
+import RoutesTab from "@/components/tabs/routes-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Menu } from "lucide-react";
+import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Route, Menu } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -59,7 +60,7 @@ export default function TripPlanner() {
         {/* Navigation Tabs */}
         <div className="bg-white rounded-lg shadow-md">
           <Tabs defaultValue="itinerary" className="w-full">
-            <TabsList className="grid w-full grid-cols-7 bg-transparent border-b rounded-none h-auto p-0">
+            <TabsList className="grid w-full grid-cols-8 bg-transparent border-b rounded-none h-auto p-0">
               <TabsTrigger 
                 value="itinerary" 
                 className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"

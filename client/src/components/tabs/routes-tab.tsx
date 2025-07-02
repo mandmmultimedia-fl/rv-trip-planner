@@ -1,0 +1,369 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Plus, MapPin, Navigation, DollarSign, Clock, Fuel, Route as RouteIcon, AlertTriangle } from "lucide-react";
+import { insertRouteSchema } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import type { Route, Vehicle } from "@shared/schema";
+
+interface RoutesTabProps {
+  tripId: number;
+}
+
+export default function RoutesTab({ tripId }: RoutesTabProps) {
+  const queryClient = useQueryClient();
+  const [showAddDialog, setShowAddDialog] = useState(false);
+
+  const { data: routes = [], isLoading } = useQuery<Route[]>({
+    queryKey: [`/api/trips/${tripId}/routes`]
+  });
+
+  const { data: vehicles = [] } = useQuery<Vehicle[]>({
+    queryKey: [`/api/trips/${tripId}/vehicles`]
+  });
+
+  const addRouteMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/routes', data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/routes`] });
+      setShowAddDialog(false);
+    },
+  });
+
+  const form = useForm({
+    resolver: zodResolver(insertRouteSchema.extend({
+      miles: insertRouteSchema.shape.miles.optional(),
+      estimatedFuelCost: insertRouteSchema.shape.miles.optional()
+    })),
+    defaultValues: {
+      tripId,
+      fromLocation: "",
+      toLocation: "",
+      miles: undefined,
+      driveTime: "",
+      routeDescription: "",
+      dayNumber: undefined,
+    }
+  });
+
+  const calculateFuelCost = (miles: number, mpg: number, fuelPrice: number = 3.85) => {
+    return (miles / mpg * fuelPrice).toFixed(2);
+  };
+
+  const calculateDriveTime = (miles: number, avgSpeed: number = 55) => {
+    const hours = miles / avgSpeed;
+    const wholeHours = Math.floor(hours);
+    const minutes = Math.round((hours - wholeHours) * 60);
+    return `${wholeHours}h ${minutes}m`;
+  };
+
+  const onSubmit = (data: any) => {
+    // Auto-calculate drive time if miles provided
+    if (data.miles && !data.driveTime) {
+      data.driveTime = calculateDriveTime(data.miles);
+    }
+    addRouteMutation.mutate(data);
+  };
+
+  const getTotalMiles = () => {
+    return routes.reduce((total, route) => total + (route.miles || 0), 0);
+  };
+
+  const getTotalFuelCost = () => {
+    const primaryVehicle = vehicles.find(v => v.type === "motorhome" || v.type === "travel-trailer") || vehicles[0];
+    if (!primaryVehicle?.mpg) return 0;
+    
+    return routes.reduce((total, route) => {
+      if (route.miles) {
+        return total + parseFloat(calculateFuelCost(route.miles, primaryVehicle.mpg!));
+      }
+      return total;
+    }, 0);
+  };
+
+  const getDrivingDays = () => {
+    return new Set(routes.map(r => r.dayNumber).filter(Boolean)).size;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-forest"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Route Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Miles</CardTitle>
+            <Navigation className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{getTotalMiles().toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">Across all routes</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Estimated Fuel Cost</CardTitle>
+            <Fuel className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">${getTotalFuelCost().toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">Based on current prices</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Driving Days</CardTitle>
+            <Clock className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{getDrivingDays()}</div>
+            <p className="text-xs text-muted-foreground">Travel days planned</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Avg Daily Miles</CardTitle>
+            <RouteIcon className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {getDrivingDays() > 0 ? Math.round(getTotalMiles() / getDrivingDays()) : 0}
+            </div>
+            <p className="text-xs text-muted-foreground">Miles per driving day</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* RV Driving Tips Alert */}
+      {getTotalMiles() > 0 && (
+        <Alert>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>
+            <strong>RV Driving Tips:</strong> Plan for 6-8 hours max driving per day. 
+            Take breaks every 2 hours. Check weather and road conditions for large vehicles.
+            {getTotalMiles() / getDrivingDays() > 400 && (
+              <span className="text-amber-600 font-medium"> Your daily average exceeds recommended limits.</span>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Routes List */}
+      <div className="flex justify-between items-center">
+        <h3 className="text-lg font-semibold">Route Plan</h3>
+        <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Route
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Add New Route</DialogTitle>
+              <DialogDescription>
+                Plan a driving segment for your trip
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="fromLocation"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>From Location</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Phoenix, AZ" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="toLocation"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>To Location</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Flagstaff, AZ" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="miles"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Miles</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            placeholder="150"
+                            value={field.value || ""}
+                            onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="dayNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Day Number</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            placeholder="1"
+                            value={field.value || ""}
+                            onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="driveTime"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Drive Time (optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="2h 30m" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="routeDescription"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Route Notes</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Take I-17 North. Avoid downtown Phoenix. Check for construction."
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex justify-end space-x-2">
+                  <Button type="button" variant="outline" onClick={() => setShowAddDialog(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={addRouteMutation.isPending}>
+                    {addRouteMutation.isPending ? 'Adding...' : 'Add Route'}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {routes.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <RouteIcon className="h-12 w-12 text-gray-400 mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No Routes Planned</h3>
+            <p className="text-gray-500 text-center mb-4">
+              Start planning your route by adding driving segments
+            </p>
+            <Button onClick={() => setShowAddDialog(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add First Route
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {routes
+            .sort((a, b) => (a.dayNumber || 0) - (b.dayNumber || 0))
+            .map((route) => {
+              const primaryVehicle = vehicles.find(v => v.type === "motorhome" || v.type === "travel-trailer") || vehicles[0];
+              const estimatedFuelCost = route.miles && primaryVehicle?.mpg ? 
+                calculateFuelCost(route.miles, primaryVehicle.mpg) : null;
+
+              return (
+                <Card key={route.id}>
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle className="flex items-center space-x-2">
+                          <MapPin className="h-5 w-5 text-forest" />
+                          <span>{route.fromLocation} → {route.toLocation}</span>
+                        </CardTitle>
+                        <CardDescription>
+                          {route.dayNumber && <Badge variant="outline" className="mr-2">Day {route.dayNumber}</Badge>}
+                          {route.miles && (
+                            <span className="text-sm text-gray-600">
+                              {route.miles} miles • {route.driveTime || calculateDriveTime(route.miles)}
+                            </span>
+                          )}
+                        </CardDescription>
+                      </div>
+                      {estimatedFuelCost && (
+                        <div className="text-right">
+                          <div className="text-lg font-semibold text-green-600">
+                            ${estimatedFuelCost}
+                          </div>
+                          <div className="text-xs text-gray-500">fuel cost</div>
+                        </div>
+                      )}
+                    </div>
+                  </CardHeader>
+                  {route.routeDescription && (
+                    <CardContent>
+                      <p className="text-sm text-gray-600">{route.routeDescription}</p>
+                    </CardContent>
+                  )}
+                </Card>
+              );
+            })}
+        </div>
+      )}
+    </div>
+  );
+}
