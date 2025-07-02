@@ -93,8 +93,8 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
     const vehicleData = {
       type: vehicleType,
       length: parseInt(vehicleLength) || 0,
-      fuelTank: vehicleType !== "travel-trailer" ? (parseInt(fuelTank) || 0) : 0,
-      mpg: parseFloat(mpg) || 0, // For travel trailers, this represents tow vehicle MPG
+      fuelTank: (vehicleType !== "travel-trailer" && vehicleType !== "fifth-wheel") ? (parseInt(fuelTank) || 0) : 0,
+      mpg: parseFloat(mpg) || 0, // For travel trailers and fifth wheels, this represents tow vehicle MPG
     };
     
     saveVehicleMutation.mutate(vehicleData);
@@ -197,7 +197,7 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
                 />
               </div>
               {/* Only show fuel tank and MPG for motorized vehicles */}
-              {vehicleType !== "travel-trailer" && (
+              {vehicleType !== "travel-trailer" && vehicleType !== "fifth-wheel" && (
                 <>
                   <div>
                     <Label htmlFor="fuel-tank">Fuel Tank (gal)</Label>
@@ -222,12 +222,12 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
               )}
             </div>
 
-            {/* Tow Vehicle Details for Travel Trailers */}
-            {vehicleType === "travel-trailer" && (
+            {/* Tow Vehicle Details for Travel Trailers and Fifth Wheels */}
+            {(vehicleType === "travel-trailer" || vehicleType === "fifth-wheel") && (
               <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
                 <h4 className="font-semibold text-blue-900 mb-3">Tow Vehicle Details</h4>
                 <p className="text-sm text-blue-700 mb-3">
-                  Since travel trailers don't have engines, please provide your tow vehicle specifications for fuel calculations.
+                  Since {vehicleType === "travel-trailer" ? "travel trailers" : "fifth wheels"} don't have engines, please provide your tow vehicle specifications for fuel calculations.
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
