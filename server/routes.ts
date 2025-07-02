@@ -286,6 +286,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Real-time campground availability routes
+  app.post("/api/campgrounds/search-availability", async (req, res) => {
+    try {
+      const searchParams: AvailabilitySearchParams = {
+        location: req.body.location || '',
+        checkInDate: req.body.checkInDate || '',
+        checkOutDate: req.body.checkOutDate || '',
+        rvLength: req.body.rvLength,
+        amenities: req.body.amenities || []
+      };
+
+      if (!searchParams.location || !searchParams.checkInDate || !searchParams.checkOutDate) {
+        return res.status(400).json({ error: "Location, check-in date, and check-out date are required" });
+      }
+
+      const results = await availabilityService.searchAvailability(searchParams);
+      res.json(results);
+    } catch (error) {
+      console.error('Availability search error:', error);
+      res.status(500).json({ error: "Failed to search campground availability" });
+    }
+  });
+
+  app.get("/api/campgrounds/:facilityId/details", async (req, res) => {
+    try {
+      const facilityId = req.params.facilityId;
+      const details = await availabilityService.getCampgroundDetails(facilityId);
+      
+      if (!details) {
+        return res.status(404).json({ error: "Campground not found" });
+      }
+      
+      res.json(details);
+    } catch (error) {
+      console.error('Campground details error:', error);
+      res.status(500).json({ error: "Failed to fetch campground details" });
+    }
+  });
+
   // Weather API
   app.get("/api/weather/:location", async (req, res) => {
     try {

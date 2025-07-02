@@ -7,7 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Calendar, MapPin, DollarSign, Dog, Wifi, Car, Search } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Plus, Calendar, MapPin, DollarSign, Dog, Wifi, Car, Search, Clock, Users, ExternalLink, RefreshCw } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { Campground } from "@shared/schema";
 
@@ -15,11 +17,39 @@ interface CampgroundsTabProps {
   tripId: number;
 }
 
+interface AvailabilityResult {
+  facilityId: string;
+  name: string;
+  location: string;
+  availabilityStatus: 'available' | 'unavailable' | 'limited' | 'unknown';
+  availableUnits: number;
+  totalUnits: number;
+  pricePerNight: number;
+  amenities: string[];
+  petFriendly: boolean;
+  hasHookups: boolean;
+  hasWifi: boolean;
+  hasLaundry: boolean;
+  minStayLength: number;
+  maxStayLength: number;
+  reservationUrl: string;
+  lastChecked: string;
+}
+
 export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
   const queryClient = useQueryClient();
   const [searchLocation, setSearchLocation] = useState("");
   const [checkIn, setCheckIn] = useState("2024-06-15");
   const [checkOut, setCheckOut] = useState("2024-06-17");
+  const [rvLength, setRvLength] = useState<number>(32);
+  const [searchResults, setSearchResults] = useState<AvailabilityResult[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchFilters, setSearchFilters] = useState({
+    hookups: false,
+    pets: false,
+    wifi: false,
+    laundry: false
+  });
 
   const { data: campgrounds = [], isLoading } = useQuery<Campground[]>({
     queryKey: [`/api/trips/${tripId}/campgrounds`],
@@ -36,6 +66,75 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
     },
   });
 
+  const searchAvailabilityMutation = useMutation({
+    mutationFn: async (searchParams: {
+      location: string;
+      checkInDate: string;
+      checkOutDate: string;
+      rvLength?: number;
+      amenities?: string[];
+    }) => {
+      const response = await apiRequest("POST", "/api/campgrounds/search-availability", searchParams);
+      return response.json();
+    },
+    onSuccess: (data: AvailabilityResult[]) => {
+      setSearchResults(data);
+      setIsSearching(false);
+    },
+    onError: (error) => {
+      console.error('Search failed:', error);
+      setIsSearching(false);
+    },
+  });
+
+  const handleSearchAvailability = () => {
+    if (!searchLocation || !checkIn || !checkOut) {
+      return;
+    }
+
+    setIsSearching(true);
+    const amenities = [];
+    if (searchFilters.hookups) amenities.push('hookups');
+    if (searchFilters.pets) amenities.push('pets');
+    if (searchFilters.wifi) amenities.push('wifi');
+    if (searchFilters.laundry) amenities.push('laundry');
+
+    searchAvailabilityMutation.mutate({
+      location: searchLocation,
+      checkInDate: checkIn,
+      checkOutDate: checkOut,
+      rvLength,
+      amenities
+    });
+  };
+
+  const addFromAvailability = (result: AvailabilityResult) => {
+    const campgroundData = {
+      tripId,
+      name: result.name,
+      location: result.location,
+      checkInDate: checkIn,
+      checkOutDate: checkOut,
+      status: 'pending',
+      pricePerNight: result.pricePerNight,
+      petFriendly: result.petFriendly,
+      hasHookups: result.hasHookups,
+      hasWifi: result.hasWifi,
+      hasLaundry: result.hasLaundry,
+      amenities: result.amenities,
+      externalId: result.facilityId,
+      availabilityStatus: result.availabilityStatus,
+      lastChecked: result.lastChecked,
+      availableUnits: result.availableUnits,
+      totalUnits: result.totalUnits,
+      minStayLength: result.minStayLength,
+      maxStayLength: result.maxStayLength,
+      reservationUrl: result.reservationUrl
+    };
+
+    addCampgroundMutation.mutate(campgroundData);
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'confirmed':
@@ -47,6 +146,30 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
+  };
+
+  const getAvailabilityBadge = (status: string, availableUnits: number, totalUnits: number) => {
+    switch (status) {
+      case 'available':
+        return <Badge className="bg-green-100 text-green-800">Available ({availableUnits}/{totalUnits})</Badge>;
+      case 'limited':
+        return <Badge className="bg-orange-100 text-orange-800">Limited ({availableUnits}/{totalUnits})</Badge>;
+      case 'unavailable':
+        return <Badge className="bg-red-100 text-red-800">Fully Booked</Badge>;
+      default:
+        return <Badge variant="secondary">Unknown</Badge>;
+    }
+  };
+
+  const formatLastChecked = (timestamp: string) => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diffMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
+    
+    if (diffMinutes < 1) return 'Just now';
+    if (diffMinutes < 60) return `${diffMinutes}m ago`;
+    if (diffMinutes < 1440) return `${Math.floor(diffMinutes / 60)}h ago`;
+    return date.toLocaleDateString();
   };
 
   const getAmenityBadges = (campground: Campground) => {
@@ -211,34 +334,181 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
               </div>
 
               <div>
-                <Label className="text-sm font-medium">Amenities</Label>
+                <Label htmlFor="rvLength">RV Length (feet)</Label>
+                <Input
+                  id="rvLength"
+                  type="number"
+                  placeholder="32"
+                  value={rvLength}
+                  onChange={(e) => setRvLength(parseInt(e.target.value) || 32)}
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Required Amenities</Label>
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   <div className="flex items-center space-x-2">
-                    <Checkbox id="hookups" />
+                    <Checkbox 
+                      id="hookups" 
+                      checked={searchFilters.hookups}
+                      onCheckedChange={(checked) => 
+                        setSearchFilters(prev => ({ ...prev, hookups: !!checked }))
+                      }
+                    />
                     <Label htmlFor="hookups" className="text-sm">Full Hookups</Label>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Checkbox id="pets" />
+                    <Checkbox 
+                      id="pets" 
+                      checked={searchFilters.pets}
+                      onCheckedChange={(checked) => 
+                        setSearchFilters(prev => ({ ...prev, pets: !!checked }))
+                      }
+                    />
                     <Label htmlFor="pets" className="text-sm">Pet Friendly</Label>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Checkbox id="wifi" />
+                    <Checkbox 
+                      id="wifi" 
+                      checked={searchFilters.wifi}
+                      onCheckedChange={(checked) => 
+                        setSearchFilters(prev => ({ ...prev, wifi: !!checked }))
+                      }
+                    />
                     <Label htmlFor="wifi" className="text-sm">Wi-Fi</Label>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Checkbox id="laundry" />
+                    <Checkbox 
+                      id="laundry" 
+                      checked={searchFilters.laundry}
+                      onCheckedChange={(checked) => 
+                        setSearchFilters(prev => ({ ...prev, laundry: !!checked }))
+                      }
+                    />
                     <Label htmlFor="laundry" className="text-sm">Laundry</Label>
                   </div>
                 </div>
               </div>
 
-              <Button className="w-full bg-forest hover:bg-forest/90 text-white">
-                <Search className="w-4 h-4 mr-2" />
-                Search Campgrounds
+              <Button 
+                className="w-full bg-forest hover:bg-forest/90 text-white"
+                onClick={handleSearchAvailability}
+                disabled={isSearching || !searchLocation || !checkIn || !checkOut}
+              >
+                {isSearching ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                    Searching Live Availability...
+                  </>
+                ) : (
+                  <>
+                    <Search className="w-4 h-4 mr-2" />
+                    Search Live Availability
+                  </>
+                )}
               </Button>
             </div>
           </CardContent>
         </Card>
+
+        {/* Real-time Search Results */}
+        {searchResults.length > 0 && (
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Clock className="w-5 h-5 mr-2" />
+                Live Availability Results
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {searchResults.map((result) => (
+                  <div key={result.facilityId} className="border rounded-lg p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <h4 className="font-semibold text-gray-900">{result.name}</h4>
+                        <p className="text-gray-600 flex items-center">
+                          <MapPin className="w-4 h-4 mr-1" />
+                          {result.location}
+                        </p>
+                      </div>
+                      {getAvailabilityBadge(result.availabilityStatus, result.availableUnits, result.totalUnits)}
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-3">
+                      <div className="flex items-center">
+                        <DollarSign className="w-4 h-4 mr-1" />
+                        ${result.pricePerNight}/night
+                      </div>
+                      <div className="flex items-center">
+                        <Users className="w-4 h-4 mr-1" />
+                        {result.availableUnits} of {result.totalUnits} sites
+                      </div>
+                      <div className="flex items-center">
+                        <Clock className="w-4 h-4 mr-1" />
+                        Updated {formatLastChecked(result.lastChecked)}
+                      </div>
+                      <div className="flex items-center">
+                        {result.petFriendly ? (
+                          <>
+                            <Dog className="w-4 h-4 mr-1" />
+                            Pet Friendly
+                          </>
+                        ) : (
+                          <>
+                            <Dog className="w-4 h-4 mr-1 opacity-30" />
+                            No Pets
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2 flex-wrap mb-3">
+                      {result.hasHookups && <Badge className="bg-blue-100 text-blue-800">Full Hookups</Badge>}
+                      {result.hasWifi && <Badge className="bg-green-100 text-green-800">Wi-Fi</Badge>}
+                      {result.hasLaundry && <Badge className="bg-purple-100 text-purple-800">Laundry</Badge>}
+                      {result.amenities.slice(0, 3).map((amenity, index) => (
+                        <Badge key={index} variant="outline">{amenity}</Badge>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex space-x-2">
+                        <Button
+                          size="sm"
+                          className="bg-forest hover:bg-forest/90 text-white"
+                          onClick={() => addFromAvailability(result)}
+                          disabled={result.availabilityStatus === 'unavailable'}
+                        >
+                          <Plus className="w-4 h-4 mr-1" />
+                          Add to Trip
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => window.open(result.reservationUrl, '_blank')}
+                        >
+                          <ExternalLink className="w-4 h-4 mr-1" />
+                          Reserve Now
+                        </Button>
+                      </div>
+                      
+                      {result.availabilityStatus === 'unavailable' && (
+                        <div className="flex-1 ml-4">
+                          <Alert>
+                            <AlertDescription className="text-sm">
+                              Fully booked for selected dates. Try different dates or check for cancellations.
+                            </AlertDescription>
+                          </Alert>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Reservation Summary */}
         <Card className="bg-gradient-to-r from-sky to-forest text-white">
