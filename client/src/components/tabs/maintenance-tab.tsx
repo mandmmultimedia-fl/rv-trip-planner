@@ -16,7 +16,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertMaintenanceItemSchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import type { MaintenanceItem } from "@shared/schema";
+import type { MaintenanceItem, Vehicle } from "@shared/schema";
 
 interface MaintenanceTabProps {
   tripId: number;
@@ -26,23 +26,20 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
   const queryClient = useQueryClient();
   const [showAddDialog, setShowAddDialog] = useState(false);
 
-  const { data: maintenanceItems = [], isLoading } = useQuery({
-    queryKey: ['/api/trips', tripId, 'maintenance'],
-    queryFn: () => apiRequest(`/api/trips/${tripId}/maintenance`)
+  const { data: maintenanceItems = [], isLoading } = useQuery<MaintenanceItem[]>({
+    queryKey: [`/api/trips/${tripId}/maintenance`]
   });
 
-  const { data: dueItems = [] } = useQuery({
-    queryKey: ['/api/trips', tripId, 'maintenance', 'due'],
-    queryFn: () => apiRequest(`/api/trips/${tripId}/maintenance/due`)
+  const { data: dueItems = [] } = useQuery<MaintenanceItem[]>({
+    queryKey: [`/api/trips/${tripId}/maintenance/due`]
   });
 
-  const { data: vehicles = [] } = useQuery({
-    queryKey: ['/api/trips', tripId, 'vehicles'],
-    queryFn: () => apiRequest(`/api/trips/${tripId}/vehicles`)
+  const { data: vehicles = [] } = useQuery<Vehicle[]>({
+    queryKey: [`/api/trips/${tripId}/vehicles`]
   });
 
   const addMaintenanceMutation = useMutation({
-    mutationFn: (data: any) => apiRequest('/api/maintenance', 'POST', data),
+    mutationFn: (data: any) => apiRequest('POST', '/api/maintenance', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/trips', tripId, 'maintenance'] });
       setShowAddDialog(false);
@@ -50,11 +47,7 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
   });
 
   const updateMaintenanceMutation = useMutation({
-    mutationFn: ({ id, ...data }: any) => apiRequest(`/api/maintenance/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-      headers: { 'Content-Type': 'application/json' },
-    }),
+    mutationFn: ({ id, ...data }: any) => apiRequest('PATCH', `/api/maintenance/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/trips', tripId, 'maintenance'] });
     },
@@ -66,7 +59,7 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
     })),
     defaultValues: {
       tripId,
-      vehicleId: vehicles[0]?.id || 1,
+      vehicleId: (vehicles as any[])[0]?.id || 1,
       type: "",
       name: "",
       category: "engine",
