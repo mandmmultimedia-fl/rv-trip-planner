@@ -172,6 +172,16 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
     return date.toLocaleDateString();
   };
 
+  const getSourceBadge = (facilityId: string) => {
+    if (facilityId.startsWith('koa-')) {
+      return <Badge className="bg-orange-100 text-orange-800">KOA</Badge>;
+    } else if (facilityId.startsWith('recgov-')) {
+      return <Badge className="bg-blue-100 text-blue-800">Recreation.gov</Badge>;
+    } else {
+      return <Badge className="bg-green-100 text-green-800">State Park</Badge>;
+    }
+  };
+
   const getAmenityBadges = (campground: Campground) => {
     const badges = [];
     
@@ -426,7 +436,10 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
                   <div key={result.facilityId} className="border rounded-lg p-4">
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <h4 className="font-semibold text-gray-900">{result.name}</h4>
+                        <div className="flex items-center space-x-2 mb-1">
+                          <h4 className="font-semibold text-gray-900">{result.name}</h4>
+                          {getSourceBadge(result.facilityId)}
+                        </div>
                         <p className="text-gray-600 flex items-center">
                           <MapPin className="w-4 h-4 mr-1" />
                           {result.location}

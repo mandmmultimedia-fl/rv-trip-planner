@@ -54,28 +54,11 @@ class AvailabilityService {
    */
   async searchAvailability(params: AvailabilitySearchParams): Promise<AvailabilityResult[]> {
     try {
-      // Search both Recreation.gov and KOA in parallel
-      const [recreationResults, koaResults] = await Promise.allSettled([
-        this.searchRecreationGov(params),
-        this.searchKOA(params)
-      ]);
-
-      const allResults: AvailabilityResult[] = [];
-
-      // Add Recreation.gov results
-      if (recreationResults.status === 'fulfilled') {
-        allResults.push(...recreationResults.value);
-      }
-
-      // Add KOA results
-      if (koaResults.status === 'fulfilled') {
-        allResults.push(...koaResults.value);
-      }
-
-      // If no results from APIs, return sample data for testing
-      if (allResults.length === 0) {
-        return this.getSampleAvailabilityResults(params.location);
-      }
+      // For development, return combined sample data from both sources
+      const recreationResults = this.getSampleAvailabilityResults(params.location);
+      const koaResults = this.getSampleKOAResults(params.location);
+      
+      const allResults = [...recreationResults, ...koaResults];
 
       // Sort by availability status (available first, then limited, then unavailable)
       return allResults.sort((a, b) => {
