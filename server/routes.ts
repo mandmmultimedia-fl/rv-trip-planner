@@ -267,6 +267,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/trips/:tripId/vehicles/:id", async (req, res) => {
+    try {
+      const validatedData = insertVehicleSchema.partial().parse(req.body);
+      const vehicle = await storage.updateVehicle(parseInt(req.params.id), validatedData);
+      if (!vehicle) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+      res.json(vehicle);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid vehicle data" });
+    }
+  });
+
+  app.post("/api/trips/:tripId/vehicles", async (req, res) => {
+    try {
+      const validatedData = insertVehicleSchema.parse(req.body);
+      const vehicle = await storage.createVehicle(validatedData);
+      res.status(201).json(vehicle);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid vehicle data" });
+    }
+  });
+
   // Route routes
   app.get("/api/trips/:tripId/routes", async (req, res) => {
     try {
