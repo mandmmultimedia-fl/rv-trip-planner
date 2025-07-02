@@ -5,6 +5,7 @@ import {
   insertTripSchema, insertCampgroundSchema, insertItineraryDaySchema,
   insertActivitySchema, insertExpenseSchema, insertVehicleSchema, insertRouteSchema
 } from "@shared/schema";
+import { availabilityService, type AvailabilitySearchParams } from "./services/availability";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Trip routes

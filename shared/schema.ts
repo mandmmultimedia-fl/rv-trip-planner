@@ -27,6 +27,15 @@ export const campgrounds = pgTable("campgrounds", {
   hasHookups: boolean("has_hookups").default(false),
   hasWifi: boolean("has_wifi").default(false),
   hasLaundry: boolean("has_laundry").default(false),
+  // Real-time availability fields
+  externalId: text("external_id"), // Recreation.gov facility ID
+  availabilityStatus: text("availability_status"), // 'available', 'unavailable', 'limited', 'unknown'
+  lastChecked: text("last_checked"), // ISO timestamp
+  availableUnits: integer("available_units"),
+  totalUnits: integer("total_units"),
+  minStayLength: integer("min_stay_length"),
+  maxStayLength: integer("max_stay_length"),
+  reservationUrl: text("reservation_url"),
 });
 
 export const itineraryDays = pgTable("itinerary_days", {
