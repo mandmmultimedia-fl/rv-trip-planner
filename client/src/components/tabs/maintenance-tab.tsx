@@ -42,11 +42,7 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
   });
 
   const addMaintenanceMutation = useMutation({
-    mutationFn: (data: any) => apiRequest('/api/maintenance', {
-      method: 'POST',
-      body: JSON.stringify(data),
-      headers: { 'Content-Type': 'application/json' },
-    }),
+    mutationFn: (data: any) => apiRequest('/api/maintenance', 'POST', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/trips', tripId, 'maintenance'] });
       setShowAddDialog(false);
@@ -73,17 +69,17 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
       vehicleId: vehicles[0]?.id || 1,
       type: "",
       name: "",
-      category: "",
+      category: "engine",
       intervalType: "both",
-      intervalMiles: null,
-      intervalMonths: null,
+      intervalMiles: undefined,
+      intervalMonths: undefined,
       lastServiceDate: "",
-      lastServiceMileage: null,
+      lastServiceMileage: undefined,
       nextServiceDate: "",
-      nextServiceMileage: null,
+      nextServiceMileage: undefined,
       status: "upcoming",
       priority: "medium",
-      estimatedCost: null,
+      estimatedCost: undefined,
       notes: "",
       isRecurring: true
     }
@@ -246,7 +242,7 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
                           <Input 
                             type="number" 
                             placeholder="5000"
-                            {...field}
+                            value={field.value || ""}
                             onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
                           />
                         </FormControl>
@@ -265,7 +261,7 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
                           <Input 
                             type="number" 
                             placeholder="6"
-                            {...field}
+                            value={field.value || ""}
                             onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
                           />
                         </FormControl>
@@ -286,7 +282,7 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
                           type="number" 
                           step="0.01"
                           placeholder="150.00"
-                          {...field}
+                          value={field.value || ""}
                           onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : null)}
                         />
                       </FormControl>
