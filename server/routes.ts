@@ -327,6 +327,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Weather API
+  // Maintenance Items routes
+  app.get("/api/trips/:tripId/maintenance", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.tripId);
+      const items = await storage.getMaintenanceItemsByTrip(tripId);
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch maintenance items" });
+    }
+  });
+
+  app.get("/api/trips/:tripId/maintenance/due", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.tripId);
+      const items = await storage.getDueMaintenanceItems(tripId);
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch due maintenance items" });
+    }
+  });
+
+  app.get("/api/vehicles/:vehicleId/maintenance", async (req, res) => {
+    try {
+      const vehicleId = parseInt(req.params.vehicleId);
+      const items = await storage.getMaintenanceItemsByVehicle(vehicleId);
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch vehicle maintenance items" });
+    }
+  });
+
+  app.post("/api/maintenance", async (req, res) => {
+    try {
+      const item = insertMaintenanceItemSchema.parse(req.body);
+      const newItem = await storage.createMaintenanceItem(item);
+      res.status(201).json(newItem);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid maintenance item data" });
+    }
+  });
+
+  app.patch("/api/maintenance/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      const updatedItem = await storage.updateMaintenanceItem(id, updates);
+      if (!updatedItem) {
+        return res.status(404).json({ error: "Maintenance item not found" });
+      }
+      res.json(updatedItem);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update maintenance item" });
+    }
+  });
+
+  app.delete("/api/maintenance/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteMaintenanceItem(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Maintenance item not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete maintenance item" });
+    }
+  });
+
   app.get("/api/weather/:location", async (req, res) => {
     try {
       const location = req.params.location;

@@ -8,8 +8,9 @@ import LogisticsTab from "@/components/tabs/logistics-tab";
 import ActivitiesTab from "@/components/tabs/activities-tab";
 import WeatherTab from "@/components/tabs/weather-tab";
 import BudgetTab from "@/components/tabs/budget-tab";
+import MaintenanceTab from "@/components/tabs/maintenance-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Menu } from "lucide-react";
+import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Menu } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -58,7 +59,7 @@ export default function TripPlanner() {
         {/* Navigation Tabs */}
         <div className="bg-white rounded-lg shadow-md">
           <Tabs defaultValue="itinerary" className="w-full">
-            <TabsList className="grid w-full grid-cols-6 bg-transparent border-b rounded-none h-auto p-0">
+            <TabsList className="grid w-full grid-cols-7 bg-transparent border-b rounded-none h-auto p-0">
               <TabsTrigger 
                 value="itinerary" 
                 className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
@@ -101,6 +102,13 @@ export default function TripPlanner() {
                 <Calculator className="h-4 w-4" />
                 <span className="hidden sm:inline">Budget</span>
               </TabsTrigger>
+              <TabsTrigger 
+                value="maintenance"
+                className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+              >
+                <Wrench className="h-4 w-4" />
+                <span className="hidden sm:inline">Maintenance</span>
+              </TabsTrigger>
             </TabsList>
 
             <div className="p-6">
@@ -126,6 +134,10 @@ export default function TripPlanner() {
               
               <TabsContent value="budget">
                 <BudgetTab tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="maintenance">
+                <MaintenanceTab tripId={tripId} />
               </TabsContent>
             </div>
           </Tabs>
