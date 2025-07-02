@@ -39,17 +39,25 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
   });
 
   const addMaintenanceMutation = useMutation({
-    mutationFn: (data: any) => apiRequest('POST', '/api/maintenance', data),
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/maintenance', data);
+      return response.json();
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/trips', tripId, 'maintenance'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/maintenance`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/maintenance/due`] });
       setShowAddDialog(false);
     },
   });
 
   const updateMaintenanceMutation = useMutation({
-    mutationFn: ({ id, ...data }: any) => apiRequest('PATCH', `/api/maintenance/${id}`, data),
+    mutationFn: async ({ id, ...data }: any) => {
+      const response = await apiRequest('PATCH', `/api/maintenance/${id}`, data);
+      return response.json();
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/trips', tripId, 'maintenance'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/maintenance`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/maintenance/due`] });
     },
   });
 
@@ -59,7 +67,7 @@ export default function MaintenanceTab({ tripId }: MaintenanceTabProps) {
     })),
     defaultValues: {
       tripId,
-      vehicleId: (vehicles as any[])[0]?.id || 1,
+      vehicleId: vehicles[0]?.id || 1,
       type: "",
       name: "",
       category: "engine",
