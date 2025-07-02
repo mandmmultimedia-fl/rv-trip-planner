@@ -33,6 +33,21 @@
   --stone: hsl(0, 0%, 62%);
 }
 
+/* Tab icon styling */
+[data-state="active"] svg {
+  color: hsl(142, 76%, 36%) !important;
+}
+
+/* Ensure icons are visible */
+.lucide {
+  display: inline-block !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
 .dark {
   --background: hsl(240, 10%, 3.9%);
   --foreground: hsl(0, 0%, 98%);
