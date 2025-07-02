@@ -129,26 +129,77 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
                   onChange={(e) => setVehicleLength(e.target.value)}
                 />
               </div>
-              <div>
-                <Label htmlFor="fuel-tank">Fuel Tank (gal)</Label>
-                <Input
-                  id="fuel-tank"
-                  type="number"
-                  value={fuelTank}
-                  onChange={(e) => setFuelTank(e.target.value)}
-                />
-              </div>
-              <div>
-                <Label htmlFor="mpg">MPG</Label>
-                <Input
-                  id="mpg"
-                  type="number"
-                  step="0.1"
-                  value={mpg}
-                  onChange={(e) => setMpg(e.target.value)}
-                />
-              </div>
+              {/* Only show fuel tank and MPG for motorized vehicles */}
+              {vehicleType !== "travel-trailer" && (
+                <>
+                  <div>
+                    <Label htmlFor="fuel-tank">Fuel Tank (gal)</Label>
+                    <Input
+                      id="fuel-tank"
+                      type="number"
+                      value={fuelTank}
+                      onChange={(e) => setFuelTank(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="mpg">MPG</Label>
+                    <Input
+                      id="mpg"
+                      type="number"
+                      step="0.1"
+                      value={mpg}
+                      onChange={(e) => setMpg(e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
             </div>
+
+            {/* Tow Vehicle Details for Travel Trailers */}
+            {vehicleType === "travel-trailer" && (
+              <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <h4 className="font-semibold text-blue-900 mb-3">Tow Vehicle Details</h4>
+                <p className="text-sm text-blue-700 mb-3">
+                  Since travel trailers don't have engines, please provide your tow vehicle specifications for fuel calculations.
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="tow-fuel-tank">Tow Vehicle Fuel Tank (gal)</Label>
+                    <Input
+                      id="tow-fuel-tank"
+                      type="number"
+                      value={fuelTank}
+                      onChange={(e) => setFuelTank(e.target.value)}
+                      placeholder="e.g., 26"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="tow-mpg">Tow Vehicle MPG (while towing)</Label>
+                    <Input
+                      id="tow-mpg"
+                      type="number"
+                      step="0.1"
+                      value={mpg}
+                      onChange={(e) => setMpg(e.target.value)}
+                      placeholder="e.g., 12.5"
+                    />
+                  </div>
+                  <div className="col-span-2">
+                    <Label htmlFor="tow-vehicle-type">Tow Vehicle Type</Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select tow vehicle type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pickup-truck">Pickup Truck</SelectItem>
+                        <SelectItem value="suv">SUV</SelectItem>
+                        <SelectItem value="van">Van</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 
