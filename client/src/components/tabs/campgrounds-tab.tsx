@@ -11,11 +11,9 @@ import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Plus, Calendar, MapPin, DollarSign, Dog, Wifi, Car, Search, Clock, Users, ExternalLink, RefreshCw } from "lucide-react";
-import { DateRange } from "react-date-range";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { apiRequest } from "@/lib/queryClient";
 import type { Campground } from "@shared/schema";
-import 'react-date-range/dist/styles.css';
-import 'react-date-range/dist/theme/default.css';
 
 interface CampgroundsTabProps {
   tripId: number;
@@ -43,17 +41,13 @@ interface AvailabilityResult {
 export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
   const queryClient = useQueryClient();
   const [searchLocation, setSearchLocation] = useState("");
-  const [dateRange, setDateRange] = useState([
-    {
-      startDate: new Date('2024-06-15'),
-      endDate: new Date('2024-06-17'),
-      key: 'selection'
-    }
-  ]);
+  const [checkInDate, setCheckInDate] = useState<Date>(new Date('2024-06-15'));
+  const [checkOutDate, setCheckOutDate] = useState<Date>(new Date('2024-06-17'));
   const [rvLength, setRvLength] = useState<number>(32);
   const [searchResults, setSearchResults] = useState<AvailabilityResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showCheckInPicker, setShowCheckInPicker] = useState(false);
+  const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
   const [searchFilters, setSearchFilters] = useState({
     hookups: false,
     pets: false,
@@ -98,8 +92,8 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
   });
 
   const handleSearchAvailability = () => {
-    const checkInDate = dateRange[0].startDate?.toISOString().split('T')[0];
-    const checkOutDate = dateRange[0].endDate?.toISOString().split('T')[0];
+    const checkInDateStr = checkInDate.toISOString().split('T')[0];
+    const checkOutDateStr = checkOutDate.toISOString().split('T')[0];
     
     if (!searchLocation || !checkInDate || !checkOutDate) {
       return;
@@ -114,23 +108,23 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
 
     searchAvailabilityMutation.mutate({
       location: searchLocation,
-      checkInDate,
-      checkOutDate,
+      checkInDate: checkInDateStr,
+      checkOutDate: checkOutDateStr,
       rvLength,
       amenities
     });
   };
 
   const addFromAvailability = (result: AvailabilityResult) => {
-    const checkInDate = dateRange[0].startDate?.toISOString().split('T')[0];
-    const checkOutDate = dateRange[0].endDate?.toISOString().split('T')[0];
+    const checkInDateStr = checkInDate.toISOString().split('T')[0];
+    const checkOutDateStr = checkOutDate.toISOString().split('T')[0];
     
     const campgroundData = {
       tripId,
       name: result.name,
       location: result.location,
-      checkInDate: checkInDate || '',
-      checkOutDate: checkOutDate || '',
+      checkInDate: checkInDateStr,
+      checkOutDate: checkOutDateStr,
       status: 'pending',
       pricePerNight: result.pricePerNight,
       petFriendly: result.petFriendly,
@@ -338,48 +332,69 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
                 />
               </div>
               
-              <div>
-                <Label>Check-in & Check-out Dates</Label>
-                <Popover open={showDatePicker} onOpenChange={setShowDatePicker}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start text-left font-normal"
-                      onClick={() => setShowDatePicker(true)}
-                    >
-                      <Calendar className="mr-2 h-4 w-4" />
-                      {dateRange[0].startDate && dateRange[0].endDate ? (
-                        <>
-                          {dateRange[0].startDate.toLocaleDateString()} - {dateRange[0].endDate.toLocaleDateString()}
-                        </>
-                      ) : (
-                        <span>Pick dates</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <DateRange
-                      editableDateInputs={true}
-                      onChange={(ranges: any) => setDateRange([ranges.selection])}
-                      moveRangeOnFirstSelection={false}
-                      ranges={dateRange}
-                      rangeColors={['#22c55e']}
-                      showDateDisplay={false}
-                      months={2}
-                      direction="horizontal"
-                      minDate={new Date()}
-                    />
-                    <div className="p-3 border-t">
-                      <Button 
-                        onClick={() => setShowDatePicker(false)}
-                        className="w-full"
-                        size="sm"
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Check-in Date</Label>
+                  <Popover open={showCheckInPicker} onOpenChange={setShowCheckInPicker}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
                       >
-                        Apply Dates
+                        <Calendar className="mr-2 h-4 w-4" />
+                        {checkInDate ? checkInDate.toLocaleDateString() : "Pick date"}
                       </Button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={checkInDate}
+                        onSelect={(date) => {
+                          if (date) {
+                            setCheckInDate(date);
+                            // Auto-adjust checkout if it's before checkin
+                            if (date >= checkOutDate) {
+                              const newCheckOut = new Date(date);
+                              newCheckOut.setDate(newCheckOut.getDate() + 1);
+                              setCheckOutDate(newCheckOut);
+                            }
+                          }
+                          setShowCheckInPicker(false);
+                        }}
+                        disabled={(date) => date < new Date()}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                <div>
+                  <Label>Check-out Date</Label>
+                  <Popover open={showCheckOutPicker} onOpenChange={setShowCheckOutPicker}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
+                      >
+                        <Calendar className="mr-2 h-4 w-4" />
+                        {checkOutDate ? checkOutDate.toLocaleDateString() : "Pick date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={checkOutDate}
+                        onSelect={(date) => {
+                          if (date) {
+                            setCheckOutDate(date);
+                          }
+                          setShowCheckOutPicker(false);
+                        }}
+                        disabled={(date) => date <= checkInDate}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
               </div>
 
               <div>
@@ -442,7 +457,7 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
               <Button 
                 className="w-full bg-forest hover:bg-forest/90 text-white"
                 onClick={handleSearchAvailability}
-                disabled={isSearching || !searchLocation || !dateRange[0].startDate || !dateRange[0].endDate}
+                disabled={isSearching || !searchLocation || !checkInDate || !checkOutDate}
               >
                 {isSearching ? (
                   <>
