@@ -10,8 +10,9 @@ import WeatherTab from "@/components/tabs/weather-tab";
 import BudgetTab from "@/components/tabs/budget-tab";
 import MaintenanceTab from "@/components/tabs/maintenance-tab";
 import RoutesTab from "@/components/tabs/routes-tab";
+import MapTab from "@/components/tabs/map-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Navigation, Menu } from "lucide-react";
+import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Navigation, Menu, Map } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -60,7 +61,7 @@ export default function TripPlanner() {
         {/* Navigation Tabs */}
         <div className="bg-white rounded-lg shadow-md">
           <Tabs defaultValue="itinerary" className="w-full">
-            <TabsList className="grid w-full grid-cols-8 bg-transparent border-b rounded-none h-auto p-0">
+            <TabsList className="grid w-full grid-cols-9 bg-transparent border-b rounded-none h-auto p-0">
               <TabsTrigger 
                 value="itinerary" 
                 className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
@@ -117,6 +118,13 @@ export default function TripPlanner() {
                 <Navigation className="h-4 w-4 shrink-0" />
                 <span className="text-xs sm:text-sm">Routes</span>
               </TabsTrigger>
+              <TabsTrigger 
+                value="map"
+                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+              >
+                <Map className="h-4 w-4 shrink-0" />
+                <span className="text-xs sm:text-sm">Map</span>
+              </TabsTrigger>
             </TabsList>
 
             <div className="p-6">
@@ -150,6 +158,10 @@ export default function TripPlanner() {
               
               <TabsContent value="routes">
                 <RoutesTab tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="map">
+                <MapTab tripId={tripId} />
               </TabsContent>
             </div>
           </Tabs>
