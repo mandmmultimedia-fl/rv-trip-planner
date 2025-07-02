@@ -3,7 +3,8 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
   insertTripSchema, insertCampgroundSchema, insertItineraryDaySchema,
-  insertActivitySchema, insertExpenseSchema, insertVehicleSchema, insertRouteSchema
+  insertActivitySchema, insertExpenseSchema, insertVehicleSchema, 
+  insertRouteSchema, insertMaintenanceItemSchema
 } from "@shared/schema";
 import { availabilityService, type AvailabilitySearchParams } from "./services/availability";
 

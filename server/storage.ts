@@ -77,6 +77,7 @@ export class MemStorage implements IStorage {
   private expenses: Map<number, Expense>;
   private vehicles: Map<number, Vehicle>;
   private routes: Map<number, Route>;
+  private maintenanceItems: Map<number, MaintenanceItem>;
   private currentId: number;
 
   constructor() {
@@ -87,6 +88,7 @@ export class MemStorage implements IStorage {
     this.expenses = new Map();
     this.vehicles = new Map();
     this.routes = new Map();
+    this.maintenanceItems = new Map();
     this.currentId = 1;
     
     // Populate with sample data based on the Google Sheet fields
@@ -380,6 +382,111 @@ export class MemStorage implements IStorage {
     ];
     sampleRoutes.forEach(route => this.routes.set(route.id, route));
 
+    // Create sample maintenance items
+    const sampleMaintenanceItems: MaintenanceItem[] = [
+      {
+        id: 1,
+        tripId: 1,
+        vehicleId: 1,
+        type: "oil_change",
+        name: "Engine Oil Change",
+        category: "engine",
+        intervalType: "both",
+        intervalMiles: 5000,
+        intervalMonths: 6,
+        lastServiceDate: "2024-01-15",
+        lastServiceMileage: 85000,
+        nextServiceDate: "2024-07-15",
+        nextServiceMileage: 90000,
+        status: "due",
+        priority: "high",
+        estimatedCost: 15000, // $150
+        notes: "Use full synthetic oil for better performance in desert conditions",
+        isRecurring: true
+      },
+      {
+        id: 2,
+        tripId: 1,
+        vehicleId: 1,
+        type: "tire_rotation",
+        name: "Tire Rotation & Inspection",
+        category: "tires",
+        intervalType: "mileage",
+        intervalMiles: 6000,
+        intervalMonths: null,
+        lastServiceDate: "2024-03-01",
+        lastServiceMileage: 87000,
+        nextServiceDate: null,
+        nextServiceMileage: 93000,
+        status: "upcoming",
+        priority: "medium",
+        estimatedCost: 8000, // $80
+        notes: "Check tire pressure and tread depth before long trips",
+        isRecurring: true
+      },
+      {
+        id: 3,
+        tripId: 1,
+        vehicleId: 1,
+        type: "brake_inspection",
+        name: "Brake System Inspection",
+        category: "brakes",
+        intervalType: "both",
+        intervalMiles: 12000,
+        intervalMonths: 12,
+        lastServiceDate: "2023-10-01",
+        lastServiceMileage: 78000,
+        nextServiceDate: "2024-10-01",
+        nextServiceMileage: 90000,
+        status: "overdue",
+        priority: "critical",
+        estimatedCost: 25000, // $250
+        notes: "Critical safety check - mountain driving requires good brakes",
+        isRecurring: true
+      },
+      {
+        id: 4,
+        tripId: 1,
+        vehicleId: 1,
+        type: "generator_service",
+        name: "Generator Service & Filter",
+        category: "electrical",
+        intervalType: "both",
+        intervalMiles: null,
+        intervalMonths: 6,
+        lastServiceDate: "2024-02-01",
+        lastServiceMileage: null,
+        nextServiceDate: "2024-08-01",
+        nextServiceMileage: null,
+        status: "upcoming",
+        priority: "medium",
+        estimatedCost: 12000, // $120
+        notes: "Change air filter and oil for reliable boondocking power",
+        isRecurring: true
+      },
+      {
+        id: 5,
+        tripId: 1,
+        vehicleId: 1,
+        type: "coolant_flush",
+        name: "Cooling System Flush",
+        category: "engine",
+        intervalType: "time",
+        intervalMiles: null,
+        intervalMonths: 24,
+        lastServiceDate: "2022-06-01",
+        lastServiceMileage: 75000,
+        nextServiceDate: "2024-06-01",
+        nextServiceMileage: null,
+        status: "due",
+        priority: "high",
+        estimatedCost: 18000, // $180
+        notes: "Important for desert driving - prevents overheating",
+        isRecurring: true
+      }
+    ];
+    sampleMaintenanceItems.forEach(item => this.maintenanceItems.set(item.id, item));
+
     // Update currentId to be higher than any sample data
     this.currentId = 100;
   }
@@ -580,6 +687,48 @@ export class MemStorage implements IStorage {
 
   async deleteRoute(id: number): Promise<boolean> {
     return this.routes.delete(id);
+  }
+
+  // Maintenance Items
+  async getMaintenanceItem(id: number): Promise<MaintenanceItem | undefined> {
+    return this.maintenanceItems.get(id);
+  }
+
+  async getMaintenanceItemsByTrip(tripId: number): Promise<MaintenanceItem[]> {
+    return Array.from(this.maintenanceItems.values()).filter(item => item.tripId === tripId);
+  }
+
+  async getMaintenanceItemsByVehicle(vehicleId: number): Promise<MaintenanceItem[]> {
+    return Array.from(this.maintenanceItems.values()).filter(item => item.vehicleId === vehicleId);
+  }
+
+  async getDueMaintenanceItems(tripId: number): Promise<MaintenanceItem[]> {
+    const today = new Date().toISOString().split('T')[0];
+    return Array.from(this.maintenanceItems.values()).filter(item => 
+      item.tripId === tripId && 
+      (item.status === 'due' || item.status === 'overdue' || 
+       (item.nextServiceDate && item.nextServiceDate <= today))
+    );
+  }
+
+  async createMaintenanceItem(insertItem: InsertMaintenanceItem): Promise<MaintenanceItem> {
+    const id = this.currentId++;
+    const item: MaintenanceItem = { ...insertItem, id };
+    this.maintenanceItems.set(id, item);
+    return item;
+  }
+
+  async updateMaintenanceItem(id: number, updates: Partial<InsertMaintenanceItem>): Promise<MaintenanceItem | undefined> {
+    const item = this.maintenanceItems.get(id);
+    if (!item) return undefined;
+    
+    const updated = { ...item, ...updates };
+    this.maintenanceItems.set(id, updated);
+    return updated;
+  }
+
+  async deleteMaintenanceItem(id: number): Promise<boolean> {
+    return this.maintenanceItems.delete(id);
   }
 }
 
