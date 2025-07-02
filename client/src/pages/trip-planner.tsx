@@ -110,6 +110,13 @@ export default function TripPlanner() {
                 <Wrench className="h-4 w-4" />
                 <span className="hidden sm:inline">Maintenance</span>
               </TabsTrigger>
+              <TabsTrigger 
+                value="routes"
+                className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+              >
+                <Route className="h-4 w-4" />
+                <span className="hidden sm:inline">Routes</span>
+              </TabsTrigger>
             </TabsList>
 
             <div className="p-6">
@@ -139,6 +146,10 @@ export default function TripPlanner() {
               
               <TabsContent value="maintenance">
                 <MaintenanceTab tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="routes">
+                <RoutesTab tripId={tripId} />
               </TabsContent>
             </div>
           </Tabs>
