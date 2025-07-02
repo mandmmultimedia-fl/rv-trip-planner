@@ -63,7 +63,29 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
     return (miles / mpg * fuelPrice).toFixed(2);
   };
 
-  const calculateDriveTime = (miles: number, avgSpeed: number = 55) => {
+  const calculateDriveTime = (miles: number, vehicleType?: string) => {
+    // RV-specific safe cruising speeds
+    let avgSpeed = 55; // Default for tow vehicles
+    
+    if (vehicleType) {
+      switch (vehicleType) {
+        case 'motorhome':
+          avgSpeed = 60; // Class A/B/C motorhomes
+          break;
+        case 'travel-trailer':
+          avgSpeed = 55; // Travel trailers with tow vehicle
+          break;
+        case 'fifth-wheel':
+          avgSpeed = 58; // Fifth wheels (more stable than travel trailers)
+          break;
+        case 'tow-vehicle':
+          avgSpeed = 65; // Tow vehicle alone
+          break;
+        default:
+          avgSpeed = 55;
+      }
+    }
+    
     const hours = miles / avgSpeed;
     const wholeHours = Math.floor(hours);
     const minutes = Math.round((hours - wholeHours) * 60);
@@ -73,7 +95,8 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
   const onSubmit = (data: any) => {
     // Auto-calculate drive time if miles provided
     if (data.miles && !data.driveTime) {
-      data.driveTime = calculateDriveTime(data.miles);
+      const primaryVehicle = vehicles.find(v => v.type === "motorhome" || v.type === "travel-trailer" || v.type === "fifth-wheel") || vehicles[0];
+      data.driveTime = calculateDriveTime(data.miles, primaryVehicle?.type);
     }
     addRouteMutation.mutate(data);
   };
@@ -162,10 +185,11 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
         <Alert>
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            <strong>RV Driving Tips:</strong> Plan for 6-8 hours max driving per day. 
-            Take breaks every 2 hours. Check weather and road conditions for large vehicles.
-            {getTotalMiles() / getDrivingDays() > 400 && (
-              <span className="text-amber-600 font-medium"> Your daily average exceeds recommended limits.</span>
+            <strong>RV Driving Tips:</strong> Travel trailers/5th wheels: 55-58 mph max. Motorhomes: 60-65 mph max. 
+            Plan for 6-8 hours max driving per day with breaks every 2 hours. 
+            Check bridge heights, weight limits, and weather conditions.
+            {getTotalMiles() / getDrivingDays() > 350 && (
+              <span className="text-amber-600 font-medium"> Your daily average exceeds safe RV limits (350 miles).</span>
             )}
           </AlertDescription>
         </Alert>
@@ -322,7 +346,7 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
           {routes
             .sort((a, b) => (a.dayNumber || 0) - (b.dayNumber || 0))
             .map((route) => {
-              const primaryVehicle = vehicles.find(v => v.type === "motorhome" || v.type === "travel-trailer") || vehicles[0];
+              const primaryVehicle = vehicles.find(v => v.type === "motorhome" || v.type === "travel-trailer" || v.type === "fifth-wheel") || vehicles[0];
               const estimatedFuelCost = route.miles && primaryVehicle?.mpg ? 
                 calculateFuelCost(route.miles, primaryVehicle.mpg) : null;
 
@@ -339,7 +363,7 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
                           {route.dayNumber && <Badge variant="outline" className="mr-2">Day {route.dayNumber}</Badge>}
                           {route.miles && (
                             <span className="text-sm text-gray-600">
-                              {route.miles} miles • {route.driveTime || calculateDriveTime(route.miles)}
+                              {route.miles} miles • {route.driveTime || calculateDriveTime(route.miles, primaryVehicle?.type)}
                             </span>
                           )}
                         </CardDescription>
