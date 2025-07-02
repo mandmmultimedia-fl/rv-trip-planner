@@ -9,9 +9,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Plus, Calendar, MapPin, DollarSign, Dog, Wifi, Car, Search, Clock, Users, ExternalLink, RefreshCw } from "lucide-react";
+import { DateRange } from "react-date-range";
 import { apiRequest } from "@/lib/queryClient";
 import type { Campground } from "@shared/schema";
+import 'react-date-range/dist/styles.css';
+import 'react-date-range/dist/theme/default.css';
 
 interface CampgroundsTabProps {
   tripId: number;
@@ -39,11 +43,17 @@ interface AvailabilityResult {
 export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
   const queryClient = useQueryClient();
   const [searchLocation, setSearchLocation] = useState("");
-  const [checkIn, setCheckIn] = useState("2024-06-15");
-  const [checkOut, setCheckOut] = useState("2024-06-17");
+  const [dateRange, setDateRange] = useState([
+    {
+      startDate: new Date('2024-06-15'),
+      endDate: new Date('2024-06-17'),
+      key: 'selection'
+    }
+  ]);
   const [rvLength, setRvLength] = useState<number>(32);
   const [searchResults, setSearchResults] = useState<AvailabilityResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [searchFilters, setSearchFilters] = useState({
     hookups: false,
     pets: false,
@@ -88,7 +98,10 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
   });
 
   const handleSearchAvailability = () => {
-    if (!searchLocation || !checkIn || !checkOut) {
+    const checkInDate = dateRange[0].startDate?.toISOString().split('T')[0];
+    const checkOutDate = dateRange[0].endDate?.toISOString().split('T')[0];
+    
+    if (!searchLocation || !checkInDate || !checkOutDate) {
       return;
     }
 
@@ -101,20 +114,23 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
 
     searchAvailabilityMutation.mutate({
       location: searchLocation,
-      checkInDate: checkIn,
-      checkOutDate: checkOut,
+      checkInDate,
+      checkOutDate,
       rvLength,
       amenities
     });
   };
 
   const addFromAvailability = (result: AvailabilityResult) => {
+    const checkInDate = dateRange[0].startDate?.toISOString().split('T')[0];
+    const checkOutDate = dateRange[0].endDate?.toISOString().split('T')[0];
+    
     const campgroundData = {
       tripId,
       name: result.name,
       location: result.location,
-      checkInDate: checkIn,
-      checkOutDate: checkOut,
+      checkInDate: checkInDate || '',
+      checkOutDate: checkOutDate || '',
       status: 'pending',
       pricePerNight: result.pricePerNight,
       petFriendly: result.petFriendly,
@@ -322,25 +338,48 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
                 />
               </div>
               
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="checkin">Check-in</Label>
-                  <Input
-                    id="checkin"
-                    type="date"
-                    value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="checkout">Check-out</Label>
-                  <Input
-                    id="checkout"
-                    type="date"
-                    value={checkOut}
-                    onChange={(e) => setCheckOut(e.target.value)}
-                  />
-                </div>
+              <div>
+                <Label>Check-in & Check-out Dates</Label>
+                <Popover open={showDatePicker} onOpenChange={setShowDatePicker}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start text-left font-normal"
+                      onClick={() => setShowDatePicker(true)}
+                    >
+                      <Calendar className="mr-2 h-4 w-4" />
+                      {dateRange[0].startDate && dateRange[0].endDate ? (
+                        <>
+                          {dateRange[0].startDate.toLocaleDateString()} - {dateRange[0].endDate.toLocaleDateString()}
+                        </>
+                      ) : (
+                        <span>Pick dates</span>
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <DateRange
+                      editableDateInputs={true}
+                      onChange={(ranges: any) => setDateRange([ranges.selection])}
+                      moveRangeOnFirstSelection={false}
+                      ranges={dateRange}
+                      rangeColors={['#22c55e']}
+                      showDateDisplay={false}
+                      months={2}
+                      direction="horizontal"
+                      minDate={new Date()}
+                    />
+                    <div className="p-3 border-t">
+                      <Button 
+                        onClick={() => setShowDatePicker(false)}
+                        className="w-full"
+                        size="sm"
+                      >
+                        Apply Dates
+                      </Button>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
 
               <div>
@@ -403,7 +442,7 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
               <Button 
                 className="w-full bg-forest hover:bg-forest/90 text-white"
                 onClick={handleSearchAvailability}
-                disabled={isSearching || !searchLocation || !checkIn || !checkOut}
+                disabled={isSearching || !searchLocation || !dateRange[0].startDate || !dateRange[0].endDate}
               >
                 {isSearching ? (
                   <>
