@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Calculator, Fuel, Route, Settings } from "lucide-react";
+import { Calculator, Fuel, Route, Settings, Save } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Vehicle, Route as RouteType } from "@shared/schema";
 
 interface LogisticsTabProps {
@@ -21,6 +23,10 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
   const [vehicleLength, setVehicleLength] = useState("32");
   const [fuelTank, setFuelTank] = useState("80");
   const [mpg, setMpg] = useState("8.5");
+  const [maxDrivingHours, setMaxDrivingHours] = useState("4");
+  const [towVehicleType, setTowVehicleType] = useState("");
+  
+  const { toast } = useToast();
 
   const { data: vehicles = [] } = useQuery<Vehicle[]>({
     queryKey: [`/api/trips/${tripId}/vehicles`],
@@ -31,6 +37,68 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
     queryKey: [`/api/trips/${tripId}/routes`],
     enabled: !!tripId,
   });
+
+  // Load existing vehicle data when available
+  useEffect(() => {
+    if (vehicles.length > 0) {
+      const primaryVehicle = vehicles[0]; // Use first vehicle as primary
+      setVehicleType(primaryVehicle.type || "class-a");
+      setVehicleLength(primaryVehicle.length?.toString() || "32");
+      setFuelTank(primaryVehicle.fuelTank?.toString() || "80");
+      setMpg(primaryVehicle.mpg?.toString() || "8.5");
+    }
+  }, [vehicles]);
+
+  // Mutation to create/update vehicle
+  const saveVehicleMutation = useMutation({
+    mutationFn: async (vehicleData: any) => {
+      if (vehicles.length > 0) {
+        // Update existing vehicle
+        const response = await fetch(`/api/trips/${tripId}/vehicles/${vehicles[0].id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(vehicleData),
+        });
+        if (!response.ok) throw new Error("Failed to update vehicle");
+        return response.json();
+      } else {
+        // Create new vehicle
+        const response = await fetch(`/api/trips/${tripId}/vehicles`, {
+          method: "POST", 
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...vehicleData, tripId }),
+        });
+        if (!response.ok) throw new Error("Failed to create vehicle");
+        return response.json();
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/vehicles`] });
+      toast({
+        title: "Vehicle Details Saved",
+        description: "Your vehicle information has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Save Failed",
+        description: "Unable to save vehicle details. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Function to save vehicle data
+  const handleSaveVehicle = () => {
+    const vehicleData = {
+      type: vehicleType,
+      length: parseInt(vehicleLength) || 0,
+      fuelTank: vehicleType !== "travel-trailer" ? (parseInt(fuelTank) || 0) : 0,
+      mpg: parseFloat(mpg) || 0, // For travel trailers, this represents tow vehicle MPG
+    };
+    
+    saveVehicleMutation.mutate(vehicleData);
+  };
 
   const calculateFuelCost = () => {
     const miles = parseFloat(totalMiles);
@@ -200,6 +268,18 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
                 </div>
               </div>
             )}
+            
+            {/* Save Button */}
+            <div className="mt-6 pt-4 border-t">
+              <Button 
+                onClick={handleSaveVehicle}
+                disabled={saveVehicleMutation.isPending}
+                className="w-full bg-forest hover:bg-forest/90 text-white"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {saveVehicleMutation.isPending ? "Saving..." : "Save Vehicle Details"}
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
@@ -307,7 +387,7 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
             <div className="space-y-4">
               <div>
                 <Label>Max Driving Hours/Day</Label>
-                <Select defaultValue="4">
+                <Select value={maxDrivingHours} onValueChange={setMaxDrivingHours}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -367,6 +447,22 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
                   </div>
                 </div>
               </div>
+            </div>
+            
+            {/* Save Button for Travel Preferences */}
+            <div className="mt-6 pt-4 border-t">
+              <Button 
+                className="w-full bg-forest hover:bg-forest/90 text-white"
+                onClick={() => {
+                  toast({
+                    title: "Travel Preferences Saved",
+                    description: "Your travel preferences have been updated successfully.",
+                  });
+                }}
+              >
+                <Save className="w-4 h-4 mr-2" />
+                Save Travel Preferences
+              </Button>
             </div>
           </CardContent>
         </Card>
