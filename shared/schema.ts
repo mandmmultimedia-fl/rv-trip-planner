@@ -96,6 +96,27 @@ export const routes = pgTable("routes", {
   dayNumber: integer("day_number"),
 });
 
+export const maintenanceItems = pgTable("maintenance_items", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").notNull(),
+  vehicleId: integer("vehicle_id").notNull(),
+  type: text("type").notNull(), // 'oil_change', 'tire_rotation', 'brake_check', etc.
+  name: text("name").notNull(),
+  category: text("category").notNull(), // 'engine', 'tires', 'brakes', 'electrical', etc.
+  intervalType: text("interval_type").notNull(), // 'mileage', 'time', 'both'
+  intervalMiles: integer("interval_miles"), // miles between service
+  intervalMonths: integer("interval_months"), // months between service
+  lastServiceDate: text("last_service_date"),
+  lastServiceMileage: integer("last_service_mileage"),
+  nextServiceDate: text("next_service_date"),
+  nextServiceMileage: integer("next_service_mileage"),
+  status: text("status").notNull().default('upcoming'), // 'upcoming', 'due', 'overdue', 'completed'
+  priority: text("priority").notNull().default('medium'), // 'low', 'medium', 'high', 'critical'
+  estimatedCost: integer("estimated_cost"), // cents
+  notes: text("notes"),
+  isRecurring: boolean("is_recurring").notNull().default(true),
+});
+
 // Insert schemas
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true });
 export const insertCampgroundSchema = createInsertSchema(campgrounds).omit({ id: true });
@@ -104,6 +125,7 @@ export const insertActivitySchema = createInsertSchema(activities).omit({ id: tr
 export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true });
 export const insertVehicleSchema = createInsertSchema(vehicles).omit({ id: true });
 export const insertRouteSchema = createInsertSchema(routes).omit({ id: true });
+export const insertMaintenanceItemSchema = createInsertSchema(maintenanceItems).omit({ id: true });
 
 // Types
 export type Trip = typeof trips.$inferSelect;
@@ -120,3 +142,5 @@ export type Vehicle = typeof vehicles.$inferSelect;
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
 export type Route = typeof routes.$inferSelect;
 export type InsertRoute = z.infer<typeof insertRouteSchema>;
+export type MaintenanceItem = typeof maintenanceItems.$inferSelect;
+export type InsertMaintenanceItem = z.infer<typeof insertMaintenanceItemSchema>;

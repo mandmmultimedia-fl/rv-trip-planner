@@ -1,12 +1,13 @@
 import { 
-  trips, campgrounds, itineraryDays, activities, expenses, vehicles, routes,
+  trips, campgrounds, itineraryDays, activities, expenses, vehicles, routes, maintenanceItems,
   type Trip, type InsertTrip, 
   type Campground, type InsertCampground,
   type ItineraryDay, type InsertItineraryDay,
   type Activity, type InsertActivity,
   type Expense, type InsertExpense,
   type Vehicle, type InsertVehicle,
-  type Route, type InsertRoute
+  type Route, type InsertRoute,
+  type MaintenanceItem, type InsertMaintenanceItem
 } from "@shared/schema";
 
 export interface IStorage {
@@ -57,6 +58,15 @@ export interface IStorage {
   createRoute(route: InsertRoute): Promise<Route>;
   updateRoute(id: number, route: Partial<InsertRoute>): Promise<Route | undefined>;
   deleteRoute(id: number): Promise<boolean>;
+
+  // Maintenance Items
+  getMaintenanceItem(id: number): Promise<MaintenanceItem | undefined>;
+  getMaintenanceItemsByTrip(tripId: number): Promise<MaintenanceItem[]>;
+  getMaintenanceItemsByVehicle(vehicleId: number): Promise<MaintenanceItem[]>;
+  getDueMaintenanceItems(tripId: number): Promise<MaintenanceItem[]>;
+  createMaintenanceItem(item: InsertMaintenanceItem): Promise<MaintenanceItem>;
+  updateMaintenanceItem(id: number, item: Partial<InsertMaintenanceItem>): Promise<MaintenanceItem | undefined>;
+  deleteMaintenanceItem(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
