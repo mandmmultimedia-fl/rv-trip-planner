@@ -79,7 +79,7 @@ export const expenses = pgTable("expenses", {
 export const vehicles = pgTable("vehicles", {
   id: serial("id").primaryKey(),
   tripId: integer("trip_id").notNull(),
-  type: text("type").notNull(), // class-a, class-b, class-c, travel-trailer, fifth-wheel
+  type: text("type").notNull(), // tow-vehicle, class-a, class-b, class-c, travel-trailer, fifth-wheel
   length: integer("length").default(0),
   fuelTank: integer("fuel_tank").default(0),
   mpg: real("mpg").default(0),

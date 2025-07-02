@@ -111,6 +111,7 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="tow-vehicle">Tow Vehicle (Truck/SUV)</SelectItem>
                     <SelectItem value="class-a">Class A Motorhome</SelectItem>
                     <SelectItem value="class-b">Class B Motorhome</SelectItem>
                     <SelectItem value="class-c">Class C Motorhome</SelectItem>

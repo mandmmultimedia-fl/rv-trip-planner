@@ -118,6 +118,14 @@ Preferred communication style: Simple, everyday language.
   - Implemented one-click reservation and trip addition features
   - User confirmed feature is working: "It seems to be working"
 
+- July 02, 2025: Enhanced maintenance system for multi-vehicle RV setups
+  - Updated vehicle schema to support "tow-vehicle" type in addition to RV types
+  - Created comprehensive maintenance tracking for both tow vehicles and travel trailers
+  - Added tow vehicle maintenance: oil changes, tire rotation, brake checks, transmission service
+  - Added travel trailer maintenance: wheel bearing repack, tire inspection, brake adjustment, roof inspection, awning service
+  - Enhanced logistics tab to include tow vehicle selection option
+  - User confirmed need for multi-vehicle support: "Does the maintenance feature account for a tow vehicle and travel trailer"
+
 ## Changelog
 
 Changelog:

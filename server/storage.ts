@@ -336,16 +336,26 @@ export class MemStorage implements IStorage {
     ];
     sampleExpenses.forEach(expense => this.expenses.set(expense.id, expense));
 
-    // Create sample vehicle
-    const sampleVehicle: Vehicle = {
-      id: 1,
-      tripId: 1,
-      type: "class-a",
-      length: 32,
-      fuelTank: 80,
-      mpg: 8.5
-    };
-    this.vehicles.set(1, sampleVehicle);
+    // Create sample vehicles - tow vehicle and travel trailer
+    const sampleVehicles: Vehicle[] = [
+      {
+        id: 1,
+        tripId: 1,
+        type: "tow-vehicle",
+        length: null,
+        fuelTank: 26,
+        mpg: 12.5
+      },
+      {
+        id: 2,
+        tripId: 1,
+        type: "travel-trailer",
+        length: 28,
+        fuelTank: null,
+        mpg: null
+      }
+    ];
+    sampleVehicles.forEach(vehicle => this.vehicles.set(vehicle.id, vehicle));
 
     // Create sample routes
     const sampleRoutes: Route[] = [
@@ -382,14 +392,15 @@ export class MemStorage implements IStorage {
     ];
     sampleRoutes.forEach(route => this.routes.set(route.id, route));
 
-    // Create sample maintenance items
+    // Create sample maintenance items for both tow vehicle and travel trailer
     const sampleMaintenanceItems: MaintenanceItem[] = [
+      // Tow Vehicle Maintenance (Vehicle ID 1)
       {
         id: 1,
         tripId: 1,
         vehicleId: 1,
         type: "oil_change",
-        name: "Engine Oil Change",
+        name: "Tow Vehicle - Engine Oil Change",
         category: "engine",
         intervalType: "both",
         intervalMiles: 5000,
@@ -400,8 +411,8 @@ export class MemStorage implements IStorage {
         nextServiceMileage: 90000,
         status: "due",
         priority: "high",
-        estimatedCost: 15000, // $150
-        notes: "Use full synthetic oil for better performance in desert conditions",
+        estimatedCost: 8500, // $85
+        notes: "Use full synthetic oil - heavy towing requires frequent changes",
         isRecurring: true
       },
       {
@@ -409,7 +420,7 @@ export class MemStorage implements IStorage {
         tripId: 1,
         vehicleId: 1,
         type: "tire_rotation",
-        name: "Tire Rotation & Inspection",
+        name: "Tow Vehicle - Tire Rotation & Inspection",
         category: "tires",
         intervalType: "mileage",
         intervalMiles: 6000,
@@ -420,8 +431,8 @@ export class MemStorage implements IStorage {
         nextServiceMileage: 93000,
         status: "upcoming",
         priority: "medium",
-        estimatedCost: 8000, // $80
-        notes: "Check tire pressure and tread depth before long trips",
+        estimatedCost: 12000, // $120
+        notes: "Check tire pressure and tread - towing puts extra stress on tires",
         isRecurring: true
       },
       {
@@ -429,59 +440,141 @@ export class MemStorage implements IStorage {
         tripId: 1,
         vehicleId: 1,
         type: "brake_inspection",
-        name: "Brake System Inspection",
+        name: "Tow Vehicle - Brake System Check",
         category: "brakes",
         intervalType: "both",
-        intervalMiles: 12000,
+        intervalMiles: 15000,
         intervalMonths: 12,
         lastServiceDate: "2023-10-01",
         lastServiceMileage: 78000,
         nextServiceDate: "2024-10-01",
-        nextServiceMileage: 90000,
+        nextServiceMileage: 93000,
         status: "overdue",
         priority: "critical",
-        estimatedCost: 25000, // $250
-        notes: "Critical safety check - mountain driving requires good brakes",
+        estimatedCost: 35000, // $350
+        notes: "Critical for mountain towing - brake controller calibration needed",
         isRecurring: true
       },
       {
         id: 4,
         tripId: 1,
         vehicleId: 1,
-        type: "generator_service",
-        name: "Generator Service & Filter",
-        category: "electrical",
+        type: "transmission_service",
+        name: "Tow Vehicle - Transmission Service",
+        category: "drivetrain",
         intervalType: "both",
-        intervalMiles: null,
-        intervalMonths: 6,
-        lastServiceDate: "2024-02-01",
-        lastServiceMileage: null,
+        intervalMiles: 30000,
+        intervalMonths: 24,
+        lastServiceDate: "2022-08-01",
+        lastServiceMileage: 65000,
         nextServiceDate: "2024-08-01",
-        nextServiceMileage: null,
+        nextServiceMileage: 95000,
         status: "upcoming",
-        priority: "medium",
-        estimatedCost: 12000, // $120
-        notes: "Change air filter and oil for reliable boondocking power",
+        priority: "high",
+        estimatedCost: 25000, // $250
+        notes: "Heavy towing requires frequent transmission maintenance",
         isRecurring: true
       },
+      
+      // Travel Trailer Maintenance (Vehicle ID 2)
       {
         id: 5,
         tripId: 1,
-        vehicleId: 1,
-        type: "coolant_flush",
-        name: "Cooling System Flush",
-        category: "engine",
+        vehicleId: 2,
+        type: "bearing_repack",
+        name: "Travel Trailer - Wheel Bearing Repack",
+        category: "chassis",
+        intervalType: "both",
+        intervalMiles: 12000,
+        intervalMonths: 12,
+        lastServiceDate: "2023-05-01",
+        lastServiceMileage: 25000,
+        nextServiceDate: "2024-05-01",
+        nextServiceMileage: 37000,
+        status: "overdue",
+        priority: "critical",
+        estimatedCost: 20000, // $200
+        notes: "Critical safety item - bearing failure can cause wheel separation",
+        isRecurring: true
+      },
+      {
+        id: 6,
+        tripId: 1,
+        vehicleId: 2,
+        type: "tire_inspection",
+        name: "Travel Trailer - Tire Inspection & Rotation",
+        category: "tires",
         intervalType: "time",
         intervalMiles: null,
-        intervalMonths: 24,
-        lastServiceDate: "2022-06-01",
-        lastServiceMileage: 75000,
-        nextServiceDate: "2024-06-01",
+        intervalMonths: 6,
+        lastServiceDate: "2024-01-01",
+        lastServiceMileage: 30000,
+        nextServiceDate: "2024-07-01",
         nextServiceMileage: null,
         status: "due",
         priority: "high",
-        estimatedCost: 18000, // $180
-        notes: "Important for desert driving - prevents overheating",
+        estimatedCost: 8000, // $80
+        notes: "Check for UV damage and proper inflation - trailer tires age quickly",
+        isRecurring: true
+      },
+      {
+        id: 7,
+        tripId: 1,
+        vehicleId: 2,
+        type: "brake_adjustment",
+        name: "Travel Trailer - Electric Brake Adjustment",
+        category: "brakes",
+        intervalType: "mileage",
+        intervalMiles: 10000,
+        intervalMonths: null,
+        lastServiceDate: "2024-02-15",
+        lastServiceMileage: 28000,
+        nextServiceDate: null,
+        nextServiceMileage: 38000,
+        status: "upcoming",
+        priority: "medium",
+        estimatedCost: 15000, // $150
+        notes: "Ensure proper brake controller synchronization with tow vehicle",
+        isRecurring: true
+      },
+      {
+        id: 8,
+        tripId: 1,
+        vehicleId: 2,
+        type: "roof_inspection",
+        name: "Travel Trailer - Roof & Seal Inspection",
+        category: "structure",
+        intervalType: "time",
+        intervalMiles: null,
+        intervalMonths: 6,
+        lastServiceDate: "2023-11-01",
+        lastServiceMileage: null,
+        nextServiceDate: "2024-05-01",
+        nextServiceMileage: null,
+        status: "overdue",
+        priority: "high",
+        estimatedCost: 12000, // $120
+        notes: "Check all seals and caulking - water damage prevention is critical",
+        isRecurring: true
+      },
+      {
+        id: 9,
+        tripId: 1,
+        vehicleId: 2,
+        type: "awning_service",
+        name: "Travel Trailer - Awning Inspection & Lubrication",
+        category: "accessories",
+        intervalType: "time",
+        intervalMiles: null,
+        intervalMonths: 12,
+        lastServiceDate: "2023-04-01",
+        lastServiceMileage: null,
+        nextServiceDate: "2024-04-01",
+        nextServiceMileage: null,
+        status: "overdue",
+        priority: "low",
+        estimatedCost: 7500, // $75
+        notes: "Lubricate arms and check fabric for tears or wear",
         isRecurring: true
       }
     ];
