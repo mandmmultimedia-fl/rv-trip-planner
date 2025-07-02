@@ -19,7 +19,7 @@ interface LogisticsTabProps {
 export default function LogisticsTab({ tripId }: LogisticsTabProps) {
   const [gasPrice, setGasPrice] = useState("3.85");
   const [totalMiles, setTotalMiles] = useState("2847");
-  const [vehicleType, setVehicleType] = useState("class-a");
+  const [vehicleType, setVehicleType] = useState("travel-trailer");
   const [vehicleLength, setVehicleLength] = useState("32");
   const [fuelTank, setFuelTank] = useState("80");
   const [mpg, setMpg] = useState("8.5");
@@ -179,7 +179,6 @@ export default function LogisticsTab({ tripId }: LogisticsTabProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="tow-vehicle">Tow Vehicle (Truck/SUV)</SelectItem>
                     <SelectItem value="class-a">Class A Motorhome</SelectItem>
                     <SelectItem value="class-b">Class B Motorhome</SelectItem>
                     <SelectItem value="class-c">Class C Motorhome</SelectItem>
