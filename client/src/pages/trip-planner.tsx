@@ -11,7 +11,7 @@ import BudgetTab from "@/components/tabs/budget-tab";
 import MaintenanceTab from "@/components/tabs/maintenance-tab";
 import RoutesTab from "@/components/tabs/routes-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Route, Menu } from "lucide-react";
+import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Navigation, Menu } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -114,7 +114,7 @@ export default function TripPlanner() {
                 value="routes"
                 className="flex items-center space-x-2 py-4 px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
               >
-                <Route className="h-4 w-4" />
+                <Navigation className="h-4 w-4" />
                 <span className="hidden sm:inline">Routes</span>
               </TabsTrigger>
             </TabsList>
