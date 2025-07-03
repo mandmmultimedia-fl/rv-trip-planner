@@ -449,6 +449,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Geocoding API endpoint
+  app.get("/api/geocode", async (req, res) => {
+    try {
+      const address = req.query.address as string;
+      const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+      
+      if (!apiKey) {
+        return res.status(500).json({ error: "Google Maps API key not configured" });
+      }
+
+      if (!address) {
+        return res.status(400).json({ error: "Address parameter required" });
+      }
+
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${apiKey}`
+      );
+
+      if (!response.ok) {
+        return res.status(response.status).json({ error: "Failed to fetch geocoding data" });
+      }
+
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error('Geocoding error:', error);
+      res.status(500).json({ error: "Failed to geocode address" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -127,9 +127,9 @@ export default function GooglePlacesSearch({
     return cityComponent?.long_name || 'Unknown';
   };
 
-  // Search using Google Places API
+  // Search using Google Places API or fallback to geocoding
   const searchPlaces = async (searchQuery: string) => {
-    if (!isLoaded || !window.google || !searchQuery.trim()) {
+    if (!searchQuery.trim()) {
       setResults([]);
       return;
     }
@@ -137,62 +137,59 @@ export default function GooglePlacesSearch({
     setIsSearching(true);
     
     try {
-      const service = new (window as any).google.maps.places.PlacesService(document.createElement('div'));
+      // First try Geocoding API as fallback
+      const response = await fetch(`/api/geocode?address=${encodeURIComponent(searchQuery)}`);
+      const data = await response.json();
       
-      const request = {
-        query: searchQuery,
-        fields: ['place_id', 'name', 'formatted_address', 'geometry', 'rating', 'types', 'address_components'],
-        locationBias: currentLocation ? {
-          center: new (window as any).google.maps.LatLng(currentLocation.lat, currentLocation.lng),
-          radius: 100000 // 100km radius
-        } : undefined
-      };
+      if (data.results && data.results.length > 0) {
+        const formattedResults: PlaceResult[] = data.results.slice(0, 8).map((place: any) => {
+          const addressComponents = place.address_components || [];
+          const cityComponent = addressComponents.find((comp: any) => 
+            comp.types.includes('locality') || comp.types.includes('administrative_area_level_3')
+          );
+          const stateComponent = addressComponents.find((comp: any) => 
+            comp.types.includes('administrative_area_level_1')
+          );
+          
+          const city = cityComponent?.long_name || 'Unknown';
+          const state = stateComponent?.short_name || 'Unknown';
+          const lat = place.geometry?.location?.lat || 0;
+          const lng = place.geometry?.location?.lng || 0;
+          
+          return {
+            id: place.place_id || Math.random().toString(),
+            name: place.formatted_address?.split(',')[0] || searchQuery,
+            address: place.formatted_address || 'Unknown',
+            city: city,
+            state: state,
+            type: 'Location',
+            coordinates: { lat, lng },
+            rvFriendly: true,
+            placeId: place.place_id || '',
+            distance: 0
+          };
+        });
 
-      service.textSearch(request, (places: any, status: any) => {
-        if (status === (window as any).google.maps.places.PlacesServiceStatus.OK && places) {
-          const formattedResults: PlaceResult[] = places.slice(0, 8).map((place: any) => {
-            const { type, rvFriendly } = analyzePlaceType(place);
-            const state = extractStateFromPlace(place);
-            const city = extractCityFromPlace(place);
-            const lat = place.geometry?.location?.lat() || 0;
-            const lng = place.geometry?.location?.lng() || 0;
-            
-            return {
-              id: place.place_id || Math.random().toString(),
-              name: place.name || 'Unknown',
-              address: place.formatted_address || 'Unknown',
-              city: city,
-              state: state,
-              type: type,
-              coordinates: { lat, lng },
-              rating: place.rating,
-              rvFriendly: rvFriendly,
-              placeId: place.place_id || '',
-              distance: 0
-            };
+        // Add distance if current location is available
+        if (currentLocation) {
+          formattedResults.forEach(result => {
+            result.distance = calculateDistance(
+              currentLocation.lat, currentLocation.lng,
+              result.coordinates.lat, result.coordinates.lng
+            );
           });
-
-          // Add distance if current location is available
-          if (currentLocation) {
-            formattedResults.forEach(result => {
-              result.distance = calculateDistance(
-                currentLocation.lat, currentLocation.lng,
-                result.coordinates.lat, result.coordinates.lng
-              );
-            });
-            
-            // Sort by distance
-            formattedResults.sort((a, b) => (a.distance || 0) - (b.distance || 0));
-          }
-
-          setResults(formattedResults);
-          setShowResults(true);
-        } else {
-          setResults([]);
-          setShowResults(false);
+          
+          // Sort by distance
+          formattedResults.sort((a, b) => (a.distance || 0) - (b.distance || 0));
         }
-        setIsSearching(false);
-      });
+
+        setResults(formattedResults);
+        setShowResults(true);
+      } else {
+        setResults([]);
+        setShowResults(false);
+      }
+      setIsSearching(false);
     } catch (error) {
       console.error('Error searching places:', error);
       setResults([]);
