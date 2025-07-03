@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import DestinationSearch from "@/components/destination-search";
+import GooglePlacesSearch from "@/components/google-places-search";
 import { Plus, Trash2, Save, Navigation, MapPin, ArrowDown, GripVertical } from "lucide-react";
 
 interface Destination {
@@ -23,6 +23,7 @@ interface Destination {
   distance?: number;
   rating?: number;
   rvFriendly?: boolean;
+  placeId?: string;
 }
 
 interface RouteBuilderSearchProps {
@@ -186,9 +187,9 @@ export default function RouteBuilderSearch({ tripId, onRouteComplete }: RouteBui
           <div className="space-y-4">
             <div>
               <h4 className="font-medium mb-2">Add Destination</h4>
-              <DestinationSearch
-                placeholder="Search for national parks, cities, campgrounds..."
-                onDestinationSelect={addDestination}
+              <GooglePlacesSearch
+                placeholder="Search for any city, campground, or landmark in the US..."
+                onPlaceSelect={addDestination}
                 currentLocation={currentLocation}
               />
             </div>

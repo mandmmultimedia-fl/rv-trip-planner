@@ -442,6 +442,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Google Maps API key endpoint
+  app.get("/api/config/google-maps-key", (req, res) => {
+    res.json({ 
+      apiKey: process.env.GOOGLE_MAPS_API_KEY || '' 
+    });
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
