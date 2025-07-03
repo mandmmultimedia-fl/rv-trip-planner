@@ -162,7 +162,7 @@ export default function TripMap({ tripId }: TripMapProps) {
       ...getLocationCoordinates(activity.location),
       name: activity.name,
       type: "activity" as const,
-      details: activity.category || "Activity"
+      details: `${activity.category} • ${activity.duration || "Activity"}`
     })),
     
     // Waypoints from itinerary (sorted by day)
@@ -173,6 +173,9 @@ export default function TripMap({ tripId }: TripMapProps) {
       details: day.notes || `Itinerary day ${day.dayNumber}`
     }))
   ];
+
+  // Debug: Log map locations to see what's being created
+  console.log("Map locations:", mapLocations);
 
   // Create route polyline from routes data
   const routeCoordinates = routes.map((route: any) => [
