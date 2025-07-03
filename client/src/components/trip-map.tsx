@@ -39,7 +39,7 @@ const createCustomIcon = (color: string, icon: string) => {
   });
 };
 
-const campgroundIcon = createCustomIcon("#2563eb", "🏕️");
+const campgroundIcon = createCustomIcon("#2563eb", "⛺");
 const activityIcon = createCustomIcon("#16a34a", "🎯");
 const startIcon = createCustomIcon("#dc2626", "🚀");
 const endIcon = createCustomIcon("#7c3aed", "🏁");
@@ -143,6 +143,9 @@ export default function TripMap({ tripId }: TripMapProps) {
     return locationMap.default;
   };
 
+  // Sort itinerary by day number for proper start/end identification
+  const sortedItinerary = [...itinerary].sort((a: any, b: any) => a.dayNumber - b.dayNumber);
+  
   // Create map locations from data
   const mapLocations: MapLocation[] = [
     // Campgrounds
@@ -162,8 +165,8 @@ export default function TripMap({ tripId }: TripMapProps) {
       details: activity.category || "Activity"
     })),
     
-    // Waypoints from itinerary
-    ...itinerary.map((day: any) => ({
+    // Waypoints from itinerary (sorted by day)
+    ...sortedItinerary.map((day: any) => ({
       ...getLocationCoordinates(day.location),
       name: `Day ${day.dayNumber}: ${day.location}`,
       type: "waypoint" as const,
@@ -177,6 +180,9 @@ export default function TripMap({ tripId }: TripMapProps) {
     getLocationCoordinates(route.toLocation)
   ]).flat().map((coord: any) => [coord.lat, coord.lng] as [number, number]);
 
+  // Get waypoints only (for start/end identification)
+  const waypointLocations = mapLocations.filter(loc => loc.type === "waypoint");
+  
   // Get marker icon based on type
   const getMarkerIcon = (location: MapLocation, index: number) => {
     switch (location.type) {
@@ -185,8 +191,9 @@ export default function TripMap({ tripId }: TripMapProps) {
       case "activity":
         return activityIcon;
       case "waypoint":
-        if (index === 0) return startIcon;
-        if (index === mapLocations.length - 1) return endIcon;
+        const waypointIndex = waypointLocations.findIndex(wp => wp.name === location.name);
+        if (waypointIndex === 0) return startIcon; // First waypoint
+        if (waypointIndex === waypointLocations.length - 1) return endIcon; // Last waypoint
         return L.divIcon({
           html: `<div style="
             background-color: #6b7280;
@@ -201,7 +208,7 @@ export default function TripMap({ tripId }: TripMapProps) {
             color: white;
             font-size: 10px;
             font-weight: bold;
-          ">${index + 1}</div>`,
+          ">${waypointIndex + 1}</div>`,
           className: "waypoint-icon",
           iconSize: [24, 24],
           iconAnchor: [12, 12],

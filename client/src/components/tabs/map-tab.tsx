@@ -212,7 +212,7 @@ export default function MapTab({ tripId }: MapTabProps) {
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs">🏕️</div>
+              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs">⛺</div>
               <span className="text-sm">Campgrounds</span>
             </div>
             <div className="flex items-center gap-2">
