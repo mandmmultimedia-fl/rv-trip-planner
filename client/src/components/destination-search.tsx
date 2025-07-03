@@ -38,9 +38,9 @@ export default function DestinationSearch({
   const [showResults, setShowResults] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
-  // Sample destination database (in production, this would be an API call)
+  // Comprehensive destination database covering major US RV destinations
   const destinationDatabase: Destination[] = [
-    // National Parks
+    // National Parks - Southwest
     {
       id: "grand-canyon-np",
       name: "Grand Canyon National Park",
@@ -83,10 +83,183 @@ export default function DestinationSearch({
       type: "National Park",
       coordinates: { lat: 38.7331, lng: -109.5925 },
       rating: 4.8,
-      rvFriendly: false // Limited RV access
+      rvFriendly: false
     },
 
-    // Cities
+    // National Parks - Other Regions
+    {
+      id: "yellowstone-np",
+      name: "Yellowstone National Park",
+      address: "Yellowstone National Park",
+      city: "Yellowstone",
+      state: "WY",
+      type: "National Park",
+      coordinates: { lat: 44.4280, lng: -110.5885 },
+      rating: 4.8,
+      rvFriendly: true
+    },
+    {
+      id: "great-smoky-mountains-np",
+      name: "Great Smoky Mountains National Park",
+      address: "Gatlinburg",
+      city: "Gatlinburg",
+      state: "TN",
+      type: "National Park",
+      coordinates: { lat: 35.6532, lng: -83.5070 },
+      rating: 4.7,
+      rvFriendly: true
+    },
+    {
+      id: "everglades-np",
+      name: "Everglades National Park",
+      address: "Homestead",
+      city: "Homestead",
+      state: "FL",
+      type: "National Park",
+      coordinates: { lat: 25.4663, lng: -80.9036 },
+      rating: 4.5,
+      rvFriendly: true
+    },
+    {
+      id: "yosemite-np",
+      name: "Yosemite National Park",
+      address: "Yosemite Valley",
+      city: "Yosemite Valley",
+      state: "CA",
+      type: "National Park",
+      coordinates: { lat: 37.8651, lng: -119.5383 },
+      rating: 4.8,
+      rvFriendly: true
+    },
+
+    // Major Cities - Florida
+    {
+      id: "naples-fl",
+      name: "Naples",
+      address: "Naples, FL",
+      city: "Naples",
+      state: "FL",
+      type: "City",
+      coordinates: { lat: 26.1420, lng: -81.7948 },
+      rating: 4.6,
+      rvFriendly: true
+    },
+    {
+      id: "fort-myers-fl",
+      name: "Fort Myers",
+      address: "Fort Myers, FL",
+      city: "Fort Myers",
+      state: "FL",
+      type: "City",
+      coordinates: { lat: 26.6406, lng: -81.8723 },
+      rating: 4.4,
+      rvFriendly: true
+    },
+    {
+      id: "key-largo-fl",
+      name: "Key Largo",
+      address: "Key Largo, FL",
+      city: "Key Largo",
+      state: "FL",
+      type: "City",
+      coordinates: { lat: 25.0865, lng: -80.4473 },
+      rating: 4.5,
+      rvFriendly: true
+    },
+    {
+      id: "st-augustine-fl",
+      name: "St. Augustine",
+      address: "St. Augustine, FL",
+      city: "St. Augustine",
+      state: "FL",
+      type: "City",
+      coordinates: { lat: 29.9012, lng: -81.3124 },
+      rating: 4.7,
+      rvFriendly: true
+    },
+    {
+      id: "orlando-fl",
+      name: "Orlando",
+      address: "Orlando, FL",
+      city: "Orlando",
+      state: "FL",
+      type: "City",
+      coordinates: { lat: 28.5383, lng: -81.3792 },
+      rating: 4.3,
+      rvFriendly: true
+    },
+
+    // Major Cities - Texas
+    {
+      id: "austin-tx",
+      name: "Austin",
+      address: "Austin, TX",
+      city: "Austin",
+      state: "TX",
+      type: "City",
+      coordinates: { lat: 30.2672, lng: -97.7431 },
+      rating: 4.5,
+      rvFriendly: true
+    },
+    {
+      id: "san-antonio-tx",
+      name: "San Antonio",
+      address: "San Antonio, TX",
+      city: "San Antonio",
+      state: "TX",
+      type: "City",
+      coordinates: { lat: 29.4241, lng: -98.4936 },
+      rating: 4.4,
+      rvFriendly: true
+    },
+    {
+      id: "galveston-tx",
+      name: "Galveston",
+      address: "Galveston, TX",
+      city: "Galveston",
+      state: "TX",
+      type: "City",
+      coordinates: { lat: 29.3013, lng: -94.7977 },
+      rating: 4.3,
+      rvFriendly: true
+    },
+
+    // Major Cities - California
+    {
+      id: "san-diego-ca",
+      name: "San Diego",
+      address: "San Diego, CA",
+      city: "San Diego",
+      state: "CA",
+      type: "City",
+      coordinates: { lat: 32.7157, lng: -117.1611 },
+      rating: 4.6,
+      rvFriendly: true
+    },
+    {
+      id: "monterey-ca",
+      name: "Monterey",
+      address: "Monterey, CA",
+      city: "Monterey",
+      state: "CA",
+      type: "City",
+      coordinates: { lat: 36.6002, lng: -121.8947 },
+      rating: 4.5,
+      rvFriendly: true
+    },
+    {
+      id: "big-sur-ca",
+      name: "Big Sur",
+      address: "Big Sur, CA",
+      city: "Big Sur",
+      state: "CA",
+      type: "City",
+      coordinates: { lat: 36.2704, lng: -121.8081 },
+      rating: 4.7,
+      rvFriendly: false
+    },
+
+    // Major Cities - Southwest
     {
       id: "sedona-az",
       name: "Sedona",
@@ -131,8 +304,65 @@ export default function DestinationSearch({
       rating: 4.3,
       rvFriendly: true
     },
+    {
+      id: "santa-fe-nm",
+      name: "Santa Fe",
+      address: "Santa Fe, NM",
+      city: "Santa Fe",
+      state: "NM",
+      type: "City",
+      coordinates: { lat: 35.6870, lng: -105.9378 },
+      rating: 4.5,
+      rvFriendly: true
+    },
 
-    // Campgrounds
+    // Major Cities - Other Regions
+    {
+      id: "charleston-sc",
+      name: "Charleston",
+      address: "Charleston, SC",
+      city: "Charleston",
+      state: "SC",
+      type: "City",
+      coordinates: { lat: 32.7765, lng: -79.9311 },
+      rating: 4.7,
+      rvFriendly: true
+    },
+    {
+      id: "asheville-nc",
+      name: "Asheville",
+      address: "Asheville, NC",
+      city: "Asheville",
+      state: "NC",
+      type: "City",
+      coordinates: { lat: 35.5951, lng: -82.5515 },
+      rating: 4.6,
+      rvFriendly: true
+    },
+    {
+      id: "branson-mo",
+      name: "Branson",
+      address: "Branson, MO",
+      city: "Branson",
+      state: "MO",
+      type: "City",
+      coordinates: { lat: 36.6437, lng: -93.2185 },
+      rating: 4.4,
+      rvFriendly: true
+    },
+    {
+      id: "jackson-wy",
+      name: "Jackson",
+      address: "Jackson, WY",
+      city: "Jackson",
+      state: "WY",
+      type: "City",
+      coordinates: { lat: 43.4799, lng: -110.7624 },
+      rating: 4.5,
+      rvFriendly: true
+    },
+
+    // Popular RV Campgrounds
     {
       id: "mather-campground",
       name: "Mather Campground",
@@ -153,6 +383,28 @@ export default function DestinationSearch({
       type: "Campground",
       coordinates: { lat: 37.2049, lng: -113.0263 },
       rating: 4.4,
+      rvFriendly: true
+    },
+    {
+      id: "flamingo-campground",
+      name: "Flamingo Campground",
+      address: "Everglades National Park",
+      city: "Homestead",
+      state: "FL",
+      type: "Campground",
+      coordinates: { lat: 25.1420, lng: -80.9270 },
+      rating: 4.1,
+      rvFriendly: true
+    },
+    {
+      id: "fort-de-soto-park",
+      name: "Fort De Soto Park",
+      address: "St. Petersburg",
+      city: "St. Petersburg",
+      state: "FL",
+      type: "State Park",
+      coordinates: { lat: 27.6224, lng: -82.7326 },
+      rating: 4.6,
       rvFriendly: true
     },
     {
@@ -188,6 +440,28 @@ export default function DestinationSearch({
       type: "Tribal Park",
       coordinates: { lat: 36.9980, lng: -110.0985 },
       rating: 4.8,
+      rvFriendly: true
+    },
+    {
+      id: "blue-ridge-parkway",
+      name: "Blue Ridge Parkway",
+      address: "Blue Ridge Parkway",
+      city: "Asheville",
+      state: "NC",
+      type: "Scenic Route",
+      coordinates: { lat: 35.5951, lng: -82.5515 },
+      rating: 4.7,
+      rvFriendly: true
+    },
+    {
+      id: "outer-banks",
+      name: "Outer Banks",
+      address: "Outer Banks",
+      city: "Nags Head",
+      state: "NC",
+      type: "Coastal Area",
+      coordinates: { lat: 35.9576, lng: -75.6240 },
+      rating: 4.5,
       rvFriendly: true
     }
   ];
