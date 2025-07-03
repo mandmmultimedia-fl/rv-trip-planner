@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import RouteBuilderTab from "@/components/tabs/route-builder-tab";
+import RouteBuilderSearch from "@/components/route-builder-search";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -142,17 +142,17 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
           <DialogTrigger asChild>
             <Button className="flex items-center gap-2">
               <MapPin className="h-4 w-4" />
-              Build Route on Map
+              Build New Route
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Interactive Route Builder</DialogTitle>
+              <DialogTitle>Route Builder</DialogTitle>
               <DialogDescription>
-                Click on the map to create waypoints and build your travel route
+                Search for destinations and build your RV travel route with ease
               </DialogDescription>
             </DialogHeader>
-            <RouteBuilderTab tripId={tripId} />
+            <RouteBuilderSearch tripId={tripId} />
           </DialogContent>
         </Dialog>
       </div>
