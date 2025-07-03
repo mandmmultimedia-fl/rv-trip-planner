@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
 import TripHeader from "@/components/trip-header";
+import TripDashboard from "@/components/trip-dashboard";
 import ItineraryTab from "@/components/tabs/itinerary-tab";
 import CampgroundsTab from "@/components/tabs/campgrounds-tab";
 import LogisticsTab from "@/components/tabs/logistics-tab";
@@ -12,7 +13,7 @@ import MaintenanceTab from "@/components/tabs/maintenance-tab";
 import RoutesTab from "@/components/tabs/routes-tab";
 import MapTab from "@/components/tabs/map-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Navigation, Menu, Map } from "lucide-react";
+import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Navigation, Menu, Map } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -60,8 +61,15 @@ export default function TripPlanner() {
 
         {/* Navigation Tabs */}
         <div className="bg-white rounded-lg shadow-md">
-          <Tabs defaultValue="itinerary" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 bg-transparent border-b rounded-none h-auto p-0">
+          <Tabs defaultValue="dashboard" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 lg:grid-cols-10 bg-transparent border-b rounded-none h-auto p-0">
+              <TabsTrigger 
+                value="dashboard" 
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+              >
+                <BarChart3 className="h-4 w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Dashboard</span>
+              </TabsTrigger>
               <TabsTrigger 
                 value="itinerary" 
                 className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
@@ -128,6 +136,10 @@ export default function TripPlanner() {
             </TabsList>
 
             <div className="p-6">
+              <TabsContent value="dashboard">
+                <TripDashboard tripId={tripId} />
+              </TabsContent>
+              
               <TabsContent value="itinerary">
                 <ItineraryTab tripId={tripId} />
               </TabsContent>
