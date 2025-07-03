@@ -61,69 +61,69 @@ export default function TripPlanner() {
         {/* Navigation Tabs */}
         <div className="bg-white rounded-lg shadow-md">
           <Tabs defaultValue="itinerary" className="w-full">
-            <TabsList className="grid w-full grid-cols-9 bg-transparent border-b rounded-none h-auto p-0">
+            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 bg-transparent border-b rounded-none h-auto p-0">
               <TabsTrigger 
                 value="itinerary" 
-                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
               >
                 <Construction className="h-4 w-4 shrink-0" />
-                <span className="text-xs sm:text-sm">Itinerary</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Itinerary</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="campgrounds"
-                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
               >
                 <MapPin className="h-4 w-4 shrink-0" />
-                <span className="text-xs sm:text-sm">Campgrounds</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Campgrounds</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="logistics"
-                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
               >
                 <Truck className="h-4 w-4 shrink-0" />
-                <span className="text-xs sm:text-sm">Logistics</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Logistics</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="activities"
-                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
               >
                 <Mountain className="h-4 w-4 shrink-0" />
-                <span className="text-xs sm:text-sm">Activities</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Activities</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="weather"
-                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
               >
                 <CloudSun className="h-4 w-4 shrink-0" />
-                <span className="text-xs sm:text-sm">Weather</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Weather</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="budget"
-                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
               >
                 <Calculator className="h-4 w-4 shrink-0" />
-                <span className="text-xs sm:text-sm">Budget</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Budget</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="maintenance"
-                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
               >
                 <Wrench className="h-4 w-4 shrink-0" />
-                <span className="text-xs sm:text-sm">Maintenance</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Maintenance</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="routes"
-                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
               >
                 <Navigation className="h-4 w-4 shrink-0" />
-                <span className="text-xs sm:text-sm">Routes</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Routes</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="map"
-                className="flex flex-col sm:flex-row items-center justify-center space-y-1 sm:space-y-0 sm:space-x-2 py-4 px-2 sm:px-6 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none"
+                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
               >
                 <Map className="h-4 w-4 shrink-0" />
-                <span className="text-xs sm:text-sm">Map</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Map</span>
               </TabsTrigger>
             </TabsList>
 
