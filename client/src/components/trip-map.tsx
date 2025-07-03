@@ -40,7 +40,7 @@ const createCustomIcon = (color: string, icon: string) => {
 };
 
 const campgroundIcon = createCustomIcon("#2563eb", "⛺");
-const activityIcon = createCustomIcon("#16a34a", "🎯");
+const activityIcon = createCustomIcon("#059669", "🎯");
 const startIcon = createCustomIcon("#dc2626", "🚀");
 const endIcon = createCustomIcon("#7c3aed", "🏁");
 
@@ -174,8 +174,7 @@ export default function TripMap({ tripId }: TripMapProps) {
     }))
   ];
 
-  // Debug: Log map locations to see what's being created
-  console.log("Map locations:", mapLocations);
+
 
   // Create route polyline from routes data
   const routeCoordinates = routes.map((route: any) => [
@@ -254,12 +253,35 @@ export default function TripMap({ tripId }: TripMapProps) {
           />
         )}
         
-        {/* Location markers */}
-        {mapLocations.map((location, index) => (
+        {/* Waypoint markers (render first) */}
+        {mapLocations.filter(loc => loc.type === "waypoint").map((location, index) => (
           <Marker
-            key={`${location.type}-${index}`}
+            key={`waypoint-${index}`}
             position={[location.lat, location.lng]}
             icon={getMarkerIcon(location, index)}
+            zIndexOffset={100}
+          >
+            <Popup>
+              <div className="p-2">
+                <h3 className="font-semibold text-sm mb-1">{location.name}</h3>
+                {location.details && (
+                  <p className="text-xs text-gray-600 mb-1">{location.details}</p>
+                )}
+                <div className="mt-2 text-xs text-gray-500">
+                  📍 {location.lat.toFixed(4)}, {location.lng.toFixed(4)}
+                </div>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+        
+        {/* Campground markers */}
+        {mapLocations.filter(loc => loc.type === "campground").map((location, index) => (
+          <Marker
+            key={`campground-${index}`}
+            position={[location.lat, location.lng]}
+            icon={getMarkerIcon(location, index)}
+            zIndexOffset={200}
           >
             <Popup>
               <div className="p-2">
@@ -276,6 +298,28 @@ export default function TripMap({ tripId }: TripMapProps) {
                   }`}>
                     {location.availability.charAt(0).toUpperCase() + location.availability.slice(1)}
                   </span>
+                )}
+                <div className="mt-2 text-xs text-gray-500">
+                  📍 {location.lat.toFixed(4)}, {location.lng.toFixed(4)}
+                </div>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+        
+        {/* Activity markers (render last so they appear on top) */}
+        {mapLocations.filter(loc => loc.type === "activity").map((location, index) => (
+          <Marker
+            key={`activity-${index}`}
+            position={[location.lat, location.lng]}
+            icon={getMarkerIcon(location, index)}
+            zIndexOffset={300}
+          >
+            <Popup>
+              <div className="p-2">
+                <h3 className="font-semibold text-sm mb-1 text-green-700">{location.name}</h3>
+                {location.details && (
+                  <p className="text-xs text-gray-600 mb-1">{location.details}</p>
                 )}
                 <div className="mt-2 text-xs text-gray-500">
                   📍 {location.lat.toFixed(4)}, {location.lng.toFixed(4)}
