@@ -176,20 +176,43 @@ export default function CommunityTab({ tripId }: CommunityTabProps) {
 
       {/* Navigation Tabs */}
       <Tabs value={activeView} onValueChange={(value) => setActiveView(value as any)}>
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="feed" className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4" />
-            Community Feed
-          </TabsTrigger>
-          <TabsTrigger value="my-shares" className="flex items-center gap-2">
-            <Share2 className="w-4 h-4" />
-            My Shares
-          </TabsTrigger>
-          <TabsTrigger value="discover" className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4" />
-            Discover
-          </TabsTrigger>
-        </TabsList>
+        <div className="bg-gray-50 rounded-lg p-2">
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              onClick={() => setActiveView('feed')}
+              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors ${
+                activeView === 'feed'
+                  ? 'bg-forest text-white shadow-sm'
+                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+              }`}
+            >
+              <MessageSquare className="w-4 h-4" />
+              Community Feed
+            </button>
+            <button
+              onClick={() => setActiveView('my-shares')}
+              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors ${
+                activeView === 'my-shares'
+                  ? 'bg-forest text-white shadow-sm'
+                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+              }`}
+            >
+              <Share2 className="w-4 h-4" />
+              My Shares
+            </button>
+            <button
+              onClick={() => setActiveView('discover')}
+              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors ${
+                activeView === 'discover'
+                  ? 'bg-forest text-white shadow-sm'
+                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+              }`}
+            >
+              <TrendingUp className="w-4 h-4" />
+              Discover
+            </button>
+          </div>
+        </div>
 
         {/* Community Feed */}
         <TabsContent value="feed" className="space-y-6">

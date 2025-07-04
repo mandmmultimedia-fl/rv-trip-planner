@@ -170,12 +170,38 @@ export default function TripOptimizer({ tripId }: TripOptimizerProps) {
       </Card>
 
       <Tabs defaultValue="route" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="route">Route Optimization</TabsTrigger>
-          <TabsTrigger value="campgrounds">Campground Predictions</TabsTrigger>
-          <TabsTrigger value="activities">Weather Activities</TabsTrigger>
-          <TabsTrigger value="timing">Traffic Timing</TabsTrigger>
-        </TabsList>
+        <div className="bg-gray-50 rounded-lg p-2">
+          <div className="grid grid-cols-4 gap-2">
+            <button
+              onClick={() => {}}
+              className="py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors bg-forest text-white shadow-sm"
+            >
+              <Route className="w-4 h-4 mr-2" />
+              Route Optimization
+            </button>
+            <button
+              onClick={() => {}}
+              className="py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+            >
+              <MapPin className="w-4 h-4 mr-2" />
+              Campground Predictions
+            </button>
+            <button
+              onClick={() => {}}
+              className="py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+            >
+              <CloudSun className="w-4 h-4 mr-2" />
+              Weather Activities
+            </button>
+            <button
+              onClick={() => {}}
+              className="py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+            >
+              <Clock className="w-4 h-4 mr-2" />
+              Traffic Timing
+            </button>
+          </div>
+        </div>
 
         {/* Route Optimization Tab */}
         <TabsContent value="route" className="space-y-4">

@@ -35,7 +35,7 @@
 
 /* Tab icon styling */
 [data-state="active"] svg {
-  color: hsl(142, 76%, 36%) !important;
+  color: white !important;
 }
 
 /* Ensure icons are visible */
@@ -46,6 +46,12 @@
   stroke-width: 2 !important;
   stroke-linecap: round !important;
   stroke-linejoin: round !important;
+}
+
+/* Global styling for consistent sub-tab appearance */
+[data-state="active"] {
+  background-color: hsl(142, 76%, 36%) !important;
+  color: white !important;
 }
 
 .dark {

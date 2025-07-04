@@ -166,37 +166,39 @@ export default function CampgroundsTab({ tripId }: CampgroundsTabProps) {
   return (
     <div className="space-y-6">
       {/* Tab Navigation */}
-      <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8">
+      <div className="bg-gray-50 rounded-lg p-2">
+        <nav className="flex space-x-2">
           <button
             onClick={() => setActiveView('current')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+            className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center transition-colors ${
               activeView === 'current'
-                ? 'border-forest text-forest'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'bg-forest text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
             }`}
           >
+            <MapPin className="w-4 h-4 mr-2" />
             Current Reservations
           </button>
           <button
             onClick={() => setActiveView('search')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+            className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center transition-colors ${
               activeView === 'search'
-                ? 'border-forest text-forest'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'bg-forest text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
             }`}
           >
+            <Search className="w-4 h-4 mr-2" />
             Search Availability
           </button>
           <button
             onClick={() => setActiveView('amenities')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+            className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center transition-colors ${
               activeView === 'amenities'
-                ? 'border-forest text-forest'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'bg-forest text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
             }`}
           >
-            <Filter className="w-4 h-4 mr-1 inline" />
+            <Filter className="w-4 h-4 mr-2" />
             Amenities Explorer
           </button>
         </nav>
