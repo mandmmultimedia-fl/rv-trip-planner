@@ -53,19 +53,24 @@ interface RouteDiscoveryProps {
 }
 
 const categoryOptions = [
-  { id: 'roadside-oddities', label: 'Roadside Oddities', icon: '🎪' },
-  { id: 'amusement-parks', label: 'Amusement Parks', icon: '🎢' },
-  { id: 'outdoor-adventures', label: 'Outdoor Adventures', icon: '🏔️' },
-  { id: 'breweries', label: 'Breweries', icon: '🍺' },
-  { id: 'wineries', label: 'Wineries', icon: '🍷' },
-  { id: 'restaurants', label: 'Restaurants', icon: '🍽️' }
+  { id: 'roadside-oddities', label: 'Roadside Oddities', icon: '🎪', recommended: true, description: 'Perfect for RVs - roadside accessible' },
+  { id: 'outdoor-adventures', label: 'Outdoor Adventures', icon: '🏔️', recommended: true, description: 'RV travelers love the outdoors' },
+  { id: 'breweries', label: 'Breweries', icon: '🍺', recommended: true, description: 'Popular with RV communities' },
+  { id: 'restaurants', label: 'Restaurants', icon: '🍽️', recommended: true, description: 'Local dining experiences' },
+  { id: 'amusement-parks', label: 'Amusement Parks', icon: '🎢', recommended: false, description: 'Limited RV parking' },
+  { id: 'wineries', label: 'Wineries', icon: '🍷', recommended: false, description: 'Challenging parking for large RVs' }
 ];
 
 export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
   const [fromLocation, setFromLocation] = useState("");
   const [toLocation, setToLocation] = useState("");
   const [searchRadius, setSearchRadius] = useState([25]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([
+    'roadside-oddities',
+    'outdoor-adventures', 
+    'breweries',
+    'restaurants'
+  ]);
   const [maxResults, setMaxResults] = useState(20);
   const [discoveries, setDiscoveries] = useState<DiscoveryResult[]>([]);
   const [showResults, setShowResults] = useState(false);
@@ -336,13 +341,17 @@ export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
           <CardHeader>
             <CardTitle>Categories</CardTitle>
             <CardDescription>
-              Select the types of attractions you'd like to discover
+              Select the types of attractions you'd like to discover. Recommended categories are pre-selected for optimal RV accessibility.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid gap-3">
               {categoryOptions.map((category) => (
-                <div key={category.id} className="flex items-center space-x-2">
+                <div key={category.id} className={`flex items-center space-x-2 p-2 rounded-lg border ${
+                  category.recommended 
+                    ? 'bg-green-50 border-green-200' 
+                    : 'bg-gray-50 border-gray-200'
+                }`}>
                   <Checkbox
                     id={category.id}
                     checked={selectedCategories.includes(category.id)}
@@ -350,10 +359,22 @@ export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
                   />
                   <Label
                     htmlFor={category.id}
-                    className="flex items-center gap-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    className="flex-1 flex items-center gap-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   >
                     <span>{category.icon}</span>
-                    {category.label}
+                    <div>
+                      <div className="flex items-center gap-1">
+                        {category.label}
+                        {category.recommended && (
+                          <Badge variant="secondary" className="text-xs bg-green-100 text-green-800">
+                            Recommended
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="text-xs text-gray-500 mt-1">
+                        {category.description}
+                      </div>
+                    </div>
                   </Label>
                 </div>
               ))}
