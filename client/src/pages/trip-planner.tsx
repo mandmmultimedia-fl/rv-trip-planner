@@ -107,15 +107,15 @@ export default function TripPlanner() {
           <div className="flex justify-between items-center h-14 sm:h-16">
             <div className="flex items-center space-x-2 sm:space-x-3">
               <Construction className="h-6 w-6 sm:h-8 sm:w-8 text-forest" />
-              <h1 className="text-lg sm:text-2xl font-bold text-gray-900">RV Trip Planner</h1>
+              <h1 className="text-lg sm:text-2xl font-bold text-foreground">RV Trip Planner</h1>
             </div>
             <nav className="hidden md:flex space-x-8">
-              <a href="#" className="text-gray-700 hover:text-forest transition-colors">Dashboard</a>
-              <a href="#" className="text-gray-700 hover:text-forest transition-colors">My Trips</a>
-              <a href="#" className="text-gray-700 hover:text-forest transition-colors">Saved Places</a>
-              <a href="#" className="text-gray-700 hover:text-forest transition-colors">Profile</a>
+              <a href="#" className="text-muted-foreground hover:text-forest-600 transition-colors">Dashboard</a>
+              <a href="#" className="text-muted-foreground hover:text-forest-600 transition-colors">My Trips</a>
+              <a href="#" className="text-muted-foreground hover:text-forest-600 transition-colors">Saved Places</a>
+              <a href="#" className="text-muted-foreground hover:text-forest-600 transition-colors">Profile</a>
             </nav>
-            <button className="md:hidden text-gray-700 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors touch-manipulation">
+            <button className="md:hidden text-muted-foreground p-2 rounded-lg hover:bg-muted active:bg-accent transition-colors touch-manipulation">
               <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
           </div>
@@ -131,7 +131,7 @@ export default function TripPlanner() {
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             {/* Mobile swipe indicator */}
             {isMobile && (
-              <div className="px-4 py-2 text-center text-xs text-gray-500 bg-gray-50 border-b">
+              <div className="px-4 py-2 text-center text-xs text-muted-foreground bg-muted border-b">
                 Swipe left/right to navigate tabs • {tabs.indexOf(activeTab) + 1} of {tabs.length}
               </div>
             )}

@@ -75,8 +75,8 @@ export default function MapTab({ tripId }: MapTabProps) {
       {/* Map Header with Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Trip Map</h2>
-          <p className="text-gray-600">Visual overview of your RV adventure route</p>
+          <h2 className="text-2xl font-bold text-foreground">Trip Map</h2>
+          <p className="text-muted-foreground">Visual overview of your RV adventure route</p>
         </div>
         
         {/* Map Type Controls */}
