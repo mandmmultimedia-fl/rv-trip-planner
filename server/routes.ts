@@ -15,6 +15,8 @@ import {
   getAvailableVoices, 
   isTTSAvailable 
 } from './services/google-tts';
+import { googleMapsService } from './services/google-maps';
+import type { RouteRequest, PlaceSearchRequest, GeocodingRequest } from './services/google-maps';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Trip routes
@@ -1506,6 +1508,202 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('TTS status error:', error);
       res.status(500).json({ error: 'Failed to check TTS status' });
+    }
+  });
+
+  // Google Maps Platform API endpoints
+  app.post('/api/maps/routes/calculate', async (req, res) => {
+    try {
+      const routeRequest: RouteRequest = req.body;
+      
+      if (!routeRequest.origin || !routeRequest.destination) {
+        return res.status(400).json({ error: 'Origin and destination are required' });
+      }
+
+      const route = await googleMapsService.calculateRVRoute(routeRequest);
+      
+      if (route) {
+        res.json(route);
+      } else {
+        // Fallback to simulated route calculation
+        res.json({
+          routes: [{
+            legs: [{
+              distance: { 
+                text: '150 miles', 
+                value: 241402 
+              },
+              duration: { 
+                text: '3 hours 30 mins', 
+                value: 12600 
+              },
+              startAddress: 'Starting location',
+              endAddress: 'Destination',
+              steps: []
+            }],
+            overview_polyline: { points: '' },
+            summary: 'Simulated RV route',
+            warnings: ['Google Maps API not available - using estimated route']
+          }],
+          status: 'SIMULATED'
+        });
+      }
+    } catch (error) {
+      console.error('Route calculation error:', error);
+      res.status(500).json({ error: 'Failed to calculate route' });
+    }
+  });
+
+  app.post('/api/maps/places/search', async (req, res) => {
+    try {
+      const searchRequest: PlaceSearchRequest = req.body;
+      
+      if (!searchRequest.query) {
+        return res.status(400).json({ error: 'Search query is required' });
+      }
+
+      const places = await googleMapsService.searchRVFriendlyPlaces(searchRequest);
+      
+      if (places.length > 0) {
+        res.json({ places });
+      } else {
+        // Fallback to simulated places
+        res.json({
+          places: [
+            {
+              place_id: 'simulated_1',
+              name: `RV Park near ${searchRequest.query}`,
+              formatted_address: 'Example RV Park Location',
+              geometry: {
+                location: { lat: 40.7589, lng: -111.8883 }
+              },
+              rating: 4.2,
+              user_ratings_total: 150,
+              types: ['rv_park', 'campground'],
+              amenities: {
+                full_hookups: true,
+                electric_hookups: true,
+                water_hookups: true,
+                wifi: true,
+                max_rv_length: 40
+              }
+            }
+          ],
+          simulated: true
+        });
+      }
+    } catch (error) {
+      console.error('Place search error:', error);
+      res.status(500).json({ error: 'Failed to search places' });
+    }
+  });
+
+  app.post('/api/maps/geocode', async (req, res) => {
+    try {
+      const geocodingRequest: GeocodingRequest = req.body;
+      
+      if (!geocodingRequest.address) {
+        return res.status(400).json({ error: 'Address is required' });
+      }
+
+      const results = await googleMapsService.geocodeLocation(geocodingRequest);
+      
+      if (results.length > 0) {
+        res.json({ results });
+      } else {
+        // Fallback geocoding
+        res.json({
+          results: [{
+            formatted_address: geocodingRequest.address,
+            geometry: {
+              location: { lat: 40.7589, lng: -111.8883 },
+              location_type: 'APPROXIMATE'
+            },
+            place_id: 'simulated_geocode',
+            types: ['establishment'],
+            address_components: []
+          }],
+          simulated: true
+        });
+      }
+    } catch (error) {
+      console.error('Geocoding error:', error);
+      res.status(500).json({ error: 'Failed to geocode address' });
+    }
+  });
+
+  app.get('/api/maps/places/:placeId/details', async (req, res) => {
+    try {
+      const { placeId } = req.params;
+      
+      const placeDetails = await googleMapsService.getPlaceDetails(placeId);
+      
+      if (placeDetails) {
+        res.json(placeDetails);
+      } else {
+        res.status(404).json({ error: 'Place not found or Google Maps API unavailable' });
+      }
+    } catch (error) {
+      console.error('Place details error:', error);
+      res.status(500).json({ error: 'Failed to get place details' });
+    }
+  });
+
+  app.get('/api/maps/autocomplete', async (req, res) => {
+    try {
+      const { input, lat, lng } = req.query;
+      
+      if (!input || typeof input !== 'string') {
+        return res.status(400).json({ error: 'Input parameter is required' });
+      }
+
+      const location = lat && lng ? { 
+        lat: parseFloat(lat as string), 
+        lng: parseFloat(lng as string) 
+      } : undefined;
+
+      const predictions = await googleMapsService.autocompleteRVDestinations(input, location);
+      
+      if (predictions.length > 0) {
+        res.json({ predictions });
+      } else {
+        // Fallback autocomplete
+        res.json({
+          predictions: [
+            {
+              description: `${input} - Popular RV Destination`,
+              place_id: 'simulated_autocomplete',
+              types: ['establishment'],
+              structured_formatting: {
+                main_text: input,
+                secondary_text: 'RV-friendly destination'
+              }
+            }
+          ],
+          simulated: true
+        });
+      }
+    } catch (error) {
+      console.error('Autocomplete error:', error);
+      res.status(500).json({ error: 'Failed to get autocomplete suggestions' });
+    }
+  });
+
+  app.get('/api/maps/status', async (req, res) => {
+    try {
+      res.json({
+        available: googleMapsService.isGoogleMapsAvailable(),
+        service: 'Google Maps Platform',
+        features: {
+          routes: googleMapsService.isGoogleMapsAvailable(),
+          places: googleMapsService.isGoogleMapsAvailable(),
+          geocoding: googleMapsService.isGoogleMapsAvailable(),
+          autocomplete: googleMapsService.isGoogleMapsAvailable()
+        }
+      });
+    } catch (error) {
+      console.error('Maps status error:', error);
+      res.status(500).json({ error: 'Failed to check Maps status' });
     }
   });
 
