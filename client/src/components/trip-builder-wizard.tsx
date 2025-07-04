@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import SmartLocationSearch from "@/components/smart-location-search";
 import { CalendarDays, MapPin, Bed, Star, DollarSign, Clock, Plus, X, Check, Loader2 } from "lucide-react";
 
 interface TripLeg {
@@ -255,11 +256,13 @@ export default function TripBuilderWizard({ tripId, onComplete, onCancel }: Trip
                 </div>
                 <div>
                   <Label htmlFor="starting-location">Starting Location</Label>
-                  <Input
-                    id="starting-location"
-                    placeholder="Phoenix, AZ"
+                  <SmartLocationSearch
+                    placeholder="Search for your starting city, state..."
                     value={startingLocation}
-                    onChange={(e) => setStartingLocation(e.target.value)}
+                    onLocationSelect={(location) => {
+                      setStartingLocation(`${location.name}, ${location.state}`);
+                    }}
+                    className="w-full"
                   />
                 </div>
               </CardContent>
@@ -283,11 +286,13 @@ export default function TripBuilderWizard({ tripId, onComplete, onCancel }: Trip
               <CardContent className="space-y-4">
                 <div>
                   <Label htmlFor="destination">Destination</Label>
-                  <Input
-                    id="destination"
-                    placeholder="Sedona, AZ"
+                  <SmartLocationSearch
+                    placeholder="Search for your destination..."
                     value={currentLeg.destination || ""}
-                    onChange={(e) => setCurrentLeg(prev => ({ ...prev, destination: e.target.value }))}
+                    onLocationSelect={(location) => {
+                      setCurrentLeg(prev => ({ ...prev, destination: `${location.name}, ${location.state}` }));
+                    }}
+                    className="w-full"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
