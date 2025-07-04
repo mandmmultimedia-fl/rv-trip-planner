@@ -229,8 +229,8 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
       {/* Enhanced Timeline */}
       <div className="lg:col-span-2">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-semibold text-gray-900">Enhanced Trip Timeline</h3>
-          <Badge variant="outline" className="text-forest border-forest">
+          <h3 className="text-xl font-semibold text-foreground">Enhanced Trip Timeline</h3>
+          <Badge variant="outline" className="text-forest border-forest bg-background">
             {itineraryDays.length} Days Planned
           </Badge>
         </div>
@@ -424,16 +424,16 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
         <Button 
           onClick={addNewDay}
           disabled={addDayMutation.isPending}
-          className="mt-4 bg-forest hover:bg-forest/90 text-white"
+          className="mt-4 bg-forest hover:bg-forest/90 text-white border-0"
         >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Day
+          <Plus className="w-4 h-4 mr-2 text-white" />
+          <span className="text-white font-medium">Add Day</span>
         </Button>
       </div>
 
       {/* Enhanced Quick Actions & Stats */}
       <div>
-        <h3 className="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h3>
+        <h3 className="text-xl font-semibold text-foreground mb-4">Quick Actions</h3>
         <div className="space-y-3">
           <Button variant="outline" className="w-full justify-start hover:bg-forest/5">
             <Map className="w-4 h-4 mr-3 text-forest" />

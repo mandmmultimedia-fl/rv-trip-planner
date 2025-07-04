@@ -269,6 +269,8 @@ Preferred communication style: Simple, everyday language.
   - **Mobile Navigation**: Updated mobile tab indicators to use proper muted background and foreground contrast
   - **Global Contrast Compliance**: Eliminated all instances of fixed gray colors that caused poor contrast on green backgrounds
   - **Theme Integration**: Ensured all components now properly inherit light/dark mode contrast adjustments
+  - **Enhanced Itinerary Tab Contrast**: Fixed green background overflow issue by making CSS active tab rules more specific to tab navigation
+  - **Button Text Visibility**: Ensured Add Day button and other action buttons have proper white text on green backgrounds
   - User reported issue resolved: "black and grey text on a green background" and "white background with white text"
 
 ## Changelog

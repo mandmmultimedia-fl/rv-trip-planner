@@ -244,13 +244,23 @@
     stroke-linejoin: round !important;
   }
 
-  /* Active Tab Styling */
-  [data-state="active"] {
+  /* Active Tab Styling - More Specific Selectors */
+  [role="tab"][data-state="active"] {
     background-color: var(--forest-500) !important;
     color: white !important;
   }
 
-  [data-state="active"] svg {
+  [role="tab"][data-state="active"] svg {
+    color: white !important;
+  }
+
+  /* Sub-tab styling for components that need it */
+  .sub-tabs [data-state="active"] {
+    background-color: var(--forest-500) !important;
+    color: white !important;
+  }
+
+  .sub-tabs [data-state="active"] svg {
     color: white !important;
   }
 }
