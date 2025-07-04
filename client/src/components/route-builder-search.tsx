@@ -6,8 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import GooglePlacesSearch from "@/components/google-places-search";
-import { Plus, Trash2, Save, Navigation, MapPin, ArrowDown, GripVertical } from "lucide-react";
+import SmartLocationSearch from "@/components/smart-location-search";
+import { Plus, Trash2, Save, Navigation, MapPin, ArrowDown, GripVertical, Route, Clock, DollarSign } from "lucide-react";
 
 interface Destination {
   id: string;
@@ -187,11 +187,62 @@ export default function RouteBuilderSearch({ tripId, onRouteComplete }: RouteBui
           <div className="space-y-4">
             <div>
               <h4 className="font-medium mb-2">Add Destination</h4>
-              <GooglePlacesSearch
-                placeholder="Search for any city, campground, or landmark in the US..."
-                onPlaceSelect={addDestination}
+              <SmartLocationSearch
+                placeholder="Search destinations: cities, campgrounds, national parks..."
+                onLocationSelect={(location) => {
+                  const destination: Destination = {
+                    id: location.id,
+                    name: location.name,
+                    address: location.address,
+                    city: location.name,
+                    state: location.state,
+                    type: location.type,
+                    coordinates: location.coordinates,
+                    rating: location.rating,
+                    rvFriendly: location.rvFriendly,
+                    placeId: location.placeId
+                  };
+                  addDestination(destination);
+                }}
                 currentLocation={currentLocation}
+                className="w-full"
               />
+              
+              {/* Quick Add Popular Destinations */}
+              <div className="mt-3 pt-3 border-t">
+                <p className="text-sm font-medium text-gray-700 mb-2">Quick Add Popular RV Destinations:</p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { name: "Grand Canyon", id: "np_grand_canyon", state: "AZ", type: "national_park", coordinates: { lat: 36.0544, lng: -112.1401 } },
+                    { name: "Yellowstone", id: "np_yellowstone", state: "MT", type: "national_park", coordinates: { lat: 44.7275, lng: -110.5888 } },
+                    { name: "Sedona", id: "city_sedona", state: "AZ", type: "city", coordinates: { lat: 34.8697, lng: -111.7610 } },
+                    { name: "Moab", id: "city_moab", state: "UT", type: "city", coordinates: { lat: 38.5733, lng: -109.5498 } }
+                  ].map((dest) => (
+                    <Button
+                      key={dest.id}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const destination: Destination = {
+                          id: dest.id,
+                          name: dest.name,
+                          address: `${dest.name}, ${dest.state}`,
+                          city: dest.name,
+                          state: dest.state,
+                          type: dest.type,
+                          coordinates: dest.coordinates,
+                          rvFriendly: true
+                        };
+                        addDestination(destination);
+                      }}
+                      className="text-xs"
+                    >
+                      <Plus className="h-3 w-3 mr-1" />
+                      {dest.name}
+                    </Button>
+                  ))}
+                </div>
+              </div>
             </div>
             
             {destinations.length > 0 && (

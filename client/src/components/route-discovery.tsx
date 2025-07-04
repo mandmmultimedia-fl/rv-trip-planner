@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import SmartLocationSearch from "@/components/smart-location-search";
 import { MapPin, Star, Globe, Phone, Car, ExternalLink } from "lucide-react";
 
 export interface DiscoverySearchParams {
@@ -175,20 +176,20 @@ export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <Label htmlFor="from-location">From Location</Label>
-                    <Input
-                      id="from-location"
+                    <SmartLocationSearch
                       placeholder="Phoenix, AZ"
                       value={fromLocation}
-                      onChange={(e) => setFromLocation(e.target.value)}
+                      onLocationSelect={(location) => setFromLocation(location.name + ', ' + location.state)}
+                      className="w-full"
                     />
                   </div>
                   <div>
                     <Label htmlFor="to-location">To Location</Label>
-                    <Input
-                      id="to-location"
+                    <SmartLocationSearch
                       placeholder="Flagstaff, AZ"
                       value={toLocation}
-                      onChange={(e) => setToLocation(e.target.value)}
+                      onLocationSelect={(location) => setToLocation(location.name + ', ' + location.state)}
+                      className="w-full"
                     />
                   </div>
                 </div>

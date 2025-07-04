@@ -480,6 +480,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Google Places Autocomplete API endpoint
+  app.get("/api/places/autocomplete", async (req, res) => {
+    try {
+      const query = req.query.query as string;
+      const types = req.query.types as string;
+      const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+      
+      if (!apiKey) {
+        return res.status(500).json({ error: "Google Maps API key not configured" });
+      }
+
+      if (!query) {
+        return res.status(400).json({ error: "Query parameter required" });
+      }
+
+      const typesParam = types ? `&types=${types}` : '&types=(cities)';
+      const autocompleteUrl = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(query)}${typesParam}&components=country:us&key=${apiKey}`;
+      
+      const response = await fetch(autocompleteUrl);
+      
+      if (!response.ok) {
+        return res.status(response.status).json({ error: "Failed to fetch place suggestions" });
+      }
+
+      const data = await response.json();
+      res.json(data);
+    } catch (error) {
+      console.error('Places autocomplete error:', error);
+      res.status(500).json({ error: "Failed to fetch place suggestions" });
+    }
+  });
+
+  // Enhanced location search combining multiple sources
+  app.get("/api/locations/search", async (req, res) => {
+    try {
+      const query = req.query.query as string;
+      const lat = req.query.lat ? parseFloat(req.query.lat as string) : undefined;
+      const lng = req.query.lng ? parseFloat(req.query.lng as string) : undefined;
+      
+      if (!query) {
+        return res.status(400).json({ error: "Query parameter required" });
+      }
+
+      const suggestions: any[] = [];
+
+      // Search local popular destinations first
+      const popularDestinations = [
+        { id: 'np_grand_canyon', name: 'Grand Canyon National Park', description: 'South Rim', type: 'national_park', address: 'Grand Canyon Village, AZ', state: 'AZ', coordinates: { lat: 36.0544, lng: -112.1401 }, rating: 4.8, rvFriendly: true },
+        { id: 'np_yellowstone', name: 'Yellowstone National Park', description: 'West Entrance', type: 'national_park', address: 'West Yellowstone, MT', state: 'MT', coordinates: { lat: 44.7275, lng: -110.5888 }, rating: 4.9, rvFriendly: true },
+        { id: 'np_zion', name: 'Zion National Park', description: 'Main Entrance', type: 'national_park', address: 'Springdale, UT', state: 'UT', coordinates: { lat: 37.1889, lng: -112.9775 }, rating: 4.7, rvFriendly: false },
+        { id: 'city_sedona', name: 'Sedona', description: 'Red Rock Country', type: 'city', address: 'Sedona, AZ', state: 'AZ', coordinates: { lat: 34.8697, lng: -111.7610 }, rating: 4.7, rvFriendly: true },
+        { id: 'city_moab', name: 'Moab', description: 'Adventure Capital', type: 'city', address: 'Moab, UT', state: 'UT', coordinates: { lat: 38.5733, lng: -109.5498 }, rating: 4.6, rvFriendly: true },
+        { id: 'city_jackson', name: 'Jackson Hole', description: 'Wyoming Gateway', type: 'city', address: 'Jackson, WY', state: 'WY', coordinates: { lat: 43.4799, lng: -110.7624 }, rating: 4.5, rvFriendly: true },
+        { id: 'poi_antelope_canyon', name: 'Antelope Canyon', description: 'Slot Canyon Tours', type: 'poi', address: 'Page, AZ', state: 'AZ', coordinates: { lat: 36.8620, lng: -111.3743 }, rating: 4.7, rvFriendly: false },
+        { id: 'poi_horseshoe_bend', name: 'Horseshoe Bend', description: 'Colorado River Viewpoint', type: 'poi', address: 'Page, AZ', state: 'AZ', coordinates: { lat: 36.8794, lng: -111.5103 }, rating: 4.5, rvFriendly: true }
+      ];
+
+      const localMatches = popularDestinations.filter(dest =>
+        dest.name.toLowerCase().includes(query.toLowerCase()) ||
+        dest.description.toLowerCase().includes(query.toLowerCase()) ||
+        dest.address.toLowerCase().includes(query.toLowerCase()) ||
+        dest.state.toLowerCase().includes(query.toLowerCase())
+      );
+
+      // Add distance if current location provided
+      if (lat && lng) {
+        localMatches.forEach((suggestion: any) => {
+          if (suggestion.coordinates) {
+            const R = 3959; // Earth's radius in miles
+            const dLat = (suggestion.coordinates.lat - lat) * Math.PI / 180;
+            const dLon = (suggestion.coordinates.lng - lng) * Math.PI / 180;
+            const a = 
+              Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat * Math.PI / 180) * Math.cos(suggestion.coordinates.lat * Math.PI / 180) * 
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            suggestion.distance = Math.round(R * c);
+          }
+        });
+      }
+
+      suggestions.push(...localMatches.slice(0, 5));
+
+      res.json({ suggestions });
+    } catch (error) {
+      console.error('Location search error:', error);
+      res.status(500).json({ error: "Failed to search locations" });
+    }
+  });
+
   // Import optimization service
   const { tripOptimizerService } = await import('./services/trip-optimizer.js');
 
