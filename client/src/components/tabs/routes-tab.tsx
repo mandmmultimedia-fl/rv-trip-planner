@@ -17,6 +17,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Plus, MapPin, Navigation, DollarSign, Clock, Fuel, Route as RouteIcon, AlertTriangle, Search } from "lucide-react";
 import { insertRouteSchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
+import SmartLocationSearch from "@/components/smart-location-search";
 import type { Route, Vehicle } from "@shared/schema";
 
 interface RoutesTabProps {
@@ -159,8 +160,80 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
         </Dialog>
       </div>
 
-      {/* Route Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* Route Management Tabs */}
+      <Tabs defaultValue="search" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="search" className="flex items-center gap-2">
+            <Search className="h-4 w-4" />
+            Search & Plan
+          </TabsTrigger>
+          <TabsTrigger value="routes" className="flex items-center gap-2">
+            <RouteIcon className="h-4 w-4" />
+            My Routes
+          </TabsTrigger>
+          <TabsTrigger value="discovery" className="flex items-center gap-2">
+            <MapPin className="h-4 w-4" />
+            Route Discovery
+          </TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="search" className="space-y-6">
+          {/* Quick Destination Search */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Search className="h-5 w-5" />
+                Smart Destination Search
+              </CardTitle>
+              <CardDescription>
+                Search for RV-friendly destinations, campgrounds, and points of interest with intelligent autocomplete
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <SmartLocationSearch
+                value=""
+                onLocationSelect={(location) => {
+                  // Pre-fill the "to" location in the add route form
+                  form.setValue('toLocation', location.name);
+                  setShowAddDialog(true);
+                }}
+                placeholder="Search for destinations, campgrounds, national parks..."
+              />
+              
+              {/* Popular RV Destinations Quick Add */}
+              <div>
+                <p className="text-sm text-gray-600 mb-2">Popular RV Destinations:</p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    "Grand Canyon National Park, AZ",
+                    "Yellowstone National Park, WY", 
+                    "Zion National Park, UT",
+                    "Bryce Canyon National Park, UT",
+                    "Arches National Park, UT",
+                    "Great Smoky Mountains National Park, TN"
+                  ].map((destination) => (
+                    <Button
+                      key={destination}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        form.setValue('toLocation', destination);
+                        setShowAddDialog(true);
+                      }}
+                      className="text-xs"
+                    >
+                      {destination.split(',')[0]}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="routes" className="space-y-6">
+          {/* Route Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Miles</CardTitle>
@@ -249,7 +322,13 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
                     <FormItem>
                       <FormLabel>From Location</FormLabel>
                       <FormControl>
-                        <Input placeholder="Phoenix, AZ" {...field} />
+                        <SmartLocationSearch
+                          value={field.value}
+                          onLocationSelect={(location) => {
+                            field.onChange(location.name);
+                          }}
+                          placeholder="Search for starting location..."
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -263,7 +342,13 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
                     <FormItem>
                       <FormLabel>To Location</FormLabel>
                       <FormControl>
-                        <Input placeholder="Flagstaff, AZ" {...field} />
+                        <SmartLocationSearch
+                          value={field.value}
+                          onLocationSelect={(location) => {
+                            field.onChange(location.name);
+                          }}
+                          placeholder="Search for destination..."
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -417,10 +502,203 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
         </div>
       )}
 
-      {/* Route Discovery Section */}
-      <div className="mt-8 pt-8 border-t">
-        <RouteDiscovery tripId={tripId} />
-      </div>
+          {/* Routes List Section */}
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-semibold">Route Plan</h3>
+            <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Route
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Add New Route</DialogTitle>
+                  <DialogDescription>
+                    Plan a driving segment for your trip
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="fromLocation"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>From Location</FormLabel>
+                          <FormControl>
+                            <SmartLocationSearch
+                              value={field.value}
+                              onLocationSelect={(location) => {
+                                field.onChange(location.name);
+                              }}
+                              placeholder="Search for starting location..."
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="toLocation"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>To Location</FormLabel>
+                          <FormControl>
+                            <SmartLocationSearch
+                              value={field.value}
+                              onLocationSelect={(location) => {
+                                field.onChange(location.name);
+                              }}
+                              placeholder="Search for destination..."
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="miles"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Miles</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="number" 
+                                placeholder="150"
+                                value={field.value || ""}
+                                onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="dayNumber"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Day Number</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="number" 
+                                placeholder="1"
+                                value={field.value || ""}
+                                onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name="routeDescription"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Route Notes (Optional)</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="Take I-17 North. Avoid downtown Phoenix. Check for construction."
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="flex justify-end space-x-2">
+                      <Button type="button" variant="outline" onClick={() => setShowAddDialog(false)}>
+                        Cancel
+                      </Button>
+                      <Button type="submit" disabled={addRouteMutation.isPending}>
+                        {addRouteMutation.isPending ? 'Adding...' : 'Add Route'}
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {routes.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-12">
+                <RouteIcon className="h-12 w-12 text-gray-400 mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">No Routes Planned</h3>
+                <p className="text-gray-500 text-center mb-4">
+                  Start planning your route by adding driving segments
+                </p>
+                <Button onClick={() => setShowAddDialog(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add First Route
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {routes
+                .sort((a, b) => (a.dayNumber || 0) - (b.dayNumber || 0))
+                .map((route) => {
+                  const primaryVehicle = vehicles.find(v => v.type === "motorhome" || v.type === "travel-trailer" || v.type === "fifth-wheel") || vehicles[0];
+                  const estimatedFuelCost = route.miles && primaryVehicle?.mpg ? 
+                    calculateFuelCost(route.miles, primaryVehicle.mpg) : null;
+
+                  return (
+                    <Card key={route.id}>
+                      <CardHeader>
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <CardTitle className="flex items-center space-x-2">
+                              <MapPin className="h-5 w-5 text-forest" />
+                              <span>{route.fromLocation} → {route.toLocation}</span>
+                            </CardTitle>
+                            <CardDescription>
+                              {route.dayNumber && <Badge variant="outline" className="mr-2">Day {route.dayNumber}</Badge>}
+                              {route.miles && (
+                                <span className="text-sm text-gray-600">
+                                  {route.miles} miles • {route.driveTime || calculateDriveTime(route.miles, primaryVehicle?.type)}
+                                </span>
+                              )}
+                            </CardDescription>
+                          </div>
+                          {estimatedFuelCost && (
+                            <div className="text-right">
+                              <div className="text-lg font-semibold text-green-600">
+                                ${estimatedFuelCost}
+                              </div>
+                              <div className="text-xs text-gray-500">fuel cost</div>
+                            </div>
+                          )}
+                        </div>
+                      </CardHeader>
+                      {route.routeDescription && (
+                        <CardContent>
+                          <p className="text-sm text-gray-600">{route.routeDescription}</p>
+                        </CardContent>
+                      )}
+                    </Card>
+                  );
+                })}
+            </div>
+          )}
+        </TabsContent>
+        
+        <TabsContent value="discovery" className="space-y-6">
+          <RouteDiscovery tripId={tripId} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

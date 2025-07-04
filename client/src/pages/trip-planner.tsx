@@ -14,7 +14,7 @@ import ActivitiesTab from "@/components/tabs/activities-tab";
 import WeatherTab from "@/components/tabs/weather-tab";
 import BudgetTab from "@/components/tabs/budget-tab";
 
-import RoutesTab from "@/components/tabs/routes-tab";
+import RoutesTab from "@/components/tabs/routes-tab-new";
 import MapTab from "@/components/tabs/map-tab";
 import CommunityTab from "@/components/tabs/community-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
