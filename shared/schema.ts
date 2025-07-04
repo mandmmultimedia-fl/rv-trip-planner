@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, real, date, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, real, date, varchar, index, foreignKey } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -14,7 +14,7 @@ export const trips = pgTable("trips", {
 
 export const campgrounds = pgTable("campgrounds", {
   id: serial("id").primaryKey(),
-  tripId: integer("trip_id").notNull(),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
   name: text("name").notNull(),
   location: text("location").notNull(),
   checkInDate: date("check_in_date").notNull(),
@@ -36,24 +36,32 @@ export const campgrounds = pgTable("campgrounds", {
   minStayLength: integer("min_stay_length"),
   maxStayLength: integer("max_stay_length"),
   reservationUrl: text("reservation_url"),
-});
+}, (table) => ({
+  tripIdIdx: index("campgrounds_trip_id_idx").on(table.tripId),
+  dateRangeIdx: index("campgrounds_date_range_idx").on(table.checkInDate, table.checkOutDate),
+  statusIdx: index("campgrounds_status_idx").on(table.status),
+}));
 
 export const itineraryDays = pgTable("itinerary_days", {
   id: serial("id").primaryKey(),
-  tripId: integer("trip_id").notNull(),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
   dayNumber: integer("day_number").notNull(),
   date: date("date").notNull(),
   location: text("location").notNull(),
   description: text("description"),
   miles: integer("miles").default(0),
   driveTime: text("drive_time"),
-  campgroundId: integer("campground_id"),
-});
+  campgroundId: integer("campground_id").references(() => campgrounds.id),
+}, (table) => ({
+  tripIdIdx: index("itinerary_days_trip_id_idx").on(table.tripId),
+  tripDayIdx: index("itinerary_days_trip_day_idx").on(table.tripId, table.dayNumber),
+  dateIdx: index("itinerary_days_date_idx").on(table.date),
+}));
 
 export const activities = pgTable("activities", {
   id: serial("id").primaryKey(),
-  tripId: integer("trip_id").notNull(),
-  dayId: integer("day_id"),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
+  dayId: integer("day_id").references(() => itineraryDays.id, { onDelete: 'set null' }),
   name: text("name").notNull(),
   location: text("location").notNull(),
   description: text("description"),
@@ -64,42 +72,59 @@ export const activities = pgTable("activities", {
   rating: real("rating"),
   petFriendly: boolean("pet_friendly").default(false),
   difficulty: text("difficulty"), // easy, moderate, strenuous
-});
+}, (table) => ({
+  tripIdIdx: index("activities_trip_id_idx").on(table.tripId),
+  dayIdIdx: index("activities_day_id_idx").on(table.dayId),
+  categoryIdx: index("activities_category_idx").on(table.category),
+  tripCategoryIdx: index("activities_trip_category_idx").on(table.tripId, table.category),
+}));
 
 export const expenses = pgTable("expenses", {
   id: serial("id").primaryKey(),
-  tripId: integer("trip_id").notNull(),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
   category: text("category").notNull(), // fuel, campgrounds, food, activities, emergency
   amount: real("amount").notNull(),
   description: text("description").notNull(),
   date: date("date").notNull(),
   location: text("location"),
-});
+}, (table) => ({
+  tripIdIdx: index("expenses_trip_id_idx").on(table.tripId),
+  categoryIdx: index("expenses_category_idx").on(table.category),
+  dateIdx: index("expenses_date_idx").on(table.date),
+  tripCategoryIdx: index("expenses_trip_category_idx").on(table.tripId, table.category),
+}));
 
 export const vehicles = pgTable("vehicles", {
   id: serial("id").primaryKey(),
-  tripId: integer("trip_id").notNull(),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
   type: text("type").notNull(), // tow-vehicle, class-a, class-b, class-c, travel-trailer, fifth-wheel
   length: integer("length").default(0),
   fuelTank: integer("fuel_tank").default(0),
   mpg: real("mpg").default(0),
-});
+}, (table) => ({
+  tripIdIdx: index("vehicles_trip_id_idx").on(table.tripId),
+  typeIdx: index("vehicles_type_idx").on(table.type),
+}));
 
 export const routes = pgTable("routes", {
   id: serial("id").primaryKey(),
-  tripId: integer("trip_id").notNull(),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
   fromLocation: text("from_location").notNull(),
   toLocation: text("to_location").notNull(),
   miles: integer("miles").default(0),
   driveTime: text("drive_time"),
   routeDescription: text("route_description"),
   dayNumber: integer("day_number"),
-});
+}, (table) => ({
+  tripIdIdx: index("routes_trip_id_idx").on(table.tripId),
+  dayNumberIdx: index("routes_day_number_idx").on(table.dayNumber),
+  tripDayIdx: index("routes_trip_day_idx").on(table.tripId, table.dayNumber),
+}));
 
 export const maintenanceItems = pgTable("maintenance_items", {
   id: serial("id").primaryKey(),
-  tripId: integer("trip_id").notNull(),
-  vehicleId: integer("vehicle_id").notNull(),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
+  vehicleId: integer("vehicle_id").notNull().references(() => vehicles.id, { onDelete: 'cascade' }),
   type: text("type").notNull(), // 'oil_change', 'tire_rotation', 'brake_check', etc.
   name: text("name").notNull(),
   category: text("category").notNull(), // 'engine', 'tires', 'brakes', 'electrical', etc.
@@ -112,10 +137,18 @@ export const maintenanceItems = pgTable("maintenance_items", {
   nextServiceMileage: integer("next_service_mileage"),
   status: text("status").notNull().default('upcoming'), // 'upcoming', 'due', 'overdue', 'completed'
   priority: text("priority").notNull().default('medium'), // 'low', 'medium', 'high', 'critical'
-  estimatedCost: integer("estimated_cost"), // cents
+  estimatedCost: real("estimated_cost"), // Changed from integer to real for consistency
   notes: text("notes"),
   isRecurring: boolean("is_recurring").notNull().default(true),
-});
+}, (table) => ({
+  tripIdIdx: index("maintenance_items_trip_id_idx").on(table.tripId),
+  vehicleIdIdx: index("maintenance_items_vehicle_id_idx").on(table.vehicleId),
+  statusIdx: index("maintenance_items_status_idx").on(table.status),
+  priorityIdx: index("maintenance_items_priority_idx").on(table.priority),
+  categoryIdx: index("maintenance_items_category_idx").on(table.category),
+  tripVehicleIdx: index("maintenance_items_trip_vehicle_idx").on(table.tripId, table.vehicleId),
+  statusPriorityIdx: index("maintenance_items_status_priority_idx").on(table.status, table.priority),
+}));
 
 // Insert schemas
 export const insertTripSchema = createInsertSchema(trips).omit({ id: true });
