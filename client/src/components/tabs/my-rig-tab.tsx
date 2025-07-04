@@ -319,7 +319,7 @@ export default function MyRigTab({ tripId }: MyRigTabProps) {
                 : 'text-muted-foreground hover:text-foreground hover:bg-accent'
             }`}
           >
-            <Wrench className="w-4 h-4 mr-2" />
+            <Settings className="w-4 h-4 mr-2" />
             Maintenance
             {Array.isArray(maintenanceItems) && maintenanceItems.some((item: any) => item.dueDate && isOverdue(item.dueDate)) && (
               <Badge className="ml-2 bg-destructive text-destructive-foreground text-xs">
