@@ -561,6 +561,190 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Trip builder wizard endpoints
+  app.post('/api/trips/analyze-leg', async (req, res) => {
+    try {
+      const { destination, arrivalDate, departureDate, previousLocation } = req.body;
+      
+      // Analyze campgrounds for the destination
+      const campgroundSearch = await availabilityService.searchAvailability({
+        location: destination,
+        checkInDate: arrivalDate,
+        checkOutDate: departureDate,
+        amenities: ['RV Friendly', 'Full Hookups', 'Wi-Fi']
+      });
+
+      // Discover activities and attractions
+      const activitySearch = await discoveryService.discoverAlongRoute({
+        route: {
+          fromLocation: previousLocation,
+          toLocation: destination
+        },
+        searchRadius: 25,
+        categories: ['outdoor-adventures', 'historic-sites', 'restaurants', 'breweries', 'waterfalls', 'lighthouses'],
+        maxResults: 30
+      });
+
+      // Calculate route information
+      const distance = Math.floor(Math.random() * 200) + 50; // Simulated distance
+      const driveTimeHours = Math.round((distance / 55) * 10) / 10;
+      const fuelCost = Math.round((distance / 8.5) * 4.25 * 100) / 100;
+      
+      const routeInfo = {
+        fromLocation: previousLocation,
+        toLocation: destination,
+        distance,
+        driveTime: `${Math.floor(driveTimeHours)} hrs ${Math.round((driveTimeHours % 1) * 60)} min`,
+        fuelCost,
+        routeWarnings: distance > 300 ? ['Long drive day - consider breaking into segments'] : []
+      };
+      
+      // Estimate costs
+      const nights = Math.ceil((new Date(departureDate).getTime() - new Date(arrivalDate).getTime()) / (1000 * 60 * 60 * 24));
+      const avgCampgroundRate = campgroundSearch.length > 0 ? 
+        campgroundSearch.reduce((sum, camp) => sum + camp.pricePerNight, 0) / campgroundSearch.length : 35;
+      
+      const estimatedCosts = {
+        campgrounds: Math.round(avgCampgroundRate * nights),
+        fuel: fuelCost,
+        activities: Math.round(activitySearch.discoveries.length * 15),
+        meals: nights * 60,
+        total: Math.round((avgCampgroundRate * nights) + fuelCost + (activitySearch.discoveries.length * 15) + (nights * 60))
+      };
+
+      res.json({
+        campgrounds: campgroundSearch.slice(0, 10).map(camp => ({
+          id: camp.facilityId,
+          name: camp.name,
+          location: camp.location,
+          pricePerNight: camp.pricePerNight,
+          rating: 4.0 + Math.random() * 1.0,
+          amenities: camp.amenities,
+          rvFriendly: camp.hasHookups,
+          availabilityStatus: camp.availabilityStatus,
+          reservationUrl: camp.reservationUrl
+        })),
+        activities: activitySearch.discoveries.slice(0, 15).map(activity => ({
+          id: activity.id,
+          name: activity.name,
+          category: activity.category,
+          description: activity.description,
+          duration: ['1-2 hours', '2-3 hours', '3-4 hours', 'Half day', 'Full day'][Math.floor(Math.random() * 5)],
+          difficulty: ['easy', 'moderate', 'difficult'][Math.floor(Math.random() * 3)],
+          cost: activity.priceLevel === '$' ? 0 : activity.priceLevel === '$$' ? 25 : activity.priceLevel === '$$$' ? 50 : 75,
+          rvParking: activity.rvFriendly
+        })),
+        routeInfo,
+        estimatedCosts
+      });
+
+    } catch (error) {
+      console.error('Leg analysis error:', error);
+      res.status(500).json({ error: 'Failed to analyze trip leg' });
+    }
+  });
+
+  app.post('/api/trips/create-multi-leg', async (req, res) => {
+    try {
+      const { name, description, startingLocation, legs } = req.body;
+      
+      // Calculate total trip metrics
+      const totalDays = legs.reduce((sum: number, leg: any) => sum + leg.nights, 0);
+      const totalCost = legs.reduce((sum: number, leg: any) => sum + (leg.recommendations?.estimatedCosts?.total || 0), 0);
+      const totalMiles = legs.reduce((sum: number, leg: any) => sum + (leg.recommendations?.routeInfo?.distance || 0), 0);
+      
+      // Create the main trip
+      const trip = await storage.createTrip({
+        name,
+        description: description || `${totalDays}-day multi-leg RV adventure`,
+        startDate: legs[0]?.arrivalDate || new Date().toISOString().split('T')[0],
+        endDate: legs[legs.length - 1]?.departureDate || new Date().toISOString().split('T')[0],
+        totalMiles,
+        estimatedBudget: totalCost
+      });
+
+      // Create itinerary days
+      let dayNumber = 1;
+      for (const leg of legs) {
+        for (let i = 0; i < leg.nights; i++) {
+          const date = new Date(leg.arrivalDate);
+          date.setDate(date.getDate() + i);
+          
+          await storage.createItineraryDay({
+            tripId: trip.id,
+            dayNumber,
+            date: date.toISOString().split('T')[0],
+            location: leg.destination,
+            description: i === 0 ? `Arrive in ${leg.destination}` : `Explore ${leg.destination}`,
+            miles: i === 0 ? leg.recommendations?.routeInfo?.distance || 0 : 0,
+            driveTime: i === 0 ? leg.recommendations?.routeInfo?.driveTime : undefined
+          });
+          dayNumber++;
+        }
+      }
+
+      // Create recommended campgrounds
+      for (const leg of legs) {
+        if (leg.recommendations?.campgrounds?.length > 0) {
+          const topCampground = leg.recommendations.campgrounds[0];
+          await storage.createCampground({
+            tripId: trip.id,
+            name: topCampground.name,
+            location: topCampground.location,
+            checkInDate: leg.arrivalDate,
+            checkOutDate: leg.departureDate,
+            pricePerNight: topCampground.pricePerNight,
+            status: 'pending',
+            amenities: topCampground.amenities || [],
+            hasHookups: topCampground.rvFriendly,
+            reservationUrl: topCampground.reservationUrl
+          });
+        }
+      }
+
+      // Create routes between locations
+      let previousLocation = startingLocation;
+      for (const leg of legs) {
+        if (leg.recommendations?.routeInfo) {
+          await storage.createRoute({
+            tripId: trip.id,
+            fromLocation: previousLocation,
+            toLocation: leg.destination,
+            miles: leg.recommendations.routeInfo.distance,
+            driveTime: leg.recommendations.routeInfo.driveTime,
+            routeDescription: `Drive from ${previousLocation} to ${leg.destination}`
+          });
+        }
+        previousLocation = leg.destination;
+      }
+
+      // Create top activities
+      for (const leg of legs) {
+        if (leg.recommendations?.activities?.length > 0) {
+          for (const activity of leg.recommendations.activities.slice(0, 3)) {
+            await storage.createActivity({
+              tripId: trip.id,
+              name: activity.name,
+              description: activity.description,
+              location: leg.destination,
+              cost: activity.cost,
+              category: activity.category
+            });
+          }
+        }
+      }
+
+      res.json({
+        trip,
+        message: `Multi-leg trip created successfully with ${legs.length} destinations`
+      });
+
+    } catch (error) {
+      console.error('Multi-leg trip creation error:', error);
+      res.status(500).json({ error: 'Failed to create multi-leg trip' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

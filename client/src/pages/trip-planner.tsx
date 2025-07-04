@@ -5,6 +5,7 @@ import { useSwipeable } from 'react-swipeable';
 import TripHeader from "@/components/trip-header";
 import TripDashboard from "@/components/trip-dashboard";
 import TripOptimizer from "@/components/trip-optimizer";
+import TripBuilderWizard from "@/components/trip-builder-wizard";
 import { MobileEnhancements } from "@/components/mobile-enhancements";
 import ItineraryTab from "@/components/tabs/itinerary-tab";
 import CampgroundsTab from "@/components/tabs/campgrounds-tab";
@@ -16,7 +17,7 @@ import MaintenanceTab from "@/components/tabs/maintenance-tab";
 import RoutesTab from "@/components/tabs/routes-tab";
 import MapTab from "@/components/tabs/map-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Navigation, Menu, Map, Zap } from "lucide-react";
+import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Navigation, Menu, Map, Zap, Wand2 } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -26,7 +27,8 @@ export default function TripPlanner() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Tab order for swipe navigation
-  const tabs = ["dashboard", "optimizer", "itinerary", "campgrounds", "logistics", "activities", "weather", "budget", "maintenance", "routes", "map"];
+  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "logistics", "activities", "weather", "budget", "maintenance", "routes", "map"];
+  const [showWizard, setShowWizard] = useState(false);
 
   const { data: trip, isLoading, refetch } = useQuery({
     queryKey: [`/api/trips/${tripId}`],
@@ -141,6 +143,13 @@ export default function TripPlanner() {
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Dashboard</span>
               </TabsTrigger>
               <TabsTrigger 
+                value="wizard" 
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
+              >
+                <Wand2 className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Trip Builder</span>
+              </TabsTrigger>
+              <TabsTrigger 
                 value="optimizer" 
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
@@ -215,6 +224,16 @@ export default function TripPlanner() {
             <div className="p-3 sm:p-6" {...swipeHandlers}>
               <TabsContent value="dashboard">
                 <TripDashboard tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="wizard">
+                <TripBuilderWizard 
+                  onComplete={(tripData) => {
+                    // Handle trip creation completion
+                    window.location.href = `/trip/${tripData.trip.id}`;
+                  }}
+                  onCancel={() => setActiveTab("dashboard")}
+                />
               </TabsContent>
               
               <TabsContent value="optimizer">
