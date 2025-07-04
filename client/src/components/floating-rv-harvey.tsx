@@ -11,10 +11,20 @@ import {
   X, 
   Minimize2,
   MessageSquare,
-  Lightbulb
+  Lightbulb,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  Plus,
+  Check,
+  AlertCircle
 } from 'lucide-react';
 import { useAIAssistant } from '@/hooks/use-ai-assistant';
+import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
+import { useTextToSpeech } from '@/hooks/use-text-to-speech';
 import { TripContext } from '../services/ai-assistant';
+import { simpleActions, SimpleAction } from '../services/simple-actions';
 import { useToast } from '@/hooks/use-toast';
 
 interface FloatingRVHarveyProps {
@@ -26,6 +36,8 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [messageInput, setMessageInput] = useState('');
   const [quickSuggestions, setQuickSuggestions] = useState<string[]>([]);
+  const [pendingActions, setPendingActions] = useState<SimpleAction[]>([]);
+  const [autoSpeak, setAutoSpeak] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -37,6 +49,23 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
     sendMessage,
     getQuickSuggestions
   } = useAIAssistant(tripContext?.tripId);
+
+  // Voice capabilities
+  const {
+    isListening,
+    transcript,
+    isSupported: speechSupported,
+    startListening,
+    stopListening,
+    resetTranscript
+  } = useSpeechRecognition();
+
+  const {
+    isSpeaking,
+    isSupported: ttsSupported,
+    speak,
+    stop: stopSpeaking
+  } = useTextToSpeech();
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -61,6 +90,25 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
       inputRef.current?.focus();
     }
   }, [isOpen, isMinimized, currentConversation]);
+
+  // Handle speech recognition results
+  useEffect(() => {
+    if (transcript && !isListening) {
+      setMessageInput(transcript);
+      resetTranscript();
+      inputRef.current?.focus();
+    }
+  }, [transcript, isListening, resetTranscript]);
+
+  // Auto-speak RV Harvey responses when enabled
+  useEffect(() => {
+    if (autoSpeak && currentConversation && currentConversation.messages.length > 0) {
+      const lastMessage = currentConversation.messages[currentConversation.messages.length - 1];
+      if (lastMessage.role === 'assistant' && !isSpeaking) {
+        speak(lastMessage.content);
+      }
+    }
+  }, [currentConversation?.messages, autoSpeak, speak, isSpeaking]);
 
   const loadQuickSuggestions = async () => {
     if (!tripContext) return;
@@ -148,6 +196,58 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
     }
   };
 
+  const handleVoiceInput = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      startListening();
+    }
+  };
+
+  const toggleAutoSpeak = () => {
+    if (isSpeaking) {
+      stopSpeaking();
+    }
+    setAutoSpeak(!autoSpeak);
+  };
+
+  const executeAction = async (action: SimpleAction) => {
+    if (!tripContext) {
+      toast({
+        title: "No Trip Selected",
+        description: "Please select a trip to perform actions",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const result = await simpleActions.executeAction(action);
+      
+      if (result.success) {
+        toast({
+          title: "Action Completed",
+          description: result.message,
+        });
+        
+        // Remove from pending actions
+        setPendingActions(prev => prev.filter(a => a !== action));
+      } else {
+        toast({
+          title: "Action Failed",
+          description: result.message,
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Action Error",
+        description: "Failed to execute action",
+        variant: "destructive"
+      });
+    }
+  };
+
   const formatTimestamp = (timestamp: number) => {
     const date = new Date(timestamp);
     const now = new Date();
@@ -206,6 +306,20 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
                   {currentConversation.messages.length}
                 </Badge>
               )}
+              
+              {/* Voice Controls */}
+              {ttsSupported && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleAutoSpeak}
+                  className={`h-6 w-6 p-0 text-white hover:bg-white/20 ${autoSpeak ? 'bg-white/20' : ''}`}
+                  title={autoSpeak ? 'Disable auto-speak' : 'Enable auto-speak'}
+                >
+                  {isSpeaking ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
+                </Button>
+              )}
+              
               <Button
                 variant="ghost"
                 size="sm"
@@ -298,18 +412,33 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
                 {/* Input */}
                 <div className="p-3 border-t bg-white">
                   <div className="flex gap-2">
-                    <Input
-                      ref={inputRef}
-                      value={messageInput}
-                      onChange={(e) => setMessageInput(e.target.value)}
-                      onKeyPress={handleKeyPress}
-                      placeholder="Ask RV Harvey..."
-                      disabled={isLoading}
-                      className="text-xs flex-1 h-8"
-                    />
+                    <div className="relative flex-1">
+                      <Input
+                        ref={inputRef}
+                        value={messageInput || transcript}
+                        onChange={(e) => setMessageInput(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        placeholder={isListening ? "Listening..." : "Ask RV Harvey..."}
+                        disabled={isLoading}
+                        className={`text-xs h-8 pr-8 ${isListening ? 'border-orange-300 bg-orange-50' : ''}`}
+                      />
+                      {speechSupported && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleVoiceInput}
+                          disabled={isLoading}
+                          className={`absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0 ${
+                            isListening ? 'text-orange-600 bg-orange-100' : 'text-gray-400 hover:text-orange-500'
+                          }`}
+                        >
+                          {isListening ? <Mic className="h-3 w-3" /> : <MicOff className="h-3 w-3" />}
+                        </Button>
+                      )}
+                    </div>
                     <Button
                       onClick={handleSendMessage}
-                      disabled={isLoading || !messageInput.trim()}
+                      disabled={isLoading || (!messageInput.trim() && !transcript.trim())}
                       size="sm"
                       className="h-8 w-8 p-0 bg-orange-500 hover:bg-orange-600"
                     >
@@ -354,17 +483,31 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
                 {/* Manual Input */}
                 <div className="w-full">
                   <div className="flex gap-2">
-                    <Input
-                      ref={inputRef}
-                      value={messageInput}
-                      onChange={(e) => setMessageInput(e.target.value)}
-                      onKeyPress={handleKeyPress}
-                      placeholder="Type your question..."
-                      className="text-xs flex-1 h-8"
-                    />
+                    <div className="relative flex-1">
+                      <Input
+                        ref={inputRef}
+                        value={messageInput || transcript}
+                        onChange={(e) => setMessageInput(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        placeholder={isListening ? "Listening..." : "Type your question..."}
+                        className={`text-xs h-8 pr-8 ${isListening ? 'border-orange-300 bg-orange-50' : ''}`}
+                      />
+                      {speechSupported && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleVoiceInput}
+                          className={`absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0 ${
+                            isListening ? 'text-orange-600 bg-orange-100' : 'text-gray-400 hover:text-orange-500'
+                          }`}
+                        >
+                          {isListening ? <Mic className="h-3 w-3" /> : <MicOff className="h-3 w-3" />}
+                        </Button>
+                      )}
+                    </div>
                     <Button
-                      onClick={() => messageInput.trim() && handleStartConversation(messageInput)}
-                      disabled={isLoading || !messageInput.trim()}
+                      onClick={() => (messageInput.trim() || transcript.trim()) && handleStartConversation(messageInput || transcript)}
+                      disabled={isLoading || (!messageInput.trim() && !transcript.trim())}
                       size="sm"
                       className="h-8 w-8 p-0 bg-orange-500 hover:bg-orange-600"
                     >
