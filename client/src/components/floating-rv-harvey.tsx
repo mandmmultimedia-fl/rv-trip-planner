@@ -1,0 +1,382 @@
+import { useState, useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { 
+  Bot, 
+  User, 
+  Send, 
+  X, 
+  Minimize2,
+  MessageSquare,
+  Lightbulb
+} from 'lucide-react';
+import { useAIAssistant } from '@/hooks/use-ai-assistant';
+import { TripContext } from '../services/ai-assistant';
+import { useToast } from '@/hooks/use-toast';
+
+interface FloatingRVHarveyProps {
+  tripContext?: TripContext;
+}
+
+export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [messageInput, setMessageInput] = useState('');
+  const [quickSuggestions, setQuickSuggestions] = useState<string[]>([]);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  const {
+    currentConversation,
+    isLoading,
+    startConversation,
+    sendMessage,
+    getQuickSuggestions
+  } = useAIAssistant(tripContext?.tripId);
+
+  // Auto-scroll to bottom
+  useEffect(() => {
+    if (isOpen && !isMinimized) {
+      const timer = setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [currentConversation?.messages, isOpen, isMinimized]);
+
+  // Load suggestions when opened
+  useEffect(() => {
+    if (isOpen && !currentConversation && tripContext) {
+      loadQuickSuggestions();
+    }
+  }, [isOpen, currentConversation, tripContext]);
+
+  // Focus input when chat opens
+  useEffect(() => {
+    if (isOpen && !isMinimized && currentConversation) {
+      inputRef.current?.focus();
+    }
+  }, [isOpen, isMinimized, currentConversation]);
+
+  const loadQuickSuggestions = async () => {
+    if (!tripContext) return;
+    
+    try {
+      const suggestions = await getQuickSuggestions(tripContext);
+      setQuickSuggestions(suggestions.slice(0, 3)); // Show only 3 for compact view
+    } catch (error) {
+      console.error('Failed to load suggestions:', error);
+    }
+  };
+
+  const handleOpen = () => {
+    setIsOpen(true);
+    setIsMinimized(false);
+  };
+
+  const handleClose = () => {
+    setIsOpen(false);
+    setIsMinimized(false);
+  };
+
+  const handleMinimize = () => {
+    setIsMinimized(true);
+  };
+
+  const handleStartConversation = async (initialMessage?: string) => {
+    if (!tripContext) {
+      toast({
+        title: "No Trip Selected",
+        description: "Please select a trip to chat with RV Harvey",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      await startConversation(initialMessage || "New Conversation", tripContext);
+      inputRef.current?.focus();
+    } catch (error) {
+      toast({
+        title: "Failed to Start Chat",
+        description: "Could not connect to RV Harvey",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleSendMessage = async () => {
+    const messageToSend = messageInput.trim();
+    if (!messageToSend) return;
+
+    if (!currentConversation) {
+      await handleStartConversation(messageToSend);
+      setMessageInput('');
+      return;
+    }
+
+    try {
+      await sendMessage(messageToSend, tripContext);
+      setMessageInput('');
+      inputRef.current?.focus();
+    } catch (error) {
+      toast({
+        title: "Message Failed",
+        description: "Could not send message",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    if (currentConversation) {
+      setMessageInput(suggestion);
+      inputRef.current?.focus();
+    } else {
+      handleStartConversation(suggestion);
+    }
+  };
+
+  const formatTimestamp = (timestamp: number) => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  if (!isOpen) {
+    // Floating button
+    return (
+      <div className="fixed bottom-6 right-6 z-50">
+        <Button
+          onClick={handleOpen}
+          className="h-14 w-14 rounded-full bg-orange-500 hover:bg-orange-600 shadow-lg hover:shadow-xl transition-all duration-200 group"
+          size="lg"
+        >
+          <Bot className="h-6 w-6 text-white group-hover:scale-110 transition-transform" />
+        </Button>
+        
+        {/* Tooltip */}
+        <div className="absolute bottom-16 right-0 bg-gray-900 text-white text-sm px-3 py-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+          Chat with RV Harvey
+          <div className="absolute top-full right-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed bottom-6 right-6 z-50">
+      <Card className={`w-80 shadow-2xl transition-all duration-300 ${
+        isMinimized ? 'h-16' : 'h-96'
+      }`}>
+        {/* Header */}
+        <CardHeader className="p-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-t-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Avatar className="h-8 w-8">
+                <AvatarFallback className="bg-white text-orange-500 font-bold text-sm">
+                  <Bot className="h-4 w-4" />
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <CardTitle className="text-sm font-semibold">RV Harvey</CardTitle>
+                <p className="text-xs opacity-90">Your AI Travel Assistant</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-1">
+              {currentConversation && (
+                <Badge variant="secondary" className="text-xs h-5 bg-white/20 text-white border-white/30">
+                  {currentConversation.messages.length}
+                </Badge>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleMinimize}
+                className="h-6 w-6 p-0 text-white hover:bg-white/20"
+              >
+                <Minimize2 className="h-3 w-3" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleClose}
+                className="h-6 w-6 p-0 text-white hover:bg-white/20"
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+
+        {!isMinimized && (
+          <CardContent className="p-0 flex flex-col h-80">
+            {currentConversation ? (
+              <>
+                {/* Messages */}
+                <div className="flex-1 overflow-y-auto p-3 bg-gray-50 space-y-3">
+                  {currentConversation.messages.map((message) => (
+                    <div
+                      key={message.id}
+                      className={`flex gap-2 ${message.role === 'user' ? 'flex-row-reverse' : ''}`}
+                    >
+                      <Avatar className="h-6 w-6 flex-shrink-0">
+                        <AvatarFallback className={
+                          message.role === 'user' 
+                            ? 'bg-blue-500 text-white text-xs' 
+                            : 'bg-orange-500 text-white text-xs'
+                        }>
+                          {message.role === 'user' ? (
+                            <User className="h-3 w-3" />
+                          ) : (
+                            <Bot className="h-3 w-3" />
+                          )}
+                        </AvatarFallback>
+                      </Avatar>
+                      
+                      <div className={`flex-1 max-w-[75%] ${message.role === 'user' ? 'text-right' : ''}`}>
+                        <div className={`p-2 rounded-lg text-xs ${
+                          message.role === 'user' 
+                            ? 'bg-blue-500 text-white ml-2' 
+                            : 'bg-white text-gray-900 mr-2 border'
+                        }`}>
+                          <p className="leading-relaxed whitespace-pre-wrap break-words">
+                            {message.content}
+                          </p>
+                        </div>
+                        <p className={`text-xs text-gray-500 mt-1 px-2 ${
+                          message.role === 'user' ? 'text-right' : ''
+                        }`}>
+                          {formatTimestamp(message.timestamp)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {isLoading && (
+                    <div className="flex gap-2">
+                      <Avatar className="h-6 w-6">
+                        <AvatarFallback className="bg-orange-500 text-white text-xs">
+                          <Bot className="h-3 w-3" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 max-w-[75%]">
+                        <div className="p-2 rounded-lg bg-white border mr-2">
+                          <div className="flex items-center gap-1">
+                            <div className="flex space-x-1">
+                              <div className="w-1 h-1 bg-orange-500 rounded-full animate-bounce" />
+                              <div className="w-1 h-1 bg-orange-500 rounded-full animate-bounce" style={{animationDelay: '0.1s'}} />
+                              <div className="w-1 h-1 bg-orange-500 rounded-full animate-bounce" style={{animationDelay: '0.2s'}} />
+                            </div>
+                            <span className="text-xs text-gray-600">Thinking...</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div ref={messagesEndRef} />
+                </div>
+
+                {/* Input */}
+                <div className="p-3 border-t bg-white">
+                  <div className="flex gap-2">
+                    <Input
+                      ref={inputRef}
+                      value={messageInput}
+                      onChange={(e) => setMessageInput(e.target.value)}
+                      onKeyPress={handleKeyPress}
+                      placeholder="Ask RV Harvey..."
+                      disabled={isLoading}
+                      className="text-xs flex-1 h-8"
+                    />
+                    <Button
+                      onClick={handleSendMessage}
+                      disabled={isLoading || !messageInput.trim()}
+                      size="sm"
+                      className="h-8 w-8 p-0 bg-orange-500 hover:bg-orange-600"
+                    >
+                      <Send className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </div>
+              </>
+            ) : (
+              /* Welcome Screen */
+              <div className="flex-1 flex flex-col items-center justify-center p-4 text-center bg-gray-50">
+                <Avatar className="h-12 w-12 mb-2">
+                  <AvatarFallback className="bg-orange-500 text-white">
+                    <Bot className="h-6 w-6" />
+                  </AvatarFallback>
+                </Avatar>
+                
+                <h3 className="text-sm font-semibold text-gray-900 mb-1">
+                  Hey there, RV adventurer!
+                </h3>
+                <p className="text-xs text-gray-600 mb-3 leading-relaxed">
+                  I'm here to help with routes, campgrounds, and RV tips!
+                </p>
+
+                {/* Quick Suggestions */}
+                {quickSuggestions.length > 0 && (
+                  <div className="w-full space-y-2 mb-3">
+                    {quickSuggestions.map((suggestion, index) => (
+                      <Button
+                        key={index}
+                        variant="outline"
+                        onClick={() => handleSuggestionClick(suggestion)}
+                        className="w-full text-left justify-start p-2 h-auto text-xs border-orange-200 hover:border-orange-300 hover:bg-orange-50"
+                      >
+                        <MessageSquare className="h-3 w-3 mr-2 flex-shrink-0 text-orange-500" />
+                        <span className="text-xs line-clamp-2">{suggestion}</span>
+                      </Button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Manual Input */}
+                <div className="w-full">
+                  <div className="flex gap-2">
+                    <Input
+                      ref={inputRef}
+                      value={messageInput}
+                      onChange={(e) => setMessageInput(e.target.value)}
+                      onKeyPress={handleKeyPress}
+                      placeholder="Type your question..."
+                      className="text-xs flex-1 h-8"
+                    />
+                    <Button
+                      onClick={() => messageInput.trim() && handleStartConversation(messageInput)}
+                      disabled={isLoading || !messageInput.trim()}
+                      size="sm"
+                      className="h-8 w-8 p-0 bg-orange-500 hover:bg-orange-600"
+                    >
+                      <Send className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        )}
+      </Card>
+    </div>
+  );
+}

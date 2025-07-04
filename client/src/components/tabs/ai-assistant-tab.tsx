@@ -12,7 +12,7 @@ import {
   Truck,
   Info
 } from 'lucide-react';
-import { AIAssistantChat } from '../ai-assistant-chat';
+import { ModernAIChat } from '../modern-ai-chat';
 import { TripContext } from '../../services/ai-assistant';
 
 interface AIAssistantTabProps {
@@ -143,7 +143,7 @@ export function AIAssistantTab({ tripId }: AIAssistantTabProps) {
 
       {/* AI Chat Interface */}
       <div className="min-h-[600px]">
-        <AIAssistantChat 
+        <ModernAIChat 
           tripContext={tripContext}
           className="h-[600px]"
         />
