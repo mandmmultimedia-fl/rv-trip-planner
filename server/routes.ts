@@ -9,6 +9,12 @@ import {
 import { availabilityService, type AvailabilitySearchParams } from "./services/availability";
 import { discoveryService, type DiscoverySearchParams } from "./services/discovery";
 import { aiAssistantService } from "./services/ai-assistant";
+import { 
+  synthesizeRVHarveySpeech, 
+  synthesizeSpeech, 
+  getAvailableVoices, 
+  isTTSAvailable 
+} from './services/google-tts';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Trip routes
@@ -1419,6 +1425,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     return result;
   }
+
+  // Google Cloud TTS API endpoints
+  app.post('/api/tts/rv-harvey', async (req, res) => {
+    try {
+      const { text } = req.body;
+      
+      if (!text) {
+        return res.status(400).json({ error: 'Text is required' });
+      }
+
+      const audioBuffer = await synthesizeRVHarveySpeech(text);
+      
+      if (audioBuffer) {
+        res.set({
+          'Content-Type': 'audio/mpeg',
+          'Content-Length': audioBuffer.length
+        });
+        res.send(audioBuffer);
+      } else {
+        // Fallback to browser TTS indication
+        res.status(503).json({ 
+          error: 'Google TTS not available', 
+          fallback: 'browser' 
+        });
+      }
+    } catch (error) {
+      console.error('RV Harvey TTS error:', error);
+      res.status(500).json({ error: 'Failed to synthesize speech' });
+    }
+  });
+
+  app.post('/api/tts/synthesize', async (req, res) => {
+    try {
+      const { text, voiceOptions } = req.body;
+      
+      if (!text) {
+        return res.status(400).json({ error: 'Text is required' });
+      }
+
+      const audioBuffer = await synthesizeSpeech(text, voiceOptions);
+      
+      if (audioBuffer) {
+        res.set({
+          'Content-Type': 'audio/mpeg',
+          'Content-Length': audioBuffer.length
+        });
+        res.send(audioBuffer);
+      } else {
+        res.status(503).json({ 
+          error: 'Google TTS not available', 
+          fallback: 'browser' 
+        });
+      }
+    } catch (error) {
+      console.error('TTS synthesis error:', error);
+      res.status(500).json({ error: 'Failed to synthesize speech' });
+    }
+  });
+
+  app.get('/api/tts/voices', async (req, res) => {
+    try {
+      const voices = await getAvailableVoices();
+      res.json({ 
+        voices,
+        available: isTTSAvailable() 
+      });
+    } catch (error) {
+      console.error('TTS voices error:', error);
+      res.status(500).json({ error: 'Failed to fetch available voices' });
+    }
+  });
+
+  app.get('/api/tts/status', async (req, res) => {
+    try {
+      res.json({ 
+        available: isTTSAvailable(),
+        service: 'Google Cloud Text-to-Speech'
+      });
+    } catch (error) {
+      console.error('TTS status error:', error);
+      res.status(500).json({ error: 'Failed to check TTS status' });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

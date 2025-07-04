@@ -23,6 +23,7 @@ import {
 import { useAIAssistant } from '@/hooks/use-ai-assistant';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { useTextToSpeech } from '@/hooks/use-text-to-speech';
+import { useGoogleTTS } from '@/hooks/use-google-tts';
 import { TripContext } from '../services/ai-assistant';
 import { simpleActions, SimpleAction } from '../services/simple-actions';
 import { useToast } from '@/hooks/use-toast';
@@ -68,6 +69,12 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
     stop: stopSpeaking
   } = useTextToSpeech();
 
+  const {
+    synthesizeRVHarvey: googleSynthesizeRVHarvey,
+    isSupported: googleTTSSupported,
+    checkSupport: checkGoogleTTSSupport
+  } = useGoogleTTS();
+
   // Auto-scroll to bottom
   useEffect(() => {
     if (isOpen && !isMinimized) {
@@ -101,20 +108,57 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
     }
   }, [transcript, isListening, resetTranscript]);
 
-  // Auto-speak RV Harvey responses when enabled
+  // Enhanced auto-speak using Google Cloud TTS with browser fallback
   useEffect(() => {
     if (autoSpeak && currentConversation && currentConversation.messages.length > 0) {
       const lastMessage = currentConversation.messages[currentConversation.messages.length - 1];
       if (lastMessage.role === 'assistant' && !isSpeaking) {
-        // Use specialized RV Harvey voice for more Clark Griswold-like delivery
-        if (speakAsRVHarvey) {
-          speakAsRVHarvey(lastMessage.content);
-        } else {
-          speak(lastMessage.content);
-        }
+        handleRVHarveySpeech(lastMessage.content);
       }
     }
-  }, [currentConversation?.messages, autoSpeak, speak, speakAsRVHarvey, isSpeaking]);
+  }, [currentConversation?.messages, autoSpeak, isSpeaking]);
+
+  // Enhanced speech function with Google Cloud TTS + browser fallback
+  const handleRVHarveySpeech = async (text: string) => {
+    try {
+      // First, try Google Cloud TTS for superior quality
+      if (googleTTSSupported !== false) {
+        const audioUrl = await googleSynthesizeRVHarvey(text);
+        if (audioUrl) {
+          // Play the high-quality Google TTS audio
+          const audio = new Audio(audioUrl);
+          audio.play().catch(error => {
+            console.warn('Failed to play Google TTS audio, falling back to browser TTS:', error);
+            // Fallback to browser TTS
+            if (speakAsRVHarvey) {
+              speakAsRVHarvey(text);
+            } else {
+              speak(text);
+            }
+          });
+          return;
+        }
+      }
+      
+      // Fallback to enhanced browser TTS
+      if (speakAsRVHarvey) {
+        speakAsRVHarvey(text);
+      } else {
+        speak(text);
+      }
+    } catch (error) {
+      console.error('Speech synthesis error:', error);
+      // Final fallback to basic browser TTS
+      speak(text);
+    }
+  };
+
+  // Initialize Google TTS support check
+  useEffect(() => {
+    if (googleTTSSupported === null) {
+      checkGoogleTTSSupport();
+    }
+  }, [googleTTSSupported, checkGoogleTTSSupport]);
 
   const loadQuickSuggestions = async () => {
     if (!tripContext) return;
