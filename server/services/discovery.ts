@@ -84,17 +84,8 @@ class DiscoveryService {
       // Use OpenAI to generate intelligent recommendations
       const aiRecommendations = await this.getAIRecommendations(params);
       
-      // Combine AI recommendations with sample data for comprehensive results
-      const discoveries: DiscoveryResult[] = [];
-      
-      // Search each category
-      for (const category of params.categories) {
-        const categoryResults = await this.searchCategory(category, params);
-        discoveries.push(...categoryResults);
-      }
-
-      // Enhance with AI recommendations
-      discoveries.push(...aiRecommendations);
+      // Use only AI recommendations for authentic data
+      const discoveries: DiscoveryResult[] = [...aiRecommendations];
 
       // Sort by distance from route and rating
       discoveries.sort((a, b) => {

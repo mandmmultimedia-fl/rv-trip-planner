@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
-import { MapPin, Star, Clock, DollarSign, Car, ExternalLink, Phone, Globe } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { MapPin, Star, Globe, Phone, Car, ExternalLink } from "lucide-react";
 
-interface DiscoverySearchParams {
+export interface DiscoverySearchParams {
   route: {
     fromLocation: string;
     toLocation: string;
@@ -22,7 +22,7 @@ interface DiscoverySearchParams {
   maxResults?: number;
 }
 
-interface DiscoveryResult {
+export interface DiscoveryResult {
   id: string;
   name: string;
   category: string;
@@ -38,14 +38,12 @@ interface DiscoveryResult {
   detourTime: number;
   rating: number;
   reviewCount: number;
-  priceLevel: string;
+  priceLevel: '$' | '$$' | '$$$' | '$$$$';
   website?: string;
   phone?: string;
   specialFeatures: string[];
   rvFriendly: boolean;
-  parkingInfo?: string;
-  seasonalInfo?: string;
-  admissionFee?: number;
+  parkingInfo: string;
 }
 
 interface RouteDiscoveryProps {
@@ -152,16 +150,146 @@ export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
     return categoryOption?.icon || '📍';
   };
 
-  if (showResults) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Route Discoveries</h2>
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Route Discovery</h2>
+        {showResults && (
           <Button onClick={() => setShowResults(false)} variant="outline">
             New Search
           </Button>
-        </div>
+        )}
+      </div>
 
+      {!showResults && (
+        <>
+          <div className="grid gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Route Information</CardTitle>
+                <CardDescription>
+                  Enter your travel route to discover attractions along the way
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="from-location">From Location</Label>
+                    <Input
+                      id="from-location"
+                      placeholder="Phoenix, AZ"
+                      value={fromLocation}
+                      onChange={(e) => setFromLocation(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="to-location">To Location</Label>
+                    <Input
+                      id="to-location"
+                      placeholder="Flagstaff, AZ"
+                      value={toLocation}
+                      onChange={(e) => setToLocation(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Search Parameters</CardTitle>
+                <CardDescription>
+                  Customize your discovery preferences
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label>Search Radius: {searchRadius[0]} miles</Label>
+                  <Slider
+                    value={searchRadius}
+                    onValueChange={setSearchRadius}
+                    max={100}
+                    min={5}
+                    step={5}
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <Label>Maximum Results: {maxResults}</Label>
+                  <Slider
+                    value={[maxResults]}
+                    onValueChange={(value) => setMaxResults(value[0])}
+                    max={50}
+                    min={5}
+                    step={5}
+                    className="mt-2"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Categories</CardTitle>
+                <CardDescription>
+                  Select the types of attractions you'd like to discover. Recommended categories offer optimal RV accessibility.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-3">
+                  {categoryOptions.map((category) => (
+                    <div key={category.id} className={`flex items-center space-x-2 p-2 rounded-lg border ${
+                      category.recommended 
+                        ? 'bg-green-50 border-green-200' 
+                        : 'bg-gray-50 border-gray-200'
+                    }`}>
+                      <Checkbox
+                        id={category.id}
+                        checked={selectedCategories.includes(category.id)}
+                        onCheckedChange={() => handleCategoryToggle(category.id)}
+                      />
+                      <Label
+                        htmlFor={category.id}
+                        className="flex-1 flex items-center gap-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                        <span>{category.icon}</span>
+                        <div>
+                          <div className="flex items-center gap-1">
+                            {category.label}
+                            {category.recommended && (
+                              <Badge variant="secondary" className="text-xs bg-green-100 text-green-800">
+                                Recommended
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="text-xs text-gray-500 mt-1">
+                            {category.description}
+                          </div>
+                        </div>
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Button
+            onClick={handleSearch}
+            disabled={discoverMutation.isPending}
+            className="w-full"
+            size="lg"
+          >
+            {discoverMutation.isPending ? (
+              "Discovering Attractions..."
+            ) : (
+              "Discover Route Attractions"
+            )}
+          </Button>
+        </>
+      )}
+
+      {showResults && (
         <div className="grid gap-4">
           {discoveries.map((discovery) => (
             <Card key={discovery.id} className="hover:shadow-lg transition-shadow">
@@ -199,17 +327,15 @@ export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
                     <span className="font-medium">{discovery.rating}</span>
                     <span className="text-gray-500">({discovery.reviewCount} reviews)</span>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-4 w-4 text-gray-500" />
-                    <span>{discovery.detourTime} min detour</span>
+                  <div className="text-gray-500">
+                    {discovery.distanceFromRoute.toFixed(1)} miles from route
                   </div>
-                  <div className="flex items-center gap-1">
-                    <MapPin className="h-4 w-4 text-gray-500" />
-                    <span>{discovery.distanceFromRoute.toFixed(1)} mi from route</span>
+                  <div className="text-gray-500">
+                    +{discovery.detourTime} min detour
                   </div>
                 </div>
 
-                {discovery.specialFeatures.length > 0 && (
+                {discovery.specialFeatures && discovery.specialFeatures.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {discovery.specialFeatures.map((feature, index) => (
                       <Badge key={index} variant="outline" className="text-xs">
@@ -219,52 +345,37 @@ export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
                   </div>
                 )}
 
-                {discovery.parkingInfo && (
-                  <div className="bg-blue-50 p-2 rounded-md">
-                    <p className="text-sm font-medium text-blue-900">RV Parking Info:</p>
-                    <p className="text-sm text-blue-800">{discovery.parkingInfo}</p>
-                  </div>
-                )}
+                <div className="text-sm text-gray-600">
+                  <strong>RV Parking:</strong> {discovery.parkingInfo}
+                </div>
 
-                {discovery.seasonalInfo && (
-                  <div className="bg-orange-50 p-2 rounded-md">
-                    <p className="text-sm font-medium text-orange-900">Seasonal Info:</p>
-                    <p className="text-sm text-orange-800">{discovery.seasonalInfo}</p>
-                  </div>
-                )}
-
-                {discovery.admissionFee && (
-                  <div className="flex items-center gap-1 text-sm">
-                    <DollarSign className="h-4 w-4 text-green-600" />
-                    <span>Admission: ${discovery.admissionFee}</span>
-                  </div>
-                )}
-
-                <div className="flex gap-2 pt-2">
+                <div className="flex gap-2">
                   {discovery.website && (
-                    <Button size="sm" variant="outline" asChild>
+                    <Button variant="outline" size="sm" asChild>
                       <a href={discovery.website} target="_blank" rel="noopener noreferrer">
                         <Globe className="h-4 w-4 mr-1" />
                         Website
+                        <ExternalLink className="h-3 w-3 ml-1" />
                       </a>
                     </Button>
                   )}
                   {discovery.phone && (
-                    <Button size="sm" variant="outline" asChild>
+                    <Button variant="outline" size="sm" asChild>
                       <a href={`tel:${discovery.phone}`}>
                         <Phone className="h-4 w-4 mr-1" />
                         Call
                       </a>
                     </Button>
                   )}
-                  <Button size="sm" variant="outline" asChild>
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${discovery.location.latitude},${discovery.location.longitude}`}
-                      target="_blank"
+                  <Button variant="outline" size="sm" asChild>
+                    <a 
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${discovery.location.latitude},${discovery.location.longitude}`}
+                      target="_blank" 
                       rel="noopener noreferrer"
                     >
-                      <ExternalLink className="h-4 w-4 mr-1" />
+                      <MapPin className="h-4 w-4 mr-1" />
                       Directions
+                      <ExternalLink className="h-3 w-3 ml-1" />
                     </a>
                   </Button>
                 </div>
@@ -272,128 +383,7 @@ export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
             </Card>
           ))}
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold mb-2">Discover Route Attractions</h2>
-        <p className="text-gray-600">
-          Find roadside oddities, adventures, dining, and entertainment along your route using AI-powered recommendations.
-        </p>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Route Details</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="from">From Location</Label>
-              <Input
-                id="from"
-                value={fromLocation}
-                onChange={(e) => setFromLocation(e.target.value)}
-                placeholder="Enter starting location"
-              />
-            </div>
-            <div>
-              <Label htmlFor="to">To Location</Label>
-              <Input
-                id="to"
-                value={toLocation}
-                onChange={(e) => setToLocation(e.target.value)}
-                placeholder="Enter destination"
-              />
-            </div>
-            <div>
-              <Label htmlFor="radius">Search Radius: {searchRadius[0]} miles</Label>
-              <Slider
-                id="radius"
-                min={5}
-                max={100}
-                step={5}
-                value={searchRadius}
-                onValueChange={setSearchRadius}
-                className="mt-2"
-              />
-            </div>
-            <div>
-              <Label htmlFor="maxResults">Max Results: {maxResults}</Label>
-              <Slider
-                id="maxResults"
-                min={5}
-                max={50}
-                step={5}
-                value={[maxResults]}
-                onValueChange={(value) => setMaxResults(value[0])}
-                className="mt-2"
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Categories</CardTitle>
-            <CardDescription>
-              Select the types of attractions you'd like to discover. Recommended categories are pre-selected for optimal RV accessibility.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-3">
-              {categoryOptions.map((category) => (
-                <div key={category.id} className={`flex items-center space-x-2 p-2 rounded-lg border ${
-                  category.recommended 
-                    ? 'bg-green-50 border-green-200' 
-                    : 'bg-gray-50 border-gray-200'
-                }`}>
-                  <Checkbox
-                    id={category.id}
-                    checked={selectedCategories.includes(category.id)}
-                    onCheckedChange={() => handleCategoryToggle(category.id)}
-                  />
-                  <Label
-                    htmlFor={category.id}
-                    className="flex-1 flex items-center gap-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  >
-                    <span>{category.icon}</span>
-                    <div>
-                      <div className="flex items-center gap-1">
-                        {category.label}
-                        {category.recommended && (
-                          <Badge variant="secondary" className="text-xs bg-green-100 text-green-800">
-                            Recommended
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="text-xs text-gray-500 mt-1">
-                        {category.description}
-                      </div>
-                    </div>
-                  </Label>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Button
-        onClick={handleSearch}
-        disabled={discoverMutation.isPending}
-        className="w-full"
-        size="lg"
-      >
-        {discoverMutation.isPending ? (
-          "Discovering Attractions..."
-        ) : (
-          "Discover Route Attractions"
-        )}
-      </Button>
+      )}
     </div>
   );
 }
