@@ -28,7 +28,7 @@ export default function TripPlanner() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Tab order for swipe navigation
-  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "logistics", "activities", "weather", "budget", "community", "routes", "map"];
+  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "my-rig", "activities", "weather", "budget", "community", "routes", "map"];
   const [showWizard, setShowWizard] = useState(false);
 
   const { data: trip, isLoading, refetch } = useQuery({

@@ -262,6 +262,15 @@ Preferred communication style: Simple, everyday language.
   - **Form Consistency**: Standardized form input styling with focus states and proper color inheritance
   - **Shadow System**: Implemented elevation system with consistent shadow levels (sm, md, lg, xl) for visual hierarchy
 
+- July 05, 2025: Fixed Critical Text Contrast Issues
+  - **Map Tab Header**: Replaced hardcoded gray colors with proper foreground/muted-foreground CSS variables for optimal contrast
+  - **Navigation Links**: Updated trip planner navigation to use theme-aware muted-foreground and hover states
+  - **My Rig Sub-tabs**: Fixed white text on white background issue by replacing hardcoded colors with CSS custom properties
+  - **Mobile Navigation**: Updated mobile tab indicators to use proper muted background and foreground contrast
+  - **Global Contrast Compliance**: Eliminated all instances of fixed gray colors that caused poor contrast on green backgrounds
+  - **Theme Integration**: Ensured all components now properly inherit light/dark mode contrast adjustments
+  - User reported issue resolved: "black and grey text on a green background" and "white background with white text"
+
 ## Changelog
 
 Changelog:

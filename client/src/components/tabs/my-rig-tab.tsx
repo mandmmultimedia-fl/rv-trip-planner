@@ -287,14 +287,14 @@ export default function MyRigTab({ tripId }: MyRigTabProps) {
   return (
     <div className="space-y-6">
       {/* Section Navigation */}
-      <div className="bg-gray-50 rounded-lg p-2">
+      <div className="bg-muted rounded-lg p-2">
         <nav className="flex space-x-2">
           <button
             onClick={() => setActiveSection('rv')}
             className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center transition-colors ${
               activeSection === 'rv'
-                ? 'bg-forest text-white shadow-sm'
-                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+                ? 'bg-forest-500 text-white shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-accent'
             }`}
           >
             <Truck className="w-4 h-4 mr-2" />
@@ -304,8 +304,8 @@ export default function MyRigTab({ tripId }: MyRigTabProps) {
             onClick={() => setActiveSection('tow')}
             className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center transition-colors ${
               activeSection === 'tow'
-                ? 'bg-forest text-white shadow-sm'
-                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+                ? 'bg-forest-500 text-white shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-accent'
             }`}
           >
             <Car className="w-4 h-4 mr-2" />
@@ -315,14 +315,14 @@ export default function MyRigTab({ tripId }: MyRigTabProps) {
             onClick={() => setActiveSection('maintenance')}
             className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center transition-colors ${
               activeSection === 'maintenance'
-                ? 'bg-forest text-white shadow-sm'
-                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+                ? 'bg-forest-500 text-white shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-accent'
             }`}
           >
             <Wrench className="w-4 h-4 mr-2" />
             Maintenance
             {Array.isArray(maintenanceItems) && maintenanceItems.some((item: any) => item.dueDate && isOverdue(item.dueDate)) && (
-              <Badge className="ml-2 bg-red-100 text-red-800 text-xs">
+              <Badge className="ml-2 bg-destructive text-destructive-foreground text-xs">
                 {maintenanceItems.filter((item: any) => item.dueDate && isOverdue(item.dueDate)).length}
               </Badge>
             )}
