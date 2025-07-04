@@ -525,16 +525,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const suggestions: any[] = [];
 
-      // Search local popular destinations first
+      // Enhanced popular destinations database
       const popularDestinations = [
+        // National Parks
         { id: 'np_grand_canyon', name: 'Grand Canyon National Park', description: 'South Rim', type: 'national_park', address: 'Grand Canyon Village, AZ', state: 'AZ', coordinates: { lat: 36.0544, lng: -112.1401 }, rating: 4.8, rvFriendly: true },
         { id: 'np_yellowstone', name: 'Yellowstone National Park', description: 'West Entrance', type: 'national_park', address: 'West Yellowstone, MT', state: 'MT', coordinates: { lat: 44.7275, lng: -110.5888 }, rating: 4.9, rvFriendly: true },
         { id: 'np_zion', name: 'Zion National Park', description: 'Main Entrance', type: 'national_park', address: 'Springdale, UT', state: 'UT', coordinates: { lat: 37.1889, lng: -112.9775 }, rating: 4.7, rvFriendly: false },
+        { id: 'np_bryce', name: 'Bryce Canyon National Park', description: 'Utah Red Rocks', type: 'national_park', address: 'Bryce, UT', state: 'UT', coordinates: { lat: 37.5927, lng: -112.1871 }, rating: 4.8, rvFriendly: true },
+        { id: 'np_arches', name: 'Arches National Park', description: 'Natural Stone Arches', type: 'national_park', address: 'Moab, UT', state: 'UT', coordinates: { lat: 38.7331, lng: -109.5925 }, rating: 4.7, rvFriendly: true },
+        { id: 'np_yosemite', name: 'Yosemite National Park', description: 'Valley Floor', type: 'national_park', address: 'Yosemite Village, CA', state: 'CA', coordinates: { lat: 37.8651, lng: -119.5383 }, rating: 4.8, rvFriendly: false },
+        { id: 'np_rocky_mountain', name: 'Rocky Mountain National Park', description: 'Colorado Rockies', type: 'national_park', address: 'Estes Park, CO', state: 'CO', coordinates: { lat: 40.3428, lng: -105.6836 }, rating: 4.7, rvFriendly: true },
+
+        // Major Cities
         { id: 'city_sedona', name: 'Sedona', description: 'Red Rock Country', type: 'city', address: 'Sedona, AZ', state: 'AZ', coordinates: { lat: 34.8697, lng: -111.7610 }, rating: 4.7, rvFriendly: true },
         { id: 'city_moab', name: 'Moab', description: 'Adventure Capital', type: 'city', address: 'Moab, UT', state: 'UT', coordinates: { lat: 38.5733, lng: -109.5498 }, rating: 4.6, rvFriendly: true },
         { id: 'city_jackson', name: 'Jackson Hole', description: 'Wyoming Gateway', type: 'city', address: 'Jackson, WY', state: 'WY', coordinates: { lat: 43.4799, lng: -110.7624 }, rating: 4.5, rvFriendly: true },
+        { id: 'city_orlando', name: 'Orlando', description: 'Theme Park Capital', type: 'city', address: 'Orlando, FL', state: 'FL', coordinates: { lat: 28.5383, lng: -81.3792 }, rating: 4.3, rvFriendly: true },
+        { id: 'city_las_vegas', name: 'Las Vegas', description: 'Entertainment Capital', type: 'city', address: 'Las Vegas, NV', state: 'NV', coordinates: { lat: 36.1699, lng: -115.1398 }, rating: 4.2, rvFriendly: true },
+        { id: 'city_nashville', name: 'Nashville', description: 'Music City', type: 'city', address: 'Nashville, TN', state: 'TN', coordinates: { lat: 36.1627, lng: -86.7816 }, rating: 4.4, rvFriendly: true },
+        { id: 'city_branson', name: 'Branson', description: 'Live Entertainment Shows', type: 'city', address: 'Branson, MO', state: 'MO', coordinates: { lat: 36.6437, lng: -93.2185 }, rating: 4.3, rvFriendly: true },
+        { id: 'city_asheville', name: 'Asheville', description: 'Blue Ridge Mountains', type: 'city', address: 'Asheville, NC', state: 'NC', coordinates: { lat: 35.5951, lng: -82.5515 }, rating: 4.5, rvFriendly: true },
+        { id: 'city_santa_fe', name: 'Santa Fe', description: 'Arts & Culture', type: 'city', address: 'Santa Fe, NM', state: 'NM', coordinates: { lat: 35.6870, lng: -105.9378 }, rating: 4.4, rvFriendly: true },
+        { id: 'city_charleston', name: 'Charleston', description: 'Historic Southern Charm', type: 'city', address: 'Charleston, SC', state: 'SC', coordinates: { lat: 32.7765, lng: -79.9311 }, rating: 4.6, rvFriendly: true },
+        { id: 'city_key_west', name: 'Key West', description: 'Southernmost Point', type: 'city', address: 'Key West, FL', state: 'FL', coordinates: { lat: 24.5551, lng: -81.7800 }, rating: 4.4, rvFriendly: false },
+        { id: 'city_glacier_national_park', name: 'Glacier National Park', description: 'Going-to-the-Sun Road', type: 'national_park', address: 'West Glacier, MT', state: 'MT', coordinates: { lat: 48.7596, lng: -113.7870 }, rating: 4.9, rvFriendly: false },
+        { id: 'city_savannah', name: 'Savannah', description: 'Historic District', type: 'city', address: 'Savannah, GA', state: 'GA', coordinates: { lat: 32.0835, lng: -81.0998 }, rating: 4.5, rvFriendly: true },
+        { id: 'city_myrtle_beach', name: 'Myrtle Beach', description: 'Grand Strand', type: 'city', address: 'Myrtle Beach, SC', state: 'SC', coordinates: { lat: 33.6891, lng: -78.8867 }, rating: 4.2, rvFriendly: true },
+        { id: 'city_naples', name: 'Naples', description: 'Southwest Florida Gulf Coast', type: 'city', address: 'Naples, FL', state: 'FL', coordinates: { lat: 26.1420, lng: -81.7948 }, rating: 4.4, rvFriendly: true },
+        { id: 'city_toledo', name: 'Toledo', description: 'Glass City', type: 'city', address: 'Toledo, OH', state: 'OH', coordinates: { lat: 41.6528, lng: -83.5379 }, rating: 4.0, rvFriendly: true },
+
+        // Popular POIs
         { id: 'poi_antelope_canyon', name: 'Antelope Canyon', description: 'Slot Canyon Tours', type: 'poi', address: 'Page, AZ', state: 'AZ', coordinates: { lat: 36.8620, lng: -111.3743 }, rating: 4.7, rvFriendly: false },
-        { id: 'poi_horseshoe_bend', name: 'Horseshoe Bend', description: 'Colorado River Viewpoint', type: 'poi', address: 'Page, AZ', state: 'AZ', coordinates: { lat: 36.8794, lng: -111.5103 }, rating: 4.5, rvFriendly: true }
+        { id: 'poi_horseshoe_bend', name: 'Horseshoe Bend', description: 'Colorado River Viewpoint', type: 'poi', address: 'Page, AZ', state: 'AZ', coordinates: { lat: 36.8794, lng: -111.5103 }, rating: 4.5, rvFriendly: true },
+        { id: 'poi_monument_valley', name: 'Monument Valley', description: 'Iconic Desert Landscape', type: 'poi', address: 'Monument Valley, UT', state: 'UT', coordinates: { lat: 36.9980, lng: -110.0985 }, rating: 4.6, rvFriendly: true },
+        { id: 'poi_mount_rushmore', name: 'Mount Rushmore', description: 'Presidential Memorial', type: 'poi', address: 'Keystone, SD', state: 'SD', coordinates: { lat: 43.8791, lng: -103.4591 }, rating: 4.5, rvFriendly: true },
+        { id: 'poi_niagara_falls', name: 'Niagara Falls', description: 'American Falls', type: 'poi', address: 'Niagara Falls, NY', state: 'NY', coordinates: { lat: 43.0962, lng: -79.0377 }, rating: 4.6, rvFriendly: true },
+        { id: 'poi_crater_lake', name: 'Crater Lake National Park', description: 'Oregon Caldera Lake', type: 'national_park', address: 'Crater Lake, OR', state: 'OR', coordinates: { lat: 42.8684, lng: -122.1685 }, rating: 4.7, rvFriendly: true }
       ];
 
       const localMatches = popularDestinations.filter(dest =>
