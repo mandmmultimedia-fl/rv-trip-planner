@@ -955,7 +955,193 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Social Features API Routes
+  
+  // Trip sharing routes
+  app.post('/api/trips/share', async (req, res) => {
+    try {
+      const shareData = {
+        ...req.body,
+        shareCode: generateShareCode(),
+      };
+      
+      // Mock response for now - would use actual database storage
+      const share = {
+        id: Math.floor(Math.random() * 1000),
+        ...shareData,
+        createdAt: new Date().toISOString(),
+      };
+      
+      res.json(share);
+    } catch (error) {
+      console.error('Error creating trip share:', error);
+      res.status(500).json({ error: 'Failed to create trip share' });
+    }
+  });
 
+  app.get('/api/trips/:tripId/shares', async (req, res) => {
+    try {
+      // Mock response - would query database for actual shares
+      res.json([]);
+    } catch (error) {
+      console.error('Error fetching trip shares:', error);
+      res.status(500).json({ error: 'Failed to fetch trip shares' });
+    }
+  });
+
+  // Community posts routes
+  app.get('/api/community/posts', async (req, res) => {
+    try {
+      const { type, search } = req.query;
+      
+      // Mock community posts with sample data
+      const mockPosts = [
+        {
+          id: 1,
+          title: "Amazing RV Parks in Utah - Hidden Gems!",
+          content: "Just finished an incredible 2-week trip through Utah and discovered some fantastic RV parks that aren't on the usual tourist maps. Goblin Valley State Park has limited RV sites but the stargazing is unmatched. Dead Horse Point State Park also has great facilities with full hookups and the views are breathtaking. Highly recommend planning ahead as these fill up fast!",
+          postType: "recommendation",
+          userId: "user-1",
+          author: {
+            id: "user-1",
+            firstName: "Sarah",
+            lastName: "Johnson",
+            profileImageUrl: null,
+            experienceLevel: "expert"
+          },
+          location: "Utah",
+          tags: ["utah", "state-parks", "boondocking", "stargazing"],
+          likesCount: 23,
+          commentsCount: 8,
+          sharesCount: 4,
+          isLiked: false,
+          createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+        },
+        {
+          id: 2,
+          title: "Solar Panel Setup for Extended Boondocking?",
+          content: "Planning a month-long trip through the Southwest and want to upgrade our solar setup. Currently have 200W panels but considering going to 400W+ with lithium batteries. Anyone have experience with extended off-grid camping? What's been your experience with different battery types and capacity planning?",
+          postType: "question",
+          userId: "user-2",
+          author: {
+            id: "user-2", 
+            firstName: "Mike",
+            lastName: "Thompson",
+            profileImageUrl: null,
+            experienceLevel: "intermediate"
+          },
+          location: "Southwest USA",
+          tags: ["solar", "boondocking", "electrical", "batteries"],
+          likesCount: 15,
+          commentsCount: 12,
+          sharesCount: 2,
+          isLiked: true,
+          createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
+        },
+        {
+          id: 3,
+          title: "First Cross-Country Trip: Lessons Learned",
+          content: "Just completed our first coast-to-coast RV adventure and wanted to share some hard-learned lessons. Route planning is crucial - don't underestimate mountain passes with a travel trailer. Also, invest in a good weather radio and always have backup plans for severe weather. The journey was incredible but proper preparation made all the difference!",
+          postType: "experience",
+          userId: "user-3",
+          author: {
+            id: "user-3",
+            firstName: "Lisa",
+            lastName: "Chen",
+            profileImageUrl: null,
+            experienceLevel: "beginner"
+          },
+          location: "Cross-Country",
+          tags: ["first-trip", "planning", "weather", "mountain-driving"],
+          likesCount: 31,
+          commentsCount: 18,
+          sharesCount: 7,
+          isLiked: false,
+          createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ];
+
+      let filteredPosts = mockPosts;
+      
+      if (type && type !== 'all') {
+        filteredPosts = filteredPosts.filter(post => post.postType === type);
+      }
+      
+      if (search) {
+        const searchLower = search.toString().toLowerCase();
+        filteredPosts = filteredPosts.filter(post => 
+          post.title.toLowerCase().includes(searchLower) ||
+          post.content.toLowerCase().includes(searchLower) ||
+          post.tags.some(tag => tag.toLowerCase().includes(searchLower))
+        );
+      }
+      
+      res.json(filteredPosts);
+    } catch (error) {
+      console.error('Error fetching community posts:', error);
+      res.status(500).json({ error: 'Failed to fetch community posts' });
+    }
+  });
+
+  app.post('/api/community/posts', async (req, res) => {
+    try {
+      const postData = {
+        id: Math.floor(Math.random() * 10000),
+        ...req.body,
+        likesCount: 0,
+        commentsCount: 0,
+        sharesCount: 0,
+        createdAt: new Date().toISOString(),
+      };
+      
+      res.json(postData);
+    } catch (error) {
+      console.error('Error creating community post:', error);
+      res.status(500).json({ error: 'Failed to create community post' });
+    }
+  });
+
+  app.post('/api/community/posts/:postId/like', async (req, res) => {
+    try {
+      const { postId } = req.params;
+      
+      // Mock like toggle response
+      res.json({ 
+        postId: parseInt(postId),
+        liked: true,
+        likesCount: Math.floor(Math.random() * 50) + 1
+      });
+    } catch (error) {
+      console.error('Error liking post:', error);
+      res.status(500).json({ error: 'Failed to like post' });
+    }
+  });
+
+  app.get('/api/community/trending', async (req, res) => {
+    try {
+      // Mock trending data
+      const trending = [
+        { title: "Best RV Parks in National Parks", likes: 84, comments: 23 },
+        { title: "Solar Setup for Extended Boondocking", likes: 67, comments: 45 },
+        { title: "Must-See Hidden Gems in Arizona", likes: 52, comments: 18 },
+      ];
+      
+      res.json(trending);
+    } catch (error) {
+      console.error('Error fetching trending posts:', error);
+      res.status(500).json({ error: 'Failed to fetch trending posts' });
+    }
+  });
+
+  // Helper function to generate share codes
+  function generateShareCode(): string {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < 8; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  }
 
   const httpServer = createServer(app);
   return httpServer;

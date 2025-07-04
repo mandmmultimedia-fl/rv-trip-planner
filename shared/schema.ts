@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, real, date } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, real, date, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -144,3 +144,139 @@ export type Route = typeof routes.$inferSelect;
 export type InsertRoute = z.infer<typeof insertRouteSchema>;
 export type MaintenanceItem = typeof maintenanceItems.$inferSelect;
 export type InsertMaintenanceItem = z.infer<typeof insertMaintenanceItemSchema>;
+
+// Social Features Tables
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().notNull(),
+  username: varchar("username", { length: 50 }).unique().notNull(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  bio: text("bio"),
+  location: varchar("location"),
+  rvType: varchar("rv_type"),
+  experienceLevel: varchar("experience_level"), // beginner, intermediate, expert
+  joinedDate: timestamp("joined_date").defaultNow(),
+  isPublic: boolean("is_public").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const tripShares = pgTable("trip_shares", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").notNull().references(() => trips.id),
+  shareCode: varchar("share_code", { length: 20 }).unique().notNull(),
+  shareType: varchar("share_type", { length: 20 }).notNull().default("view"), // view, collaborate, fork
+  isPublic: boolean("is_public").default(false),
+  allowComments: boolean("allow_comments").default(true),
+  allowSuggestions: boolean("allow_suggestions").default(true),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+});
+
+export const tripComments = pgTable("trip_comments", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").notNull().references(() => trips.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  parentId: integer("parent_id").references(() => tripComments.id),
+  content: text("content").notNull(),
+  commentType: varchar("comment_type", { length: 20 }).default("general"), // general, suggestion, question
+  location: varchar("location"), // specific location/day the comment refers to
+  isResolved: boolean("is_resolved").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const tripLikes = pgTable("trip_likes", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").notNull().references(() => trips.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const userFollows = pgTable("user_follows", {
+  id: serial("id").primaryKey(),
+  followerId: varchar("follower_id").notNull().references(() => users.id),
+  followingId: varchar("following_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const tripCollaborators = pgTable("trip_collaborators", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").notNull().references(() => trips.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  role: varchar("role", { length: 20 }).notNull().default("viewer"), // owner, editor, viewer
+  invitedBy: varchar("invited_by").notNull().references(() => users.id),
+  invitedAt: timestamp("invited_at").defaultNow(),
+  acceptedAt: timestamp("accepted_at"),
+  status: varchar("status", { length: 20 }).default("pending"), // pending, accepted, declined
+});
+
+export const communityPosts = pgTable("community_posts", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: varchar("title", { length: 200 }).notNull(),
+  content: text("content").notNull(),
+  postType: varchar("post_type", { length: 20 }).notNull(), // trip_share, question, recommendation, experience
+  tripId: integer("trip_id").references(() => trips.id),
+  location: varchar("location"),
+  tags: text("tags").array(),
+  imageUrls: text("image_urls").array(),
+  likesCount: integer("likes_count").default(0),
+  commentsCount: integer("comments_count").default(0),
+  sharesCount: integer("shares_count").default(0),
+  isPublic: boolean("is_public").default(true),
+  isFeatured: boolean("is_featured").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const postComments = pgTable("post_comments", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").notNull().references(() => communityPosts.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  parentId: integer("parent_id").references(() => postComments.id),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const postLikes = pgTable("post_likes", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").notNull().references(() => communityPosts.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Social feature insert schemas
+export const insertUserSchema = createInsertSchema(users).omit({ id: true });
+export const insertTripShareSchema = createInsertSchema(tripShares).omit({ id: true });
+export const insertTripCommentSchema = createInsertSchema(tripComments).omit({ id: true });
+export const insertTripLikeSchema = createInsertSchema(tripLikes).omit({ id: true });
+export const insertUserFollowSchema = createInsertSchema(userFollows).omit({ id: true });
+export const insertTripCollaboratorSchema = createInsertSchema(tripCollaborators).omit({ id: true });
+export const insertCommunityPostSchema = createInsertSchema(communityPosts).omit({ id: true });
+export const insertPostCommentSchema = createInsertSchema(postComments).omit({ id: true });
+export const insertPostLikeSchema = createInsertSchema(postLikes).omit({ id: true });
+
+// Social feature types
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type TripShare = typeof tripShares.$inferSelect;
+export type InsertTripShare = z.infer<typeof insertTripShareSchema>;
+export type TripComment = typeof tripComments.$inferSelect;
+export type InsertTripComment = z.infer<typeof insertTripCommentSchema>;
+export type TripLike = typeof tripLikes.$inferSelect;
+export type InsertTripLike = z.infer<typeof insertTripLikeSchema>;
+export type UserFollow = typeof userFollows.$inferSelect;
+export type InsertUserFollow = z.infer<typeof insertUserFollowSchema>;
+export type TripCollaborator = typeof tripCollaborators.$inferSelect;
+export type InsertTripCollaborator = z.infer<typeof insertTripCollaboratorSchema>;
+export type CommunityPost = typeof communityPosts.$inferSelect;
+export type InsertCommunityPost = z.infer<typeof insertCommunityPostSchema>;
+export type PostComment = typeof postComments.$inferSelect;
+export type InsertPostComment = z.infer<typeof insertPostCommentSchema>;
+export type PostLike = typeof postLikes.$inferSelect;
+export type InsertPostLike = z.infer<typeof insertPostLikeSchema>;

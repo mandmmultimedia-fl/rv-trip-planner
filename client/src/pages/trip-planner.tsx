@@ -13,11 +13,12 @@ import MyRigTab from "@/components/tabs/my-rig-tab";
 import ActivitiesTab from "@/components/tabs/activities-tab";
 import WeatherTab from "@/components/tabs/weather-tab";
 import BudgetTab from "@/components/tabs/budget-tab";
-import MaintenanceTab from "@/components/tabs/maintenance-tab";
+
 import RoutesTab from "@/components/tabs/routes-tab";
 import MapTab from "@/components/tabs/map-tab";
+import CommunityTab from "@/components/tabs/community-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Wrench, Navigation, Menu, Map, Zap, Wand2 } from "lucide-react";
+import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -27,7 +28,7 @@ export default function TripPlanner() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Tab order for swipe navigation
-  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "logistics", "activities", "weather", "budget", "maintenance", "routes", "map"];
+  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "logistics", "activities", "weather", "budget", "community", "routes", "map"];
   const [showWizard, setShowWizard] = useState(false);
 
   const { data: trip, isLoading, refetch } = useQuery({
@@ -199,11 +200,11 @@ export default function TripPlanner() {
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Budget</span>
               </TabsTrigger>
               <TabsTrigger 
-                value="maintenance"
+                value="community"
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Wrench className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Maintenance</span>
+                <Users className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Community</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="routes"
@@ -264,8 +265,8 @@ export default function TripPlanner() {
                 <BudgetTab tripId={tripId} />
               </TabsContent>
               
-              <TabsContent value="maintenance">
-                <MaintenanceTab tripId={tripId} />
+              <TabsContent value="community">
+                <CommunityTab tripId={tripId} />
               </TabsContent>
               
               <TabsContent value="routes">
