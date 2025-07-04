@@ -9,6 +9,8 @@ import {
   type Route, type InsertRoute,
   type MaintenanceItem, type InsertMaintenanceItem
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
   // Trips
@@ -825,4 +827,265 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// DatabaseStorage class to replace MemStorage
+export class DatabaseStorage implements IStorage {
+  // Trips
+  async getTrip(id: number): Promise<Trip | undefined> {
+    const [trip] = await db.select().from(trips).where(eq(trips.id, id));
+    return trip || undefined;
+  }
+
+  async createTrip(insertTrip: InsertTrip): Promise<Trip> {
+    const [trip] = await db
+      .insert(trips)
+      .values(insertTrip)
+      .returning();
+    return trip;
+  }
+
+  async updateTrip(id: number, updates: Partial<InsertTrip>): Promise<Trip | undefined> {
+    const [trip] = await db
+      .update(trips)
+      .set(updates)
+      .where(eq(trips.id, id))
+      .returning();
+    return trip || undefined;
+  }
+
+  async getAllTrips(): Promise<Trip[]> {
+    return await db.select().from(trips);
+  }
+
+  // Campgrounds
+  async getCampground(id: number): Promise<Campground | undefined> {
+    const [campground] = await db.select().from(campgrounds).where(eq(campgrounds.id, id));
+    return campground || undefined;
+  }
+
+  async getCampgroundsByTrip(tripId: number): Promise<Campground[]> {
+    return await db.select().from(campgrounds).where(eq(campgrounds.tripId, tripId));
+  }
+
+  async createCampground(insertCampground: InsertCampground): Promise<Campground> {
+    const [campground] = await db
+      .insert(campgrounds)
+      .values(insertCampground)
+      .returning();
+    return campground;
+  }
+
+  async updateCampground(id: number, updates: Partial<InsertCampground>): Promise<Campground | undefined> {
+    const [campground] = await db
+      .update(campgrounds)
+      .set(updates)
+      .where(eq(campgrounds.id, id))
+      .returning();
+    return campground || undefined;
+  }
+
+  async deleteCampground(id: number): Promise<boolean> {
+    const result = await db.delete(campgrounds).where(eq(campgrounds.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Itinerary Days
+  async getItineraryDay(id: number): Promise<ItineraryDay | undefined> {
+    const [day] = await db.select().from(itineraryDays).where(eq(itineraryDays.id, id));
+    return day || undefined;
+  }
+
+  async getItineraryDaysByTrip(tripId: number): Promise<ItineraryDay[]> {
+    return await db.select().from(itineraryDays).where(eq(itineraryDays.tripId, tripId));
+  }
+
+  async createItineraryDay(insertDay: InsertItineraryDay): Promise<ItineraryDay> {
+    const [day] = await db
+      .insert(itineraryDays)
+      .values(insertDay)
+      .returning();
+    return day;
+  }
+
+  async updateItineraryDay(id: number, updates: Partial<InsertItineraryDay>): Promise<ItineraryDay | undefined> {
+    const [day] = await db
+      .update(itineraryDays)
+      .set(updates)
+      .where(eq(itineraryDays.id, id))
+      .returning();
+    return day || undefined;
+  }
+
+  async deleteItineraryDay(id: number): Promise<boolean> {
+    const result = await db.delete(itineraryDays).where(eq(itineraryDays.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Activities
+  async getActivity(id: number): Promise<Activity | undefined> {
+    const [activity] = await db.select().from(activities).where(eq(activities.id, id));
+    return activity || undefined;
+  }
+
+  async getActivitiesByTrip(tripId: number): Promise<Activity[]> {
+    return await db.select().from(activities).where(eq(activities.tripId, tripId));
+  }
+
+  async getActivitiesByDay(dayId: number): Promise<Activity[]> {
+    return await db.select().from(activities).where(eq(activities.dayId, dayId));
+  }
+
+  async createActivity(insertActivity: InsertActivity): Promise<Activity> {
+    const [activity] = await db
+      .insert(activities)
+      .values(insertActivity)
+      .returning();
+    return activity;
+  }
+
+  async updateActivity(id: number, updates: Partial<InsertActivity>): Promise<Activity | undefined> {
+    const [activity] = await db
+      .update(activities)
+      .set(updates)
+      .where(eq(activities.id, id))
+      .returning();
+    return activity || undefined;
+  }
+
+  async deleteActivity(id: number): Promise<boolean> {
+    const result = await db.delete(activities).where(eq(activities.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Expenses
+  async getExpense(id: number): Promise<Expense | undefined> {
+    const [expense] = await db.select().from(expenses).where(eq(expenses.id, id));
+    return expense || undefined;
+  }
+
+  async getExpensesByTrip(tripId: number): Promise<Expense[]> {
+    return await db.select().from(expenses).where(eq(expenses.tripId, tripId));
+  }
+
+  async createExpense(insertExpense: InsertExpense): Promise<Expense> {
+    const [expense] = await db
+      .insert(expenses)
+      .values(insertExpense)
+      .returning();
+    return expense;
+  }
+
+  async updateExpense(id: number, updates: Partial<InsertExpense>): Promise<Expense | undefined> {
+    const [expense] = await db
+      .update(expenses)
+      .set(updates)
+      .where(eq(expenses.id, id))
+      .returning();
+    return expense || undefined;
+  }
+
+  async deleteExpense(id: number): Promise<boolean> {
+    const result = await db.delete(expenses).where(eq(expenses.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Vehicles
+  async getVehicle(id: number): Promise<Vehicle | undefined> {
+    const [vehicle] = await db.select().from(vehicles).where(eq(vehicles.id, id));
+    return vehicle || undefined;
+  }
+
+  async getVehiclesByTrip(tripId: number): Promise<Vehicle[]> {
+    return await db.select().from(vehicles).where(eq(vehicles.tripId, tripId));
+  }
+
+  async createVehicle(insertVehicle: InsertVehicle): Promise<Vehicle> {
+    const [vehicle] = await db
+      .insert(vehicles)
+      .values(insertVehicle)
+      .returning();
+    return vehicle;
+  }
+
+  async updateVehicle(id: number, updates: Partial<InsertVehicle>): Promise<Vehicle | undefined> {
+    const [vehicle] = await db
+      .update(vehicles)
+      .set(updates)
+      .where(eq(vehicles.id, id))
+      .returning();
+    return vehicle || undefined;
+  }
+
+  // Routes
+  async getRoute(id: number): Promise<Route | undefined> {
+    const [route] = await db.select().from(routes).where(eq(routes.id, id));
+    return route || undefined;
+  }
+
+  async getRoutesByTrip(tripId: number): Promise<Route[]> {
+    return await db.select().from(routes).where(eq(routes.tripId, tripId));
+  }
+
+  async createRoute(insertRoute: InsertRoute): Promise<Route> {
+    const [route] = await db
+      .insert(routes)
+      .values(insertRoute)
+      .returning();
+    return route;
+  }
+
+  async updateRoute(id: number, updates: Partial<InsertRoute>): Promise<Route | undefined> {
+    const [route] = await db
+      .update(routes)
+      .set(updates)
+      .where(eq(routes.id, id))
+      .returning();
+    return route || undefined;
+  }
+
+  async deleteRoute(id: number): Promise<boolean> {
+    const result = await db.delete(routes).where(eq(routes.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Maintenance Items
+  async getMaintenanceItem(id: number): Promise<MaintenanceItem | undefined> {
+    const [item] = await db.select().from(maintenanceItems).where(eq(maintenanceItems.id, id));
+    return item || undefined;
+  }
+
+  async getMaintenanceItemsByTrip(tripId: number): Promise<MaintenanceItem[]> {
+    return await db.select().from(maintenanceItems).where(eq(maintenanceItems.tripId, tripId));
+  }
+
+  async getMaintenanceItemsByVehicle(vehicleId: number): Promise<MaintenanceItem[]> {
+    return await db.select().from(maintenanceItems).where(eq(maintenanceItems.vehicleId, vehicleId));
+  }
+
+  async getDueMaintenanceItems(tripId: number): Promise<MaintenanceItem[]> {
+    return await db.select().from(maintenanceItems).where(eq(maintenanceItems.tripId, tripId));
+  }
+
+  async createMaintenanceItem(insertItem: InsertMaintenanceItem): Promise<MaintenanceItem> {
+    const [item] = await db
+      .insert(maintenanceItems)
+      .values(insertItem)
+      .returning();
+    return item;
+  }
+
+  async updateMaintenanceItem(id: number, updates: Partial<InsertMaintenanceItem>): Promise<MaintenanceItem | undefined> {
+    const [item] = await db
+      .update(maintenanceItems)
+      .set(updates)
+      .where(eq(maintenanceItems.id, id))
+      .returning();
+    return item || undefined;
+  }
+
+  async deleteMaintenanceItem(id: number): Promise<boolean> {
+    const result = await db.delete(maintenanceItems).where(eq(maintenanceItems.id, id));
+    return result.rowCount > 0;
+  }
+}
+
+export const storage = new DatabaseStorage();
