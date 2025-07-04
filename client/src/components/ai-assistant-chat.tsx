@@ -175,7 +175,7 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
       <div className="flex flex-1 gap-4 min-h-0 flex-col md:flex-row">
         {/* Conversation List */}
         <Card className="w-full md:w-1/3 flex flex-col max-h-48 md:max-h-none">
-          <CardHeader className="pb-3">
+          <CardHeader className="pb-3 flex-shrink-0">
             <div className="flex items-center justify-between">
               <h3 className="font-medium">Conversations</h3>
               <Button size="sm" variant="outline" onClick={() => handleStartConversation()}>
@@ -183,13 +183,13 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="flex-1 p-0">
+          <CardContent className="flex-1 p-0 min-h-0">
             <ScrollArea className="h-full px-3 pb-3">
               {conversations.length === 0 ? (
-                <div className="text-center text-muted-foreground text-sm py-8">
-                  <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p>No conversations yet</p>
-                  <p>Start chatting to get RV advice</p>
+                <div className="text-center text-muted-foreground text-sm py-4">
+                  <MessageSquare className="h-6 w-6 mx-auto mb-2 opacity-50" />
+                  <p className="text-xs">No conversations yet</p>
+                  <p className="text-xs">Start chatting to get RV advice</p>
                 </div>
               ) : (
                 <div className="space-y-2">
