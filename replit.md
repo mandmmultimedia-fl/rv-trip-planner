@@ -175,6 +175,9 @@ Preferred communication style: Simple, everyday language.
   - Enhanced Routes tab with dedicated discovery section for finding attractions along planned routes
   - Features include RV-friendly filtering, parking information, pricing levels, ratings, and direct links to websites/maps
   - User provided OpenAI API key to power the AI recommendations system
+  - **Enhanced with additional categories**: Added waterfalls, lighthouses, historic sites, and TV Food Map restaurants
+  - Updated UI with recommended category highlighting and pre-selection of RV-friendly options
+  - All 8 recommended categories now auto-selected: roadside oddities, outdoor adventures, breweries, restaurants, waterfalls, lighthouses, historic sites, TV food restaurants
 
 ## Changelog
 

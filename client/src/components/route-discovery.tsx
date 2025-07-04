@@ -57,6 +57,10 @@ const categoryOptions = [
   { id: 'outdoor-adventures', label: 'Outdoor Adventures', icon: '🏔️', recommended: true, description: 'RV travelers love the outdoors' },
   { id: 'breweries', label: 'Breweries', icon: '🍺', recommended: true, description: 'Popular with RV communities' },
   { id: 'restaurants', label: 'Restaurants', icon: '🍽️', recommended: true, description: 'Local dining experiences' },
+  { id: 'waterfalls', label: 'Waterfalls', icon: '🏞️', recommended: true, description: 'Natural attractions with scenic parking' },
+  { id: 'lighthouses', label: 'Lighthouses', icon: '🗼', recommended: true, description: 'Historic coastal landmarks' },
+  { id: 'historic-sites', label: 'Historic Sites', icon: '🏛️', recommended: true, description: 'Museums, monuments, and historic landmarks' },
+  { id: 'tv-food-restaurants', label: 'TV Food Map Restaurants', icon: '📺', recommended: true, description: 'Famous restaurants from TV shows' },
   { id: 'amusement-parks', label: 'Amusement Parks', icon: '🎢', recommended: false, description: 'Limited RV parking' },
   { id: 'wineries', label: 'Wineries', icon: '🍷', recommended: false, description: 'Challenging parking for large RVs' }
 ];
@@ -69,7 +73,11 @@ export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
     'roadside-oddities',
     'outdoor-adventures', 
     'breweries',
-    'restaurants'
+    'restaurants',
+    'waterfalls',
+    'lighthouses',
+    'historic-sites',
+    'tv-food-restaurants'
   ]);
   const [maxResults, setMaxResults] = useState(20);
   const [discoveries, setDiscoveries] = useState<DiscoveryResult[]>([]);

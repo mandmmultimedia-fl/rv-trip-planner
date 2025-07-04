@@ -24,7 +24,11 @@ export type DiscoveryCategory =
   | 'outdoor-adventures'
   | 'breweries'
   | 'wineries'
-  | 'restaurants';
+  | 'restaurants'
+  | 'waterfalls'
+  | 'lighthouses'
+  | 'historic-sites'
+  | 'tv-food-restaurants';
 
 export interface DiscoveryResult {
   id: string;
@@ -119,13 +123,17 @@ class DiscoveryService {
    */
   private async getAIRecommendations(params: DiscoverySearchParams): Promise<DiscoveryResult[]> {
     try {
-      const categoryDescriptions = {
+      const categoryDescriptions: Record<DiscoveryCategory, string> = {
         'roadside-oddities': 'unique roadside attractions, quirky landmarks, and unusual tourist spots',
         'amusement-parks': 'theme parks, amusement parks, and family entertainment centers',
         'outdoor-adventures': 'zip lining, white water rafting, ATV rentals, rock climbing, and outdoor activities',
         'breweries': 'craft breweries, microbreweries, and beer gardens',
         'wineries': 'wineries, vineyards, and wine tasting experiences',
-        'restaurants': 'highly rated restaurants, local specialties, and must-try dining experiences'
+        'restaurants': 'highly rated restaurants, local specialties, and must-try dining experiences',
+        'waterfalls': 'scenic waterfalls, natural swimming holes, and cascading water features',
+        'lighthouses': 'historic lighthouses, maritime museums, and coastal landmarks',
+        'historic-sites': 'museums, monuments, historic landmarks, and cultural sites',
+        'tv-food-restaurants': 'restaurants featured on TV shows like Diners, Drive-Ins and Dives, and other food television programs'
       };
 
       const requestedCategories = params.categories.map(cat => categoryDescriptions[cat]).join(', ');
@@ -226,7 +234,11 @@ Return exactly ${Math.min(params.maxResults || 10, 10)} recommendations in JSON 
       'outdoor-adventures': 'outdoor-adventures',
       'breweries': 'breweries',
       'wineries': 'wineries',
-      'restaurants': 'restaurants'
+      'restaurants': 'restaurants',
+      'waterfalls': 'waterfalls',
+      'lighthouses': 'lighthouses',
+      'historic-sites': 'historic-sites',
+      'tv-food-restaurants': 'tv-food-restaurants'
     };
     
     return categoryMap[category] || 'roadside-oddities';
@@ -249,6 +261,14 @@ Return exactly ${Math.min(params.maxResults || 10, 10)} recommendations in JSON 
         return await this.searchWineries(params);
       case 'restaurants':
         return await this.searchRestaurants(params);
+      case 'waterfalls':
+        return await this.searchWaterfalls(params);
+      case 'lighthouses':
+        return await this.searchLighthouses(params);
+      case 'historic-sites':
+        return await this.searchHistoricSites(params);
+      case 'tv-food-restaurants':
+        return await this.searchTVFoodRestaurants(params);
       default:
         return [];
     }
@@ -592,6 +612,134 @@ Return exactly ${Math.min(params.maxResults || 10, 10)} recommendations in JSON 
         specialFeatures: ['Famous brisket', 'Food truck style', 'Cash only', 'Limited hours'],
         rvFriendly: true,
         parkingInfo: 'Street parking available nearby'
+      }
+    ];
+  }
+
+  /**
+   * Search waterfalls
+   */
+  private async searchWaterfalls(params: DiscoverySearchParams): Promise<DiscoveryResult[]> {
+    // In production, integrate with National Park Service API or other waterfall databases
+    // For now, return sample data
+    return [
+      {
+        id: 'waterfall-1',
+        name: 'Havasu Falls',
+        category: 'waterfalls',
+        description: 'One of the most beautiful waterfalls in the Southwest, located in the Grand Canyon',
+        location: {
+          address: 'Havasu Canyon',
+          city: 'Supai',
+          state: 'AZ',
+          latitude: 36.2553,
+          longitude: -112.6979
+        },
+        distanceFromRoute: 8.5,
+        detourTime: 120,
+        rating: 4.8,
+        reviewCount: 2847,
+        priceLevel: '$',
+        website: 'https://www.nps.gov/grca/planyourvisit/havasu-falls.htm',
+        specialFeatures: ['Turquoise pools', 'Swimming allowed', 'Hiking required', 'Camping available'],
+        rvFriendly: false,
+        parkingInfo: 'RV parking at Hualapai Hilltop, 8-mile hike to falls'
+      }
+    ];
+  }
+
+  /**
+   * Search lighthouses
+   */
+  private async searchLighthouses(params: DiscoverySearchParams): Promise<DiscoveryResult[]> {
+    // In production, integrate with lighthouse databases
+    // For now, return sample data
+    return [
+      {
+        id: 'lighthouse-1',
+        name: 'Cape Hatteras Lighthouse',
+        category: 'lighthouses',
+        description: 'Americas tallest lighthouse with stunning ocean views',
+        location: {
+          address: '46379 Lighthouse Rd',
+          city: 'Buxton',
+          state: 'NC',
+          latitude: 35.2519,
+          longitude: -75.5267
+        },
+        distanceFromRoute: 2.1,
+        detourTime: 60,
+        rating: 4.6,
+        reviewCount: 1523,
+        priceLevel: '$',
+        website: 'https://www.nps.gov/caha/planyourvisit/chslighthouse.htm',
+        specialFeatures: ['Tallest lighthouse in US', 'Climb to top', 'Maritime museum', 'Gift shop'],
+        rvFriendly: true,
+        parkingInfo: 'Large parking lot accommodates RVs'
+      }
+    ];
+  }
+
+  /**
+   * Search historic sites
+   */
+  private async searchHistoricSites(params: DiscoverySearchParams): Promise<DiscoveryResult[]> {
+    // In production, integrate with National Park Service API
+    // For now, return sample data
+    return [
+      {
+        id: 'historic-1',
+        name: 'Mesa Verde National Park',
+        category: 'historic-sites',
+        description: 'Ancient Pueblo cliff dwellings and archaeological sites',
+        location: {
+          address: '35853 Rd H.5',
+          city: 'Mancos',
+          state: 'CO',
+          latitude: 37.2308,
+          longitude: -108.4618
+        },
+        distanceFromRoute: 5.2,
+        detourTime: 180,
+        rating: 4.7,
+        reviewCount: 3247,
+        priceLevel: '$',
+        website: 'https://www.nps.gov/meve/',
+        specialFeatures: ['Ancient cliff dwellings', 'Guided tours', 'Visitor center', 'Archaeological museum'],
+        rvFriendly: true,
+        parkingInfo: 'RV parking available at visitor center'
+      }
+    ];
+  }
+
+  /**
+   * Search TV food restaurants
+   */
+  private async searchTVFoodRestaurants(params: DiscoverySearchParams): Promise<DiscoveryResult[]> {
+    // In production, integrate with TV Food Maps API
+    // For now, return sample data
+    return [
+      {
+        id: 'tvfood-1',
+        name: 'Guy Fieri\'s Smokehouse',
+        category: 'tv-food-restaurants',
+        description: 'Featured on Triple D, famous for their pulled pork and unique sauces',
+        location: {
+          address: '2120 Las Vegas Blvd S',
+          city: 'Las Vegas',
+          state: 'NV',
+          latitude: 36.1699,
+          longitude: -115.1398
+        },
+        distanceFromRoute: 1.8,
+        detourTime: 45,
+        rating: 4.4,
+        reviewCount: 2156,
+        priceLevel: '$$',
+        website: 'https://www.guyfieris.com/smokehouse',
+        specialFeatures: ['Triple D featured', 'Signature sauces', 'Live music', 'Outdoor patio'],
+        rvFriendly: true,
+        parkingInfo: 'Large parking lot with RV spaces'
       }
     ];
   }
