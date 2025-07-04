@@ -149,15 +149,13 @@ ${tripContext.currentLocation ? `- Current Location: ${tripContext.currentLocati
       }));
 
       // Send to server endpoint
-      const response = await apiRequest('/api/ai-assistant/chat', {
-        method: 'POST',
-        body: {
-          messages,
-          tripContext
-        }
+      const response = await apiRequest('POST', '/api/ai-assistant/chat', {
+        messages,
+        tripContext
       });
 
-      const aiContent = response.response;
+      const data = await response.json();
+      const aiContent = data.response;
       if (!aiContent) {
         throw new Error('No response from RV Harvey');
       }
@@ -232,29 +230,12 @@ ${tripContext.currentLocation ? `- Current Location: ${tripContext.currentLocati
    */
   async getQuickSuggestions(tripContext: TripContext): Promise<string[]> {
     try {
-      const response = await openai.chat.completions.create({
-        model: DEFAULT_MODEL,
-        messages: [
-          {
-            role: 'system',
-            content: this.getSystemPrompt(tripContext)
-          },
-          {
-            role: 'user',
-            content: `Based on this RV trip, suggest 5 helpful questions or topics I might want to ask about. Return as a simple list, one per line, without numbers or bullets.`
-          }
-        ],
-        max_tokens: 200,
-        temperature: 0.8
+      const response = await apiRequest('POST', '/api/ai-assistant/suggestions', {
+        tripContext
       });
 
-      const content = response.choices[0]?.message?.content;
-      if (!content) return [];
-
-      return content.split('\n')
-        .map(line => line.trim())
-        .filter(line => line.length > 0)
-        .slice(0, 5);
+      const data = await response.json();
+      return data.suggestions || [];
 
     } catch (error) {
       console.error('Error getting quick suggestions:', error);
@@ -273,23 +254,13 @@ ${tripContext.currentLocation ? `- Current Location: ${tripContext.currentLocati
    */
   async getLocationAdvice(location: string, rvType: string): Promise<string> {
     try {
-      const response = await openai.chat.completions.create({
-        model: DEFAULT_MODEL,
-        messages: [
-          {
-            role: 'system',
-            content: this.getSystemPrompt()
-          },
-          {
-            role: 'user',
-            content: `I'm traveling to ${location} with a ${rvType}. Give me specific RV travel advice for this destination, including campgrounds, routes, restrictions, and must-see attractions that are RV-accessible.`
-          }
-        ],
-        max_tokens: 800,
-        temperature: 0.7
+      const response = await apiRequest('POST', '/api/ai-assistant/location-advice', {
+        location,
+        rvType
       });
 
-      return response.choices[0]?.message?.content || 'Unable to get location advice at this time.';
+      const data = await response.json();
+      return data.advice || 'Unable to get location advice at this time.';
 
     } catch (error) {
       console.error('Error getting location advice:', error);
