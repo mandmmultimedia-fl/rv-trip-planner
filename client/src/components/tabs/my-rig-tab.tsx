@@ -697,11 +697,11 @@ export default function MyRigTab({ tripId }: MyRigTabProps) {
       {activeSection === 'maintenance' && (
         <div className="grid gap-6 lg:grid-cols-2">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-semibold">Maintenance Schedule</h3>
+            <div className="flex items-center justify-between mb-4 bg-forest-500 text-white p-4 rounded-lg">
+              <h3 className="text-xl font-semibold text-white">Maintenance Schedule</h3>
               <Button
                 onClick={() => setShowAddMaintenance(!showAddMaintenance)}
-                className="bg-forest hover:bg-forest/90 text-white"
+                className="bg-white text-forest-500 hover:bg-gray-100"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add Maintenance
