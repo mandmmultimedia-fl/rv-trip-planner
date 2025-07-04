@@ -3,77 +3,167 @@
 @tailwind utilities;
 
 :root {
+  /* Base System Colors */
   --background: hsl(0, 0%, 100%);
   --foreground: hsl(20, 14.3%, 4.1%);
-  --muted: hsl(60, 4.8%, 95.9%);
-  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --muted: hsl(210, 8%, 96%);
+  --muted-foreground: hsl(215, 12%, 54%);
   --popover: hsl(0, 0%, 100%);
   --popover-foreground: hsl(20, 14.3%, 4.1%);
   --card: hsl(0, 0%, 100%);
   --card-foreground: hsl(20, 14.3%, 4.1%);
-  --border: hsl(20, 5.9%, 90%);
-  --input: hsl(20, 5.9%, 90%);
+  --border: hsl(210, 8%, 90%);
+  --input: hsl(210, 8%, 90%);
   --primary: hsl(142, 76%, 36%);
   --primary-foreground: hsl(0, 0%, 98%);
-  --secondary: hsl(60, 4.8%, 95.9%);
-  --secondary-foreground: hsl(24, 9.8%, 10%);
-  --accent: hsl(60, 4.8%, 95.9%);
-  --accent-foreground: hsl(24, 9.8%, 10%);
+  --secondary: hsl(210, 8%, 96%);
+  --secondary-foreground: hsl(215, 14%, 24%);
+  --accent: hsl(210, 8%, 96%);
+  --accent-foreground: hsl(215, 14%, 24%);
   --destructive: hsl(0, 84.2%, 60.2%);
-  --destructive-foreground: hsl(60, 9.1%, 97.8%);
-  --ring: hsl(20, 14.3%, 4.1%);
-  --radius: 0.5rem;
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(142, 76%, 36%);
+  --radius: 0.75rem;
 
-  /* Custom RV theme colors */
-  --forest: hsl(142, 76%, 36%);
-  --sky: hsl(207, 90%, 54%);
-  --earth: hsl(21, 16%, 50%);
-  --sunset: hsl(28, 77%, 58%);
-  --sage: hsl(100, 7%, 69%);
-  --stone: hsl(0, 0%, 62%);
-}
+  /* RV Adventure Theme Colors */
+  --forest-50: hsl(142, 76%, 95%);
+  --forest-100: hsl(142, 76%, 90%);
+  --forest-200: hsl(142, 76%, 80%);
+  --forest-500: hsl(142, 76%, 36%);
+  --forest-600: hsl(142, 76%, 30%);
+  --forest-700: hsl(142, 76%, 24%);
+  --forest-900: hsl(142, 76%, 12%);
+  
+  --sky-50: hsl(207, 90%, 95%);
+  --sky-100: hsl(207, 90%, 85%);
+  --sky-200: hsl(207, 90%, 75%);
+  --sky-500: hsl(207, 90%, 54%);
+  --sky-600: hsl(207, 90%, 45%);
+  --sky-700: hsl(207, 90%, 35%);
+  
+  --earth-50: hsl(21, 16%, 92%);
+  --earth-100: hsl(21, 16%, 85%);
+  --earth-200: hsl(21, 16%, 75%);
+  --earth-500: hsl(21, 16%, 50%);
+  --earth-600: hsl(21, 16%, 40%);
+  --earth-700: hsl(21, 16%, 30%);
+  
+  --sunset-50: hsl(28, 77%, 95%);
+  --sunset-100: hsl(28, 77%, 85%);
+  --sunset-200: hsl(28, 77%, 75%);
+  --sunset-500: hsl(28, 77%, 58%);
+  --sunset-600: hsl(28, 77%, 48%);
+  --sunset-700: hsl(28, 77%, 38%);
+  
+  --sage-50: hsl(100, 7%, 92%);
+  --sage-100: hsl(100, 7%, 85%);
+  --sage-200: hsl(100, 7%, 75%);
+  --sage-500: hsl(100, 7%, 69%);
+  --sage-600: hsl(100, 7%, 59%);
+  --sage-700: hsl(100, 7%, 49%);
+  
+  --stone-50: hsl(0, 0%, 95%);
+  --stone-100: hsl(0, 0%, 90%);
+  --stone-200: hsl(0, 0%, 80%);
+  --stone-500: hsl(0, 0%, 62%);
+  --stone-600: hsl(0, 0%, 52%);
+  --stone-700: hsl(0, 0%, 42%);
 
-/* Tab icon styling */
-[data-state="active"] svg {
-  color: white !important;
-}
+  /* Typography Scale */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
 
-/* Ensure icons are visible */
-.lucide {
-  display: inline-block !important;
-  stroke: currentColor !important;
-  fill: none !important;
-  stroke-width: 2 !important;
-  stroke-linecap: round !important;
-  stroke-linejoin: round !important;
-}
+  /* Line Heights */
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
 
-/* Global styling for consistent sub-tab appearance */
-[data-state="active"] {
-  background-color: hsl(142, 76%, 36%) !important;
-  color: white !important;
+  /* Spacing Scale */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+
+  /* Shadow Levels */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
 .dark {
-  --background: hsl(240, 10%, 3.9%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(240, 3.7%, 15.9%);
-  --muted-foreground: hsl(240, 5%, 64.9%);
-  --popover: hsl(240, 10%, 3.9%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(240, 10%, 3.9%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(240, 3.7%, 15.9%);
-  --input: hsl(240, 3.7%, 15.9%);
+  /* Dark Mode Base System Colors */
+  --background: hsl(222, 84%, 4.9%);
+  --foreground: hsl(210, 40%, 98%);
+  --muted: hsl(217, 32%, 17.5%);
+  --muted-foreground: hsl(215, 20%, 65%);
+  --popover: hsl(222, 84%, 4.9%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 4.9%);
+  --card-foreground: hsl(210, 40%, 98%);
+  --border: hsl(217, 32%, 17.5%);
+  --input: hsl(217, 32%, 17.5%);
   --primary: hsl(142, 76%, 36%);
-  --primary-foreground: hsl(0, 0%, 98%);
-  --secondary: hsl(240, 3.7%, 15.9%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(240, 3.7%, 15.9%);
-  --accent-foreground: hsl(0, 0%, 98%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  --secondary: hsl(217, 32%, 17.5%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --accent: hsl(217, 32%, 17.5%);
+  --accent-foreground: hsl(210, 40%, 98%);
   --destructive: hsl(0, 62.8%, 30.6%);
-  --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(240, 4.9%, 83.9%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(142, 76%, 36%);
+
+  /* Dark Mode RV Theme Colors */
+  --forest-50: hsl(142, 76%, 8%);
+  --forest-100: hsl(142, 76%, 12%);
+  --forest-200: hsl(142, 76%, 18%);
+  --forest-500: hsl(142, 76%, 36%);
+  --forest-600: hsl(142, 76%, 42%);
+  --forest-700: hsl(142, 76%, 48%);
+  --forest-900: hsl(142, 76%, 65%);
+  
+  --sky-50: hsl(207, 90%, 8%);
+  --sky-100: hsl(207, 90%, 15%);
+  --sky-200: hsl(207, 90%, 25%);
+  --sky-500: hsl(207, 90%, 54%);
+  --sky-600: hsl(207, 90%, 60%);
+  --sky-700: hsl(207, 90%, 70%);
+  
+  --earth-50: hsl(21, 16%, 8%);
+  --earth-100: hsl(21, 16%, 15%);
+  --earth-200: hsl(21, 16%, 25%);
+  --earth-500: hsl(21, 16%, 50%);
+  --earth-600: hsl(21, 16%, 60%);
+  --earth-700: hsl(21, 16%, 70%);
+  
+  --sunset-50: hsl(28, 77%, 8%);
+  --sunset-100: hsl(28, 77%, 15%);
+  --sunset-200: hsl(28, 77%, 25%);
+  --sunset-500: hsl(28, 77%, 58%);
+  --sunset-600: hsl(28, 77%, 65%);
+  --sunset-700: hsl(28, 77%, 75%);
+  
+  --sage-50: hsl(100, 7%, 8%);
+  --sage-100: hsl(100, 7%, 15%);
+  --sage-200: hsl(100, 7%, 25%);
+  --sage-500: hsl(100, 7%, 69%);
+  --sage-600: hsl(100, 7%, 75%);
+  --sage-700: hsl(100, 7%, 85%);
+  
+  --stone-50: hsl(0, 0%, 8%);
+  --stone-100: hsl(0, 0%, 15%);
+  --stone-200: hsl(0, 0%, 25%);
+  --stone-500: hsl(0, 0%, 62%);
+  --stone-600: hsl(0, 0%, 68%);
+  --stone-700: hsl(0, 0%, 75%);
 }
 
 @layer base {
@@ -83,141 +173,456 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-normal);
+  }
+
+  /* Typography Base Styles */
+  h1 {
+    font-size: var(--font-size-3xl);
+    font-weight: 700;
+    line-height: var(--line-height-tight);
+    letter-spacing: -0.025em;
+    color: var(--foreground);
+  }
+
+  h2 {
+    font-size: var(--font-size-2xl);
+    font-weight: 600;
+    line-height: var(--line-height-tight);
+    letter-spacing: -0.025em;
+    color: var(--foreground);
+  }
+
+  h3 {
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    line-height: var(--line-height-tight);
+    color: var(--foreground);
+  }
+
+  h4 {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    line-height: var(--line-height-normal);
+    color: var(--foreground);
+  }
+
+  h5 {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    line-height: var(--line-height-normal);
+    color: var(--foreground);
+  }
+
+  h6 {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    line-height: var(--line-height-normal);
+    color: var(--muted-foreground);
+  }
+
+  p {
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-relaxed);
+    color: var(--foreground);
+  }
+
+  small {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+    color: var(--muted-foreground);
+  }
+
+  /* Icon Base Styles */
+  .lucide {
+    display: inline-block !important;
+    stroke: currentColor !important;
+    fill: none !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+
+  /* Active Tab Styling */
+  [data-state="active"] {
+    background-color: var(--forest-500) !important;
+    color: white !important;
+  }
+
+  [data-state="active"] svg {
+    color: white !important;
+  }
+}
+
+@layer components {
+  /* Component Patterns */
+  .card-shadow {
+    box-shadow: var(--shadow-md);
+  }
+
+  .card-shadow-lg {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .card-hover {
+    transition: box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out;
+  }
+
+  .card-hover:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+  }
+
+  /* Button Patterns */
+  .btn-primary {
+    background-color: var(--forest-500);
+    color: white;
+    border: 1px solid var(--forest-500);
+    transition: all 0.2s ease-in-out;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--forest-600);
+    border-color: var(--forest-600);
+  }
+
+  .btn-secondary {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    border: 1px solid var(--border);
+    transition: all 0.2s ease-in-out;
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--muted);
+  }
+
+  /* Status Patterns with Proper Contrast */
+  .status-available {
+    background-color: var(--forest-50);
+    color: var(--forest-700);
+    border: 1px solid var(--forest-200);
+  }
+
+  .status-limited {
+    background-color: var(--sunset-50);
+    color: var(--sunset-700);
+    border: 1px solid var(--sunset-200);
+  }
+
+  .status-unavailable {
+    background-color: var(--stone-50);
+    color: var(--stone-700);
+    border: 1px solid var(--stone-200);
+  }
+
+  /* Form Patterns */
+  .form-input {
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--font-size-base);
+    color: var(--foreground);
+    transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  }
+
+  .form-input:focus {
+    border-color: var(--forest-500);
+    box-shadow: 0 0 0 3px var(--forest-50);
+    outline: none;
+  }
+
+  .form-label {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--foreground);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  /* Tab Patterns */
+  .tab-content {
+    padding: var(--spacing-lg);
+  }
+
+  .tab-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+  }
+
+  /* Loading Patterns */
+  .loading-skeleton {
+    background: linear-gradient(90deg, var(--muted) 25%, var(--background) 50%, var(--muted) 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+  }
+
+  @keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
   }
 }
 
 @layer utilities {
-  .text-forest {
-    color: var(--forest);
+  /* Typography Utilities */
+  .text-display {
+    font-size: var(--font-size-4xl);
+    font-weight: 800;
+    line-height: var(--line-height-tight);
+    letter-spacing: -0.025em;
+  }
+
+  .text-heading {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    line-height: var(--line-height-tight);
+  }
+
+  .text-subheading {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    line-height: var(--line-height-normal);
+  }
+
+  .text-body {
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-relaxed);
+  }
+
+  .text-caption {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+    color: var(--muted-foreground);
+  }
+
+  .text-micro {
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-normal);
+    color: var(--muted-foreground);
+  }
+
+  /* RV Theme Color Utilities */
+  .text-forest-50 { color: var(--forest-50); }
+  .text-forest-100 { color: var(--forest-100); }
+  .text-forest-500 { color: var(--forest-500); }
+  .text-forest-600 { color: var(--forest-600); }
+  .text-forest-700 { color: var(--forest-700); }
+
+  .bg-forest-50 { background-color: var(--forest-50); }
+  .bg-forest-100 { background-color: var(--forest-100); }
+  .bg-forest-500 { background-color: var(--forest-500); }
+  .bg-forest-600 { background-color: var(--forest-600); }
+  .bg-forest-700 { background-color: var(--forest-700); }
+
+  .border-forest-100 { border-color: var(--forest-100); }
+  .border-forest-500 { border-color: var(--forest-500); }
+  .border-forest-600 { border-color: var(--forest-600); }
+
+  .text-sky-500 { color: var(--sky-500); }
+  .text-sky-600 { color: var(--sky-600); }
+  .text-sky-700 { color: var(--sky-700); }
+  .bg-sky-50 { background-color: var(--sky-50); }
+  .bg-sky-500 { background-color: var(--sky-500); }
+
+  .text-earth-500 { color: var(--earth-500); }
+  .text-earth-600 { color: var(--earth-600); }
+  .text-earth-700 { color: var(--earth-700); }
+  .bg-earth-50 { background-color: var(--earth-50); }
+  .bg-earth-500 { background-color: var(--earth-500); }
+
+  .text-sunset-500 { color: var(--sunset-500); }
+  .text-sunset-600 { color: var(--sunset-600); }
+  .text-sunset-700 { color: var(--sunset-700); }
+  .bg-sunset-50 { background-color: var(--sunset-50); }
+  .bg-sunset-500 { background-color: var(--sunset-500); }
+
+  .text-sage-500 { color: var(--sage-500); }
+  .text-sage-600 { color: var(--sage-600); }
+  .text-sage-700 { color: var(--sage-700); }
+  .bg-sage-50 { background-color: var(--sage-50); }
+  .bg-sage-500 { background-color: var(--sage-500); }
+
+  .text-stone-500 { color: var(--stone-500); }
+  .text-stone-600 { color: var(--stone-600); }
+  .text-stone-700 { color: var(--stone-700); }
+  .bg-stone-50 { background-color: var(--stone-50); }
+  .bg-stone-500 { background-color: var(--stone-500); }
+
+  /* Spacing Utilities */
+  .space-xs { margin: var(--spacing-xs); }
+  .space-sm { margin: var(--spacing-sm); }
+  .space-md { margin: var(--spacing-md); }
+  .space-lg { margin: var(--spacing-lg); }
+  .space-xl { margin: var(--spacing-xl); }
+
+  .gap-xs { gap: var(--spacing-xs); }
+  .gap-sm { gap: var(--spacing-sm); }
+  .gap-md { gap: var(--spacing-md); }
+  .gap-lg { gap: var(--spacing-lg); }
+  .gap-xl { gap: var(--spacing-xl); }
+
+  /* Shadow Utilities */
+  .shadow-sm { box-shadow: var(--shadow-sm); }
+  .shadow-md { box-shadow: var(--shadow-md); }
+  .shadow-lg { box-shadow: var(--shadow-lg); }
+  .shadow-xl { box-shadow: var(--shadow-xl); }
+
+  /* Accessibility & Contrast Utilities */
+  .text-high-contrast {
+    color: var(--foreground);
+  }
+
+  .bg-high-contrast {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  .text-muted-contrast {
+    color: var(--muted-foreground);
+  }
+
+  /* Status Badge Utilities with Proper Contrast */
+  .status-badge {
+    font-weight: 500;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: calc(var(--radius) / 2);
+    font-size: var(--font-size-sm);
+  }
+
+  .status-success {
+    background-color: var(--forest-100);
+    color: var(--forest-700);
+    border: 1px solid var(--forest-200);
+  }
+
+  .status-warning {
+    background-color: var(--sunset-100);
+    color: var(--sunset-700);
+    border: 1px solid var(--sunset-200);
+  }
+
+  .status-error {
+    background-color: hsl(0, 84%, 95%);
+    color: hsl(0, 84%, 30%);
+    border: 1px solid hsl(0, 84%, 85%);
+  }
+
+  .status-info {
+    background-color: var(--sky-100);
+    color: var(--sky-700);
+    border: 1px solid var(--sky-200);
+  }
+
+  /* Hover Effects */
+  .hover\:bg-forest-500:hover { background-color: var(--forest-500); }
+  .hover\:bg-forest-600:hover { background-color: var(--forest-600); }
+  .hover\:text-forest-600:hover { color: var(--forest-600); }
+  .hover\:shadow-lg:hover { box-shadow: var(--shadow-lg); }
+
+  /* Dark mode status overrides for proper contrast */
+  .dark .status-success {
+    background-color: var(--forest-100);
+    color: var(--forest-600);
+  }
+
+  .dark .status-warning {
+    background-color: var(--sunset-100);
+    color: var(--sunset-600);
+  }
+
+  .dark .status-error {
+    background-color: hsl(0, 84%, 15%);
+    color: hsl(0, 84%, 70%);
+  }
+
+  .dark .status-info {
+    background-color: var(--sky-100);
+    color: var(--sky-600);
+  }
+
+  /* Dark mode button contrast improvements */
+  .dark .btn-secondary {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    border-color: var(--border);
+  }
+
+  .dark .btn-secondary:hover {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+
+/* Mobile-specific enhancements */
+@media (max-width: 768px) {
+  /* Improved touch targets */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
   }
   
-  .text-sky {
-    color: var(--sky);
+  /* Prevent text selection on buttons */
+  button, .touch-manipulation {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   
-  .text-earth {
-    color: var(--earth);
+  /* Smooth scrolling for mobile */
+  html {
+    -webkit-overflow-scrolling: touch;
   }
   
-  .text-sunset {
-    color: var(--sunset);
+  /* Remove tap highlight */
+  * {
+    -webkit-tap-highlight-color: transparent;
   }
   
-  .text-sage {
-    color: var(--sage);
+  /* Better font rendering on mobile */
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   
-  .text-stone {
-    color: var(--stone);
+  /* Card hover effects for mobile */
+  .mobile-card:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease-in-out;
   }
   
-  .bg-forest {
-    background-color: var(--forest);
+  /* Custom scrollbar for mobile */
+  ::-webkit-scrollbar {
+    width: 3px;
   }
   
-  .bg-sky {
-    background-color: var(--sky);
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
   
-  .bg-earth {
-    background-color: var(--earth);
+  ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
   }
+
+  /* Mobile typography adjustments */
+  h1 { font-size: var(--font-size-2xl); }
+  h2 { font-size: var(--font-size-xl); }
+  h3 { font-size: var(--font-size-lg); }
   
-  .bg-sunset {
-    background-color: var(--sunset);
+  /* Mobile spacing adjustments */
+  .tab-content {
+    padding: var(--spacing-md);
   }
-  
-  .bg-sage {
-    background-color: var(--sage);
-  }
-  
-  .bg-stone {
-    background-color: var(--stone);
-  }
-  
-  .border-forest {
-    border-color: var(--forest);
-  }
-  
-  .border-sky {
-    border-color: var(--sky);
-  }
-  
-  .border-earth {
-    border-color: var(--earth);
-  }
-  
-  .border-sunset {
-    border-color: var(--sunset);
-  }
-  
-  .hover\\:bg-forest:hover {
-    background-color: var(--forest);
-  }
-  
-  .hover\\:bg-sky:hover {
-    background-color: var(--sky);
-  }
-  
-  /* Mobile-specific enhancements */
-  @media (max-width: 768px) {
-    /* Improved touch targets */
-    .touch-target {
-      min-height: 44px;
-      min-width: 44px;
-    }
-    
-    /* Prevent text selection on buttons */
-    button, .touch-manipulation {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    
-    /* Smooth scrolling for mobile */
-    html {
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    /* Remove tap highlight */
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
-    
-    /* Better font rendering on mobile */
-    body {
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-    
-    /* Card hover effects for mobile */
-    .mobile-card:active {
-      transform: scale(0.98);
-      transition: transform 0.1s ease-in-out;
-    }
-    
-    /* Custom scrollbar for mobile */
-    ::-webkit-scrollbar {
-      width: 3px;
-    }
-    
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    
-    ::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 3px;
-    }
-  }
-  
-  /* High DPI displays */
-  @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
-    .crisp-edges {
-      image-rendering: -webkit-optimize-contrast;
-      image-rendering: crisp-edges;
-    }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
+  .crisp-edges {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
   }
 }
