@@ -67,7 +67,7 @@ export function AIAssistantTab({ tripId }: AIAssistantTabProps) {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <Bot className="h-6 w-6 text-blue-500" />
+            <Bot className="h-6 w-6" style={{ color: '#cc5500' }} />
             RV Harvey
           </h2>
           <p className="text-muted-foreground">Your friendly RV travel expert and adventure planning companion</p>

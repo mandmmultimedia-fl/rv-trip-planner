@@ -150,7 +150,7 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
       <Card className="mb-4">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-blue-500" />
+            <Bot className="h-5 w-5" style={{ color: '#cc5500' }} />
             RV Harvey
           </CardTitle>
           <CardDescription>
@@ -315,15 +315,19 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
             </>
           ) : (
             /* Welcome Screen */
-            <CardContent className="flex-1 flex flex-col items-center justify-center p-4 md:p-8">
-              <Bot className="h-12 w-12 md:h-16 md:w-16 text-blue-500 mb-4" />
+            <CardContent className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-y-auto">
+              <Bot className="h-12 w-12 md:h-16 md:w-16 mb-4" style={{ color: '#cc5500' }} />
               <h3 className="text-lg md:text-xl font-semibold mb-2 text-center">Hey there, fellow RV adventurers! I'm RV Harvey!</h3>
-              <p className="text-muted-foreground text-center mb-6 max-w-md text-sm md:text-base px-2">
-                Boy oh boy, do I LOVE talking about RV trips! I've been planning the most incredible family 
-                road trip adventures for years, and let me tell you - this is gonna be WHEEL-Y amazing! 
-                I'm here to help with routes, campgrounds, and making in-tents memories on the road! 
-                Why did the RV go to therapy? Because it had too much emotional baggage! 😄
-              </p>
+              <div className="text-muted-foreground text-center mb-6 max-w-md text-sm md:text-base px-2 overflow-y-auto">
+                <p className="mb-2">
+                  Boy oh boy, do I LOVE talking about RV trips! I've been planning the most incredible family 
+                  road trip adventures for years, and let me tell you - this is gonna be WHEEL-Y amazing!
+                </p>
+                <p className="mb-2">
+                  I'm here to help with routes, campgrounds, and making in-tents memories on the road! 
+                  Why did the RV go to therapy? Because it had too much emotional baggage! 😄
+                </p>
+              </div>
 
               {/* Quick Suggestions */}
               {showSuggestions && quickSuggestions.length > 0 && (

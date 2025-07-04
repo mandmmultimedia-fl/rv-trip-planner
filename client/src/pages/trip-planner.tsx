@@ -233,7 +233,7 @@ export default function TripPlanner() {
                 value="ai-assistant"
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Bot className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <Bot className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" style={{ color: '#cc5500' }} />
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">RV Harvey</span>
               </TabsTrigger>
             </TabsList>
