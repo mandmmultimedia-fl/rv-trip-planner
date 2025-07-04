@@ -479,6 +479,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Import optimization service
+  const { tripOptimizerService } = await import('./services/trip-optimizer.js');
+
+  // Trip optimization endpoints
+  app.post("/api/trips/:tripId/optimize-route", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.tripId);
+      const preferences = req.body;
+      
+      const optimization = await tripOptimizerService.optimizeRoute(tripId, preferences);
+      res.json(optimization);
+    } catch (error) {
+      console.error('Route optimization error:', error);
+      res.status(500).json({ error: "Failed to optimize route" });
+    }
+  });
+
+  app.get("/api/trips/:tripId/campground-predictions", async (req, res) => {
+    try {
+      const { location, checkIn, checkOut, rvLength, rvType } = req.query;
+      
+      const predictions = await tripOptimizerService.predictCampgroundAvailability(
+        location as string,
+        checkIn as string,
+        checkOut as string,
+        { length: parseInt(rvLength as string), type: rvType as string }
+      );
+      
+      res.json(predictions);
+    } catch (error) {
+      console.error('Campground prediction error:', error);
+      res.status(500).json({ error: "Failed to predict campground availability" });
+    }
+  });
+
+  app.post("/api/trips/:tripId/optimize-activities", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.tripId);
+      const { activities } = req.body;
+      
+      const optimizedActivities = await tripOptimizerService.optimizeActivitiesForWeather(
+        tripId,
+        activities
+      );
+      
+      res.json(optimizedActivities);
+    } catch (error) {
+      console.error('Activity optimization error:', error);
+      res.status(500).json({ error: "Failed to optimize activities" });
+    }
+  });
+
+  app.post("/api/trips/:tripId/optimize-departure", async (req, res) => {
+    try {
+      const { route, preferredDepartureTime } = req.body;
+      
+      const departureOptimizations = await tripOptimizerService.optimizeDepartureTimes(
+        route,
+        preferredDepartureTime
+      );
+      
+      res.json(departureOptimizations);
+    } catch (error) {
+      console.error('Departure optimization error:', error);
+      res.status(500).json({ error: "Failed to optimize departure times" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
