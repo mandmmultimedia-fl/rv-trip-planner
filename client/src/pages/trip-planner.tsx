@@ -17,8 +17,9 @@ import BudgetTab from "@/components/tabs/budget-tab";
 import RoutesTab from "@/components/tabs/routes-tab-new";
 import MapTab from "@/components/tabs/map-tab";
 import CommunityTab from "@/components/tabs/community-tab";
+import { GPSNavigationTab } from "@/components/tabs/gps-navigation-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users } from "lucide-react";
+import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users, Satellite } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -28,7 +29,7 @@ export default function TripPlanner() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Tab order for swipe navigation
-  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "my-rig", "activities", "weather", "budget", "community", "routes", "map"];
+  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "my-rig", "activities", "weather", "budget", "community", "routes", "map", "gps"];
   const [showWizard, setShowWizard] = useState(false);
 
   const { data: trip, isLoading, refetch } = useQuery({
@@ -220,6 +221,13 @@ export default function TripPlanner() {
                 <Map className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Map</span>
               </TabsTrigger>
+              <TabsTrigger 
+                value="gps"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
+              >
+                <Satellite className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">GPS</span>
+              </TabsTrigger>
             </TabsList>
 
             <div className="p-3 sm:p-6" {...swipeHandlers}>
@@ -275,6 +283,19 @@ export default function TripPlanner() {
               
               <TabsContent value="map">
                 <MapTab tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="gps">
+                <GPSNavigationTab 
+                  tripId={String(tripId)}
+                  tripData={trip}
+                  tripBounds={trip ? {
+                    north: 45.0,
+                    south: 32.0,
+                    east: -104.0,
+                    west: -125.0
+                  } : undefined}
+                />
               </TabsContent>
             </div>
           </Tabs>
