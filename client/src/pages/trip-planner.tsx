@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
+import { useSwipeable } from 'react-swipeable';
 import TripHeader from "@/components/trip-header";
 import TripDashboard from "@/components/trip-dashboard";
+import { MobileEnhancements } from "@/components/mobile-enhancements";
 import ItineraryTab from "@/components/tabs/itinerary-tab";
 import CampgroundsTab from "@/components/tabs/campgrounds-tab";
 import LogisticsTab from "@/components/tabs/logistics-tab";
@@ -18,10 +20,61 @@ import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator,
 export default function TripPlanner() {
   const { id } = useParams();
   const tripId = id ? parseInt(id) : 1; // Default to trip 1 for demo
+  const [activeTab, setActiveTab] = useState("dashboard");
+  const [isMobile, setIsMobile] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const { data: trip, isLoading } = useQuery({
+  // Tab order for swipe navigation
+  const tabs = ["dashboard", "itinerary", "campgrounds", "logistics", "activities", "weather", "budget", "maintenance", "routes", "map"];
+
+  const { data: trip, isLoading, refetch } = useQuery({
     queryKey: [`/api/trips/${tripId}`],
     enabled: !!tripId,
+  });
+
+  // Handle pull-to-refresh
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await refetch();
+      // Add a small delay for better UX
+      setTimeout(() => setIsRefreshing(false), 1000);
+    } catch (error) {
+      setIsRefreshing(false);
+    }
+  };
+
+  // Detect mobile device
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Swipe handlers for mobile tab navigation
+  const swipeHandlers = useSwipeable({
+    onSwipedLeft: () => {
+      if (isMobile) {
+        const currentIndex = tabs.indexOf(activeTab);
+        const nextIndex = Math.min(currentIndex + 1, tabs.length - 1);
+        setActiveTab(tabs[nextIndex]);
+      }
+    },
+    onSwipedRight: () => {
+      if (isMobile) {
+        const currentIndex = tabs.indexOf(activeTab);
+        const prevIndex = Math.max(currentIndex - 1, 0);
+        setActiveTab(tabs[prevIndex]);
+      }
+    },
+    trackMouse: false,
+    trackTouch: true,
+    delta: 50,
+    preventScrollOnSwipe: true,
   });
 
   if (isLoading) {
@@ -34,13 +87,21 @@ export default function TripPlanner() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Mobile Enhancements */}
+      {isMobile && (
+        <MobileEnhancements 
+          onRefresh={handleRefresh}
+          isRefreshing={isRefreshing}
+        />
+      )}
+      
       {/* Header */}
       <header className="bg-white shadow-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-3">
-              <Construction className="h-8 w-8 text-forest" />
-              <h1 className="text-2xl font-bold text-gray-900">RV Trip Planner</h1>
+          <div className="flex justify-between items-center h-14 sm:h-16">
+            <div className="flex items-center space-x-2 sm:space-x-3">
+              <Construction className="h-6 w-6 sm:h-8 sm:w-8 text-forest" />
+              <h1 className="text-lg sm:text-2xl font-bold text-gray-900">RV Trip Planner</h1>
             </div>
             <nav className="hidden md:flex space-x-8">
               <a href="#" className="text-gray-700 hover:text-forest transition-colors">Dashboard</a>
@@ -48,8 +109,8 @@ export default function TripPlanner() {
               <a href="#" className="text-gray-700 hover:text-forest transition-colors">Saved Places</a>
               <a href="#" className="text-gray-700 hover:text-forest transition-colors">Profile</a>
             </nav>
-            <button className="md:hidden text-gray-700">
-              <Menu className="h-6 w-6" />
+            <button className="md:hidden text-gray-700 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors touch-manipulation">
+              <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
           </div>
         </div>
@@ -61,81 +122,87 @@ export default function TripPlanner() {
 
         {/* Navigation Tabs */}
         <div className="bg-white rounded-lg shadow-md">
-          <Tabs defaultValue="dashboard" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 lg:grid-cols-10 bg-transparent border-b rounded-none h-auto p-0">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            {/* Mobile swipe indicator */}
+            {isMobile && (
+              <div className="px-4 py-2 text-center text-xs text-gray-500 bg-gray-50 border-b">
+                Swipe left/right to navigate tabs • {tabs.indexOf(activeTab) + 1} of {tabs.length}
+              </div>
+            )}
+            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 lg:grid-cols-10 bg-transparent border-b rounded-none h-auto p-0 md:overflow-x-auto">
               <TabsTrigger 
                 value="dashboard" 
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <BarChart3 className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Dashboard</span>
+                <BarChart3 className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Dashboard</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="itinerary" 
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Construction className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Itinerary</span>
+                <Construction className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Itinerary</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="campgrounds"
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <MapPin className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Campgrounds</span>
+                <MapPin className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Campgrounds</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="logistics"
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Truck className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Logistics</span>
+                <Truck className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Logistics</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="activities"
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Mountain className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Activities</span>
+                <Mountain className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Activities</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="weather"
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <CloudSun className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Weather</span>
+                <CloudSun className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Weather</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="budget"
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Calculator className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Budget</span>
+                <Calculator className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Budget</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="maintenance"
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Wrench className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Maintenance</span>
+                <Wrench className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Maintenance</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="routes"
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Navigation className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Routes</span>
+                <Navigation className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Routes</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="map"
-                className="flex flex-col items-center justify-center space-y-1 py-3 px-1 sm:px-2 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[60px]"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Map className="h-4 w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center">Map</span>
+                <Map className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Map</span>
               </TabsTrigger>
             </TabsList>
 
-            <div className="p-6">
+            <div className="p-3 sm:p-6" {...swipeHandlers}>
               <TabsContent value="dashboard">
                 <TripDashboard tripId={tripId} />
               </TabsContent>
