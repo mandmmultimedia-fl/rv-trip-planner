@@ -204,6 +204,18 @@ Preferred communication style: Simple, everyday language.
   - Integrated into Campgrounds tab with tabbed navigation system
   - **Comprehensive API Recommendations**: Created detailed guide for 20+ APIs to enhance real-time data access
 
+- July 05, 2025: Created "My Rig" tab consolidating vehicle data, RV specifications, and maintenance tracking
+  - **Replaced Logistics Tab**: Transformed logistics into dedicated RV management section called "My Rig"
+  - **Three-Section Navigation**: RV Details, Tow Vehicle, and Maintenance with visual icons
+  - **Comprehensive RV Specifications**: Type, dimensions, weight, fuel capacity, insurance, registration tracking
+  - **Tow Vehicle Management**: Separate section for tow vehicle details with fuel economy tracking
+  - **Integrated Maintenance System**: Consolidated maintenance scheduling with overdue alerts and cost tracking
+  - **Smart Form Handling**: Conditional fields based on RV type (motorhomes show fuel/MPG, towables don't)
+  - **Visual Summary Cards**: RV and tow vehicle summary with key specifications displayed
+  - **Maintenance Alerts**: Badge notifications for overdue maintenance items in tab navigation
+  - **Cost Tracking**: Total estimated maintenance costs and overdue item counting
+  - User request fulfilled: "Let's change a tab to be called 'My Rig' and move the Vehicle data and RV data here along with the Maintenance module"
+
 ## Changelog
 
 Changelog:

@@ -9,7 +9,7 @@ import TripBuilderWizard from "@/components/trip-builder-wizard";
 import { MobileEnhancements } from "@/components/mobile-enhancements";
 import ItineraryTab from "@/components/tabs/itinerary-tab";
 import CampgroundsTab from "@/components/tabs/campgrounds-tab";
-import LogisticsTab from "@/components/tabs/logistics-tab";
+import MyRigTab from "@/components/tabs/my-rig-tab";
 import ActivitiesTab from "@/components/tabs/activities-tab";
 import WeatherTab from "@/components/tabs/weather-tab";
 import BudgetTab from "@/components/tabs/budget-tab";
@@ -171,11 +171,11 @@ export default function TripPlanner() {
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Campgrounds</span>
               </TabsTrigger>
               <TabsTrigger 
-                value="logistics"
+                value="my-rig"
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
                 <Truck className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Logistics</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">My Rig</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="activities"
@@ -248,8 +248,8 @@ export default function TripPlanner() {
                 <CampgroundsTab tripId={tripId} />
               </TabsContent>
               
-              <TabsContent value="logistics">
-                <LogisticsTab tripId={tripId} />
+              <TabsContent value="my-rig">
+                <MyRigTab tripId={tripId} />
               </TabsContent>
               
               <TabsContent value="activities">
