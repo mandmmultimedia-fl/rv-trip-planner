@@ -8,6 +8,7 @@ import {
 } from "@shared/schema";
 import { availabilityService, type AvailabilitySearchParams } from "./services/availability";
 import { discoveryService, type DiscoverySearchParams } from "./services/discovery";
+import { aiAssistantService } from "./services/ai-assistant";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Trip routes
@@ -1343,6 +1344,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching trending posts:', error);
       res.status(500).json({ error: 'Failed to fetch trending posts' });
+    }
+  });
+
+  // RV Harvey AI Assistant endpoints
+  app.post('/api/ai-assistant/chat', async (req, res) => {
+    try {
+      const { messages, tripContext } = req.body;
+      
+      if (!messages || !Array.isArray(messages)) {
+        return res.status(400).json({ error: 'Messages array is required' });
+      }
+
+      const response = await aiAssistantService.sendMessage(messages, tripContext);
+      res.json({ response });
+    } catch (error) {
+      console.error('RV Harvey chat error:', error);
+      res.status(500).json({ 
+        error: 'Well shucks! RV Harvey is taking a quick pit stop. Try again in a moment!' 
+      });
+    }
+  });
+
+  app.post('/api/ai-assistant/suggestions', async (req, res) => {
+    try {
+      const { tripContext } = req.body;
+      
+      if (!tripContext) {
+        return res.status(400).json({ error: 'Trip context is required' });
+      }
+
+      const suggestions = await aiAssistantService.getQuickSuggestions(tripContext);
+      res.json({ suggestions });
+    } catch (error) {
+      console.error('RV Harvey suggestions error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get suggestions',
+        suggestions: [
+          'Now that\'s what I call a vacation! What are the wheel-y best RV routes for this trip?',
+          'Let\'s find some CAMP-tastic campgrounds with full hookups - they\'ll be in-tents!',
+          'What family-friendly activities should we plan? I promise they won\'t be BEAR-y boring!',
+          'Help me budget for this adventure - it\'s gonna be MINT to be!',
+          'What RV maintenance checks should I do? Don\'t want any TIRE-ing problems on the road!'
+        ]
+      });
+    }
+  });
+
+  app.post('/api/ai-assistant/location-advice', async (req, res) => {
+    try {
+      const { location, rvType } = req.body;
+      
+      if (!location || !rvType) {
+        return res.status(400).json({ error: 'Location and RV type are required' });
+      }
+
+      const advice = await aiAssistantService.getLocationAdvice(location, rvType);
+      res.json({ advice });
+    } catch (error) {
+      console.error('RV Harvey location advice error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get location advice',
+        advice: 'RV Harvey is currently unavailable, but don\'t worry! Check local RV forums and campground websites for the latest scoop on your destination. This trip is still gonna be fantastic!'
+      });
     }
   });
 
