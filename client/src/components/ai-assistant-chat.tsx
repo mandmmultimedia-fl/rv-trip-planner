@@ -315,46 +315,52 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
             </>
           ) : (
             /* Welcome Screen */
-            <CardContent className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-y-auto">
-              <Bot className="h-12 w-12 md:h-16 md:w-16 mb-4" style={{ color: '#cc5500' }} />
-              <h3 className="text-lg md:text-xl font-semibold mb-2 text-center">Hey there, fellow RV adventurers! I'm RV Harvey!</h3>
-              <div className="text-muted-foreground text-center mb-6 max-w-md text-sm md:text-base px-2 overflow-y-auto">
-                <p className="mb-2">
-                  Boy oh boy, do I LOVE talking about RV trips! I've been planning the most incredible family 
-                  road trip adventures for years, and let me tell you - this is gonna be WHEEL-Y amazing!
-                </p>
-                <p className="mb-2">
-                  I'm here to help with routes, campgrounds, and making in-tents memories on the road! 
-                  Why did the RV go to therapy? Because it had too much emotional baggage! 😄
-                </p>
+            <div className="flex-1 flex flex-col min-h-0">
+              {/* Welcome Content - Scrollable */}
+              <div className="flex-1 overflow-y-auto p-4 md:p-6">
+                <div className="flex flex-col items-center text-center max-w-md mx-auto space-y-4">
+                  <Bot className="h-12 w-12 md:h-16 md:w-16" style={{ color: '#cc5500' }} />
+                  <h3 className="text-lg md:text-xl font-semibold">Hey there, fellow RV adventurers! I'm RV Harvey!</h3>
+                  
+                  <div className="text-muted-foreground text-sm md:text-base space-y-3">
+                    <p>
+                      Boy oh boy, do I LOVE talking about RV trips! I've been planning the most incredible family 
+                      road trip adventures for years, and let me tell you - this is gonna be WHEEL-Y amazing!
+                    </p>
+                    <p>
+                      I'm here to help with routes, campgrounds, and making in-tents memories on the road! 
+                      Why did the RV go to therapy? Because it had too much emotional baggage! 😄
+                    </p>
+                  </div>
+
+                  {/* Quick Suggestions */}
+                  {showSuggestions && quickSuggestions.length > 0 && (
+                    <div className="w-full space-y-3 mt-6">
+                      <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                        <Lightbulb className="h-4 w-4" />
+                        Quick Suggestions
+                      </div>
+                      <div className="space-y-2">
+                        {quickSuggestions.map((suggestion, index) => (
+                          <Button
+                            key={index}
+                            variant="outline"
+                            className="w-full text-left justify-start h-auto p-3 whitespace-normal text-wrap break-words"
+                            onClick={() => handleStartConversation(suggestion)}
+                          >
+                            <MessageSquare className="h-4 w-4 mr-2 flex-shrink-0" />
+                            <span className="text-sm break-words">{suggestion}</span>
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Quick Suggestions */}
-              {showSuggestions && quickSuggestions.length > 0 && (
-                <div className="w-full max-w-md space-y-3 px-2">
-                  <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                    <Lightbulb className="h-4 w-4" />
-                    Quick Suggestions
-                  </div>
-                  <div className="space-y-2">
-                    {quickSuggestions.map((suggestion, index) => (
-                      <Button
-                        key={index}
-                        variant="outline"
-                        className="w-full text-left justify-start h-auto p-3 whitespace-normal text-wrap break-words"
-                        onClick={() => handleStartConversation(suggestion)}
-                      >
-                        <MessageSquare className="h-4 w-4 mr-2 flex-shrink-0" />
-                        <span className="text-sm break-words">{suggestion}</span>
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Manual Start */}
-              <div className="w-full max-w-md mt-6 px-2">
-                <div className="flex gap-2">
+              {/* Input Area - Fixed at Bottom */}
+              <div className="flex-shrink-0 p-4 border-t">
+                <div className="flex gap-2 max-w-md mx-auto">
                   <Input
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
@@ -372,7 +378,7 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
                   </Button>
                 </div>
               </div>
-            </CardContent>
+            </div>
           )}
         </Card>
       </div>
