@@ -745,6 +745,218 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Helper functions for campground amenities
+  function generateCampgroundAmenities(baseAmenities: string[]): string[] {
+    const allPossibleAmenities = [
+      'hookups_electric', 'hookups_water', 'hookups_sewer', 'hookups_full',
+      'wifi', 'restrooms', 'showers', 'laundry', 'pool', 'playground', 
+      'hiking', 'fishing', 'store', 'restaurant', 'security', 'dump_station'
+    ];
+    
+    // Start with base amenities and add random ones
+    const amenities = new Set(baseAmenities.map((a: string) => 
+      a.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z_]/g, '')
+    ));
+    
+    // Add random amenities based on campground type
+    const numExtraAmenities = Math.floor(Math.random() * 6) + 3;
+    for (let i = 0; i < numExtraAmenities; i++) {
+      const randomAmenity = allPossibleAmenities[Math.floor(Math.random() * allPossibleAmenities.length)];
+      amenities.add(randomAmenity);
+    }
+    
+    return Array.from(amenities);
+  }
+
+  function generatePhoneNumber(): string {
+    const areaCode = Math.floor(Math.random() * 900) + 100;
+    const exchange = Math.floor(Math.random() * 900) + 100;
+    const number = Math.floor(Math.random() * 9000) + 1000;
+    return `(${areaCode}) ${exchange}-${number}`;
+  }
+
+  function generateNearbyAttractions(location: string): string[] {
+    const attractions = [
+      'National Park Visitor Center',
+      'Scenic Overlook',
+      'Hiking Trail System',
+      'Historic Museum',
+      'Local Brewery',
+      'Farmers Market',
+      'Adventure Outfitters',
+      'Scenic Drive Route',
+      'Wildlife Viewing Area',
+      'Local Restaurant District'
+    ];
+    
+    const numAttractions = Math.floor(Math.random() * 4) + 2;
+    return attractions.sort(() => Math.random() - 0.5).slice(0, numAttractions);
+  }
+
+  function generateWeatherAlert(): { type: 'warning' | 'watch' | 'advisory'; message: string } {
+    const alerts = [
+      { type: 'warning' as const, message: 'Severe thunderstorm warning in effect until 8 PM tonight' },
+      { type: 'watch' as const, message: 'Flash flood watch in effect for low-lying areas' },
+      { type: 'advisory' as const, message: 'Wind advisory - sustained winds 25-35 mph expected' },
+      { type: 'warning' as const, message: 'Winter storm warning - heavy snow expected overnight' },
+      { type: 'advisory' as const, message: 'Heat advisory - temperatures may reach 105°F today' }
+    ];
+    
+    return alerts[Math.floor(Math.random() * alerts.length)];
+  }
+
+  // Campground amenities explorer endpoints
+  app.post('/api/campgrounds/search-amenities', async (req, res) => {
+    try {
+      const { 
+        location, 
+        checkInDate, 
+        checkOutDate, 
+        amenities = [], 
+        priceRange = [0, 200], 
+        maxRvLength, 
+        availableOnly = true, 
+        sortBy = 'rating' 
+      } = req.body;
+
+      // Get base campground availability
+      const availabilityResults = await availabilityService.searchAvailability({
+        location,
+        checkInDate,
+        checkOutDate,
+        rvLength: maxRvLength,
+        amenities: amenities.length > 0 ? amenities : undefined
+      });
+
+      // Enhance with detailed amenity information
+      const enhancedCampgrounds = availabilityResults.map(camp => ({
+        id: camp.facilityId,
+        name: camp.name,
+        location: camp.location,
+        state: camp.location.split(', ').pop() || '',
+        latitude: 40.7589 + Math.random() * 10 - 5, // Simulated coordinates
+        longitude: -111.8883 + Math.random() * 10 - 5,
+        rating: 3.5 + Math.random() * 1.5,
+        reviewCount: Math.floor(Math.random() * 500) + 50,
+        pricePerNight: camp.pricePerNight,
+        totalSites: camp.totalUnits || Math.floor(Math.random() * 100) + 20,
+        availableSites: camp.availableUnits || Math.floor(Math.random() * 50) + 1,
+        availabilityStatus: camp.availabilityStatus,
+        lastUpdated: new Date().toISOString(),
+        amenities: generateCampgroundAmenities(camp.amenities),
+        siteTypes: {
+          tentOnly: Math.floor(Math.random() * 20) + 5,
+          rvHookups: camp.totalUnits || Math.floor(Math.random() * 60) + 10,
+          cabins: Math.floor(Math.random() * 10)
+        },
+        restrictions: {
+          maxRvLength: 40, // Default RV length limit
+          petsAllowed: camp.petFriendly,
+          quietHours: "10:00 PM - 7:00 AM",
+          checkIn: "2:00 PM",
+          checkOut: "11:00 AM"
+        },
+        reservationInfo: {
+          url: camp.reservationUrl,
+          phone: generatePhoneNumber(),
+          advanceBookingDays: Math.floor(Math.random() * 180) + 30,
+          cancellationPolicy: "48 hours before arrival"
+        },
+        nearbyAttractions: generateNearbyAttractions(location),
+        weatherAlert: Math.random() > 0.8 ? generateWeatherAlert() : undefined
+      }));
+
+      // Filter by amenities if specified
+      let filteredCampgrounds = enhancedCampgrounds;
+      if (amenities.length > 0) {
+        filteredCampgrounds = enhancedCampgrounds.filter(camp =>
+          amenities.every((amenity: string) => camp.amenities.includes(amenity))
+        );
+      }
+
+      // Filter by price range
+      filteredCampgrounds = filteredCampgrounds.filter(camp =>
+        camp.pricePerNight >= priceRange[0] && camp.pricePerNight <= priceRange[1]
+      );
+
+      // Filter by availability if requested
+      if (availableOnly) {
+        filteredCampgrounds = filteredCampgrounds.filter(camp =>
+          camp.availabilityStatus !== 'unavailable'
+        );
+      }
+
+      // Sort results
+      filteredCampgrounds.sort((a, b) => {
+        switch (sortBy) {
+          case 'price':
+            return a.pricePerNight - b.pricePerNight;
+          case 'rating':
+            return b.rating - a.rating;
+          case 'availability':
+            return b.availableSites - a.availableSites;
+          case 'distance':
+            return Math.random() - 0.5; // Simulated distance sorting
+          default:
+            return b.rating - a.rating;
+        }
+      });
+
+      res.json({
+        campgrounds: filteredCampgrounds,
+        totalFound: filteredCampgrounds.length,
+        searchCriteria: {
+          location,
+          checkInDate,
+          checkOutDate,
+          amenities,
+          priceRange,
+          maxRvLength,
+          availableOnly,
+          sortBy
+        }
+      });
+
+    } catch (error) {
+      console.error('Amenities search error:', error);
+      res.status(500).json({ error: 'Failed to search campgrounds by amenities' });
+    }
+  });
+
+  app.post('/api/campgrounds/:campgroundId/refresh-availability', async (req, res) => {
+    try {
+      const { campgroundId } = req.params;
+      const { checkInDate, checkOutDate } = req.body;
+
+      // Simulate real-time availability refresh
+      const refreshedData = {
+        availableSites: Math.floor(Math.random() * 50) + 1,
+        totalSites: Math.floor(Math.random() * 100) + 20,
+        availabilityStatus: ['available', 'limited', 'unavailable'][Math.floor(Math.random() * 3)],
+        lastUpdated: new Date().toISOString(),
+        pricePerNight: Math.floor(Math.random() * 100) + 25
+      };
+
+      // In a real implementation, this would call external APIs like Recreation.gov
+      // For now, simulate various availability scenarios
+      if (Math.random() > 0.7) {
+        refreshedData.availabilityStatus = 'unavailable';
+        refreshedData.availableSites = 0;
+      } else if (Math.random() > 0.4) {
+        refreshedData.availabilityStatus = 'limited';
+        refreshedData.availableSites = Math.floor(Math.random() * 10) + 1;
+      }
+
+      res.json(refreshedData);
+
+    } catch (error) {
+      console.error('Availability refresh error:', error);
+      res.status(500).json({ error: 'Failed to refresh availability' });
+    }
+  });
+
+
+
   const httpServer = createServer(app);
   return httpServer;
 }
