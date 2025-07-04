@@ -64,6 +64,7 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
     isSpeaking,
     isSupported: ttsSupported,
     speak,
+    speakAsRVHarvey,
     stop: stopSpeaking
   } = useTextToSpeech();
 
@@ -105,10 +106,15 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
     if (autoSpeak && currentConversation && currentConversation.messages.length > 0) {
       const lastMessage = currentConversation.messages[currentConversation.messages.length - 1];
       if (lastMessage.role === 'assistant' && !isSpeaking) {
-        speak(lastMessage.content);
+        // Use specialized RV Harvey voice for more Clark Griswold-like delivery
+        if (speakAsRVHarvey) {
+          speakAsRVHarvey(lastMessage.content);
+        } else {
+          speak(lastMessage.content);
+        }
       }
     }
-  }, [currentConversation?.messages, autoSpeak, speak, isSpeaking]);
+  }, [currentConversation?.messages, autoSpeak, speak, speakAsRVHarvey, isSpeaking]);
 
   const loadQuickSuggestions = async () => {
     if (!tripContext) return;

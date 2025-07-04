@@ -322,6 +322,16 @@ Preferred communication style: Simple, everyday language.
   - **Contextual Actions**: Actions automatically include trip context and RV Harvey attribution for traceability
   - **Voice + Actions Workflow**: Users can speak requests and RV Harvey can both respond and take action within the app
 
+- July 05, 2025: Enhanced RV Harvey Voice Quality and Action Recognition
+  - **Clark Griswold Voice Optimization**: Specialized voice selection prioritizing US male voices (David, Alex, Tom, Fred) for authentic personality
+  - **Enthusiastic Speech Parameters**: Optimized rate (1.15x), pitch (0.85x), and volume (0.95) for Clark Griswold-like delivery
+  - **Smart Text Processing**: Enhanced pronunciation of RV terms, puns, and camping jargon for better speech synthesis
+  - **Enhanced Action System**: Improved AI system prompt to encourage actionable responses using specific trigger phrases
+  - **Intelligent Action Parsing**: Advanced regex patterns to detect "Let me add..." and "I'll add..." commands from AI responses
+  - **Seamless Integration**: RV Harvey now properly executes route, campground, and activity additions directly from conversation
+  - **Fixed Speech Recognition**: Resolved infinite listening issue with proper timeout controls and continuous=false setting
+  - **Voice Quality**: Replaced robotic British voice with optimized American male voice characteristics for authentic Clark Griswold experience
+
 ## Changelog
 
 Changelog:
