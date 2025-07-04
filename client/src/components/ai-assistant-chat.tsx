@@ -50,7 +50,10 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
 
   // Auto-scroll to bottom of messages
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const timer = setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+    return () => clearTimeout(timer);
   }, [currentConversation?.messages]);
 
   // Load quick suggestions when trip context changes
@@ -145,7 +148,7 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
   };
 
   return (
-    <div className={`flex flex-col h-full max-h-[600px] overflow-hidden ${className}`}>
+    <div className={`flex flex-col h-full min-h-[400px] max-h-[600px] overflow-hidden ${className}`}>
       {/* Header */}
       <Card className="mb-4">
         <CardHeader className="pb-3">
@@ -233,12 +236,12 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
         </Card>
 
         {/* Chat Area */}
-        <Card className="flex-1 flex flex-col">
+        <Card className="flex-1 flex flex-col min-h-0">
           {currentConversation ? (
             <>
               {/* Messages */}
-              <CardContent className="flex-1 p-0">
-                <ScrollArea className="h-full p-4">
+              <CardContent className="flex-1 p-0 min-h-0 overflow-hidden">
+                <div className="h-[300px] md:h-[400px] p-4 overflow-y-auto">
                   <div className="space-y-4">
                     {currentConversation.messages.map((message) => (
                       <div
@@ -287,7 +290,7 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
                     )}
                   </div>
                   <div ref={messagesEndRef} />
-                </ScrollArea>
+                </div>
               </CardContent>
 
               <Separator />
