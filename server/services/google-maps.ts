@@ -309,6 +309,43 @@ class GoogleMapsService {
     }
 
     try {
+      // Try Places API (New) first, fall back to legacy if needed
+      const newApiUrl = new URL('https://places.googleapis.com/v1/places:searchText');
+      
+      const requestBody = {
+        textQuery: input,
+        maxResultCount: 8,
+        includedTypes: ['campground', 'rv_park', 'tourist_attraction', 'national_park', 'park', 'lodging'],
+        regionCode: 'US'
+      };
+
+      // Try new API first
+      const newApiResponse = await fetch(newApiUrl.toString(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': this.apiKey!,
+          'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.types'
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (newApiResponse.ok) {
+        const newData = await newApiResponse.json();
+        if (newData.places) {
+          return newData.places.map((place: any) => ({
+            description: `${place.displayName?.text || 'Unknown'} - ${place.formattedAddress || ''}`,
+            place_id: place.id,
+            types: place.types || [],
+            structured_formatting: {
+              main_text: place.displayName?.text || 'Unknown',
+              secondary_text: place.formattedAddress || ''
+            }
+          }));
+        }
+      }
+
+      // Fall back to legacy API
       const url = new URL('https://maps.googleapis.com/maps/api/place/autocomplete/json');
       url.searchParams.set('input', input);
       url.searchParams.set('key', this.apiKey!);
