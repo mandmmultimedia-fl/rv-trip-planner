@@ -151,7 +151,7 @@ export default function SmartLocationSearch({
     };
 
     searchLocations();
-  }, [debouncedQuery, currentLocation, excludeTypes]);
+  }, [debouncedQuery, currentLocation?.lat, currentLocation?.lng, excludeTypes.join(',')]);
 
   // Handle location selection
   const handleLocationSelect = async (location: LocationSuggestion) => {

@@ -216,7 +216,11 @@ export default function RouteBuilderSearch({ tripId, onRouteComplete }: RouteBui
                     { name: "Grand Canyon", id: "np_grand_canyon", state: "AZ", type: "national_park", coordinates: { lat: 36.0544, lng: -112.1401 } },
                     { name: "Yellowstone", id: "np_yellowstone", state: "MT", type: "national_park", coordinates: { lat: 44.7275, lng: -110.5888 } },
                     { name: "Sedona", id: "city_sedona", state: "AZ", type: "city", coordinates: { lat: 34.8697, lng: -111.7610 } },
-                    { name: "Moab", id: "city_moab", state: "UT", type: "city", coordinates: { lat: 38.5733, lng: -109.5498 } }
+                    { name: "Moab", id: "city_moab", state: "UT", type: "city", coordinates: { lat: 38.5733, lng: -109.5498 } },
+                    { name: "Orlando", id: "city_orlando", state: "FL", type: "city", coordinates: { lat: 28.5383, lng: -81.3792 } },
+                    { name: "Nashville", id: "city_nashville", state: "TN", type: "city", coordinates: { lat: 36.1627, lng: -86.7816 } },
+                    { name: "Naples", id: "city_naples", state: "FL", type: "city", coordinates: { lat: 26.1420, lng: -81.7948 } },
+                    { name: "Asheville", id: "city_asheville", state: "NC", type: "city", coordinates: { lat: 35.5951, lng: -82.5515 } }
                   ].map((dest) => (
                     <Button
                       key={dest.id}
