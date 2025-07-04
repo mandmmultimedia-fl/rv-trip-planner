@@ -167,6 +167,15 @@ Preferred communication style: Simple, everyday language.
   - User confirmed search functionality still not working for Naples, FL and Toledo, OH
   - **Action needed**: User will fix Google Maps API permissions tomorrow to enable Places/Geocoding APIs
 
+- July 04, 2025: Implemented AI-powered Route Discovery with OpenAI integration
+  - Built comprehensive discovery service for roadside oddities, amusement parks, outdoor adventures, breweries, wineries, and restaurants
+  - Integrated OpenAI API for intelligent, RV-specific attraction recommendations along routes
+  - Created RouteDiscovery component with category selection, search radius controls, and detailed results display
+  - Added discovery API endpoint with real-time AI-powered recommendations
+  - Enhanced Routes tab with dedicated discovery section for finding attractions along planned routes
+  - Features include RV-friendly filtering, parking information, pricing levels, ratings, and direct links to websites/maps
+  - User provided OpenAI API key to power the AI recommendations system
+
 ## Changelog
 
 Changelog:

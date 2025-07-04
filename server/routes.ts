@@ -7,6 +7,7 @@ import {
   insertRouteSchema, insertMaintenanceItemSchema
 } from "@shared/schema";
 import { availabilityService, type AvailabilitySearchParams } from "./services/availability";
+import { discoveryService, type DiscoverySearchParams } from "./services/discovery";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Trip routes
@@ -481,6 +482,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Import optimization service
   const { tripOptimizerService } = await import('./services/trip-optimizer.js');
+
+  // Route discovery endpoints
+  app.post("/api/routes/discover", async (req, res) => {
+    try {
+      const searchParams: DiscoverySearchParams = req.body;
+      
+      const discoveries = await discoveryService.discoverAlongRoute(searchParams);
+      res.json(discoveries);
+    } catch (error) {
+      console.error('Route discovery error:', error);
+      res.status(500).json({ error: "Failed to discover attractions" });
+    }
+  });
 
   // Trip optimization endpoints
   app.post("/api/trips/:tripId/optimize-route", async (req, res) => {

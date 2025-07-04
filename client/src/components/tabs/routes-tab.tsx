@@ -6,13 +6,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import RouteBuilderSearch from "@/components/route-builder-search";
+import RouteDiscovery from "@/components/route-discovery";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Plus, MapPin, Navigation, DollarSign, Clock, Fuel, Route as RouteIcon, AlertTriangle } from "lucide-react";
+import { Plus, MapPin, Navigation, DollarSign, Clock, Fuel, Route as RouteIcon, AlertTriangle, Search } from "lucide-react";
 import { insertRouteSchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import type { Route, Vehicle } from "@shared/schema";
@@ -414,6 +416,11 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
             })}
         </div>
       )}
+
+      {/* Route Discovery Section */}
+      <div className="mt-8 pt-8 border-t">
+        <RouteDiscovery tripId={tripId} />
+      </div>
     </div>
   );
 }
