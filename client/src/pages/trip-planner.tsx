@@ -74,8 +74,10 @@ export default function TripPlanner() {
     },
     trackMouse: false,
     trackTouch: true,
-    delta: 50,
-    preventScrollOnSwipe: true,
+    delta: 100, // Increased from 50 to 100 for less sensitivity
+    preventScrollOnSwipe: false, // Allow vertical scrolling
+    swipeDuration: 300, // Require swipe within 300ms
+    touchEventOptions: { passive: false },
   });
 
   if (isLoading) {
