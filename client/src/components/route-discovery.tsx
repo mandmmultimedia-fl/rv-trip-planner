@@ -69,16 +69,7 @@ export default function RouteDiscovery({ tripId }: RouteDiscoveryProps) {
   const [fromLocation, setFromLocation] = useState("");
   const [toLocation, setToLocation] = useState("");
   const [searchRadius, setSearchRadius] = useState([25]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([
-    'roadside-oddities',
-    'outdoor-adventures', 
-    'breweries',
-    'restaurants',
-    'waterfalls',
-    'lighthouses',
-    'historic-sites',
-    'tv-food-restaurants'
-  ]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [maxResults, setMaxResults] = useState(20);
   const [discoveries, setDiscoveries] = useState<DiscoveryResult[]>([]);
   const [showResults, setShowResults] = useState(false);
