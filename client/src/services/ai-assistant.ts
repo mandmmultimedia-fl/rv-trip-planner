@@ -1,4 +1,6 @@
 import { apiRequest } from '@/lib/queryClient';
+import { simpleActions, type SimpleAction } from './simple-actions';
+import { toast } from '@/hooks/use-toast';
 
 export interface AIMessage {
   id: string;
@@ -171,6 +173,9 @@ ${tripContext.currentLocation ? `- Current Location: ${tripContext.currentLocati
       conversation.messages.push(aiMessage);
       conversation.lastUpdated = Date.now();
 
+      // Parse and execute any actions from the AI response
+      await this.parseAndExecuteActions(aiContent, tripContext);
+
       return aiMessage;
 
     } catch (error) {
@@ -265,6 +270,111 @@ ${tripContext.currentLocation ? `- Current Location: ${tripContext.currentLocati
     } catch (error) {
       console.error('Error getting location advice:', error);
       return 'I apologize, but I cannot provide location advice at this time. Please check your connection and try again.';
+    }
+  }
+
+  /**
+   * Parse AI response and execute any actions
+   */
+  private async parseAndExecuteActions(aiResponse: string, tripContext?: TripContext): Promise<void> {
+    if (!tripContext?.tripId) return;
+
+    try {
+      // Parse route actions
+      const routeMatches = aiResponse.match(/(?:let me add|i'll add).*?route.*?(?:from|to)\s+([^.!?]+)/gi);
+      if (routeMatches) {
+        for (const match of routeMatches) {
+          await this.executeRouteAction(match, tripContext.tripId);
+        }
+      }
+
+      // Parse campground actions  
+      const campgroundMatches = aiResponse.match(/(?:let me add|i'll add)\s+([^.!?]*?campground[^.!?]*)/gi);
+      if (campgroundMatches) {
+        for (const match of campgroundMatches) {
+          await this.executeCampgroundAction(match, tripContext.tripId);
+        }
+      }
+
+      // Parse activity actions
+      const activityMatches = aiResponse.match(/(?:let me add|i'll add)\s+([^.!?]*?activity[^.!?]*)/gi);
+      if (activityMatches) {
+        for (const match of activityMatches) {
+          await this.executeActivityAction(match, tripContext.tripId);
+        }
+      }
+
+    } catch (error) {
+      console.error('Error executing actions:', error);
+    }
+  }
+
+  private async executeRouteAction(actionText: string, tripId: string): Promise<void> {
+    const routeMatch = actionText.match(/(?:route.*?(?:from|to))\s+([^.!?]+)/i);
+    if (!routeMatch) return;
+
+    const destination = routeMatch[1].trim();
+    const action: SimpleAction = {
+      type: 'add_route',
+      tripId,
+      data: {
+        toLocation: destination,
+        notes: 'Added by RV Harvey'
+      }
+    };
+
+    const result = await simpleActions.executeAction(action);
+    if (result.success) {
+      toast({
+        title: "Route Added!",
+        description: result.message,
+      });
+    }
+  }
+
+  private async executeCampgroundAction(actionText: string, tripId: string): Promise<void> {
+    const campgroundMatch = actionText.match(/add\s+([^.!?]*?campground[^.!?]*)/i);
+    if (!campgroundMatch) return;
+
+    const campgroundName = campgroundMatch[1].trim();
+    const action: SimpleAction = {
+      type: 'add_campground',
+      tripId,
+      data: {
+        name: campgroundName,
+        notes: 'Added by RV Harvey'
+      }
+    };
+
+    const result = await simpleActions.executeAction(action);
+    if (result.success) {
+      toast({
+        title: "Campground Added!",
+        description: result.message,
+      });
+    }
+  }
+
+  private async executeActivityAction(actionText: string, tripId: string): Promise<void> {
+    const activityMatch = actionText.match(/add\s+([^.!?]*?activity[^.!?]*)/i);
+    if (!activityMatch) return;
+
+    const activityName = activityMatch[1].trim();
+    const action: SimpleAction = {
+      type: 'add_activity',
+      tripId,
+      data: {
+        name: activityName,
+        description: 'Added by RV Harvey'
+      }
+    };
+
+    const result = await simpleActions.executeAction(action);
+    if (result.success) {
+      toast({
+        title: "Activity Added!",
+        description: result.message,
+      });
     }
   }
 }
