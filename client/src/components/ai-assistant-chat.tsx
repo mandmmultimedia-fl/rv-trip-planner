@@ -145,7 +145,7 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
   };
 
   return (
-    <div className={`flex flex-col h-full max-h-[600px] ${className}`}>
+    <div className={`flex flex-col h-full max-h-[600px] overflow-hidden ${className}`}>
       {/* Header */}
       <Card className="mb-4">
         <CardHeader className="pb-3">
@@ -172,9 +172,9 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
         </Alert>
       )}
 
-      <div className="flex flex-1 gap-4 min-h-0">
+      <div className="flex flex-1 gap-4 min-h-0 flex-col md:flex-row">
         {/* Conversation List */}
-        <Card className="w-1/3 flex flex-col">
+        <Card className="w-full md:w-1/3 flex flex-col max-h-48 md:max-h-none">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <h3 className="font-medium">Conversations</h3>
@@ -254,13 +254,13 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
                             <Bot className="h-4 w-4 text-gray-600" />
                           )}
                         </div>
-                        <div className={`flex-1 max-w-[80%] ${message.role === 'user' ? 'text-right' : ''}`}>
-                          <div className={`p-3 rounded-lg ${
+                        <div className={`flex-1 max-w-[85%] md:max-w-[80%] ${message.role === 'user' ? 'text-right' : ''}`}>
+                          <div className={`p-3 rounded-lg break-words ${
                             message.role === 'user' 
-                              ? 'bg-blue-500 text-white ml-4' 
-                              : 'bg-gray-100 text-gray-900 mr-4'
+                              ? 'bg-blue-500 text-white ml-2 md:ml-4' 
+                              : 'bg-gray-100 text-gray-900 mr-2 md:mr-4'
                           }`}>
-                            <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                            <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                           </div>
                           <p className="text-xs text-muted-foreground mt-1 px-3">
                             {formatTimestamp(message.timestamp)}
@@ -315,10 +315,10 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
             </>
           ) : (
             /* Welcome Screen */
-            <CardContent className="flex-1 flex flex-col items-center justify-center p-8">
-              <Bot className="h-16 w-16 text-blue-500 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Hey there, fellow RV adventurers! I'm RV Harvey!</h3>
-              <p className="text-muted-foreground text-center mb-6 max-w-md">
+            <CardContent className="flex-1 flex flex-col items-center justify-center p-4 md:p-8">
+              <Bot className="h-12 w-12 md:h-16 md:w-16 text-blue-500 mb-4" />
+              <h3 className="text-lg md:text-xl font-semibold mb-2 text-center">Hey there, fellow RV adventurers! I'm RV Harvey!</h3>
+              <p className="text-muted-foreground text-center mb-6 max-w-md text-sm md:text-base px-2">
                 Boy oh boy, do I LOVE talking about RV trips! I've been planning the most incredible family 
                 road trip adventures for years, and let me tell you - this is gonna be WHEEL-Y amazing! 
                 I'm here to help with routes, campgrounds, and making in-tents memories on the road! 
@@ -327,7 +327,7 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
 
               {/* Quick Suggestions */}
               {showSuggestions && quickSuggestions.length > 0 && (
-                <div className="w-full max-w-md space-y-3">
+                <div className="w-full max-w-md space-y-3 px-2">
                   <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                     <Lightbulb className="h-4 w-4" />
                     Quick Suggestions
@@ -337,11 +337,11 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
                       <Button
                         key={index}
                         variant="outline"
-                        className="w-full text-left justify-start h-auto p-3 whitespace-normal"
+                        className="w-full text-left justify-start h-auto p-3 whitespace-normal text-wrap break-words"
                         onClick={() => handleStartConversation(suggestion)}
                       >
                         <MessageSquare className="h-4 w-4 mr-2 flex-shrink-0" />
-                        <span className="text-sm">{suggestion}</span>
+                        <span className="text-sm break-words">{suggestion}</span>
                       </Button>
                     ))}
                   </div>
@@ -349,19 +349,20 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
               )}
 
               {/* Manual Start */}
-              <div className="w-full max-w-md mt-6">
+              <div className="w-full max-w-md mt-6 px-2">
                 <div className="flex gap-2">
                   <Input
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
                     onKeyPress={handleKeyPress}
                     placeholder="Start a conversation..."
-                    className="flex-1"
+                    className="flex-1 text-sm"
                   />
                   <Button 
                     onClick={() => handleSendMessage()} 
                     disabled={!messageInput.trim()}
                     size="sm"
+                    className="flex-shrink-0"
                   >
                     <Send className="h-4 w-4" />
                   </Button>
