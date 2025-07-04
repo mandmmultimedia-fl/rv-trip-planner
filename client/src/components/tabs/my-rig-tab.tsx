@@ -287,14 +287,14 @@ export default function MyRigTab({ tripId }: MyRigTabProps) {
   return (
     <div className="space-y-6">
       {/* Section Navigation */}
-      <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8">
+      <div className="bg-gray-50 rounded-lg p-2">
+        <nav className="flex space-x-2">
           <button
             onClick={() => setActiveSection('rv')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center ${
+            className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center transition-colors ${
               activeSection === 'rv'
-                ? 'border-forest text-forest'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'bg-forest text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
             }`}
           >
             <Truck className="w-4 h-4 mr-2" />
@@ -302,10 +302,10 @@ export default function MyRigTab({ tripId }: MyRigTabProps) {
           </button>
           <button
             onClick={() => setActiveSection('tow')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center ${
+            className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center transition-colors ${
               activeSection === 'tow'
-                ? 'border-forest text-forest'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'bg-forest text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
             }`}
           >
             <Car className="w-4 h-4 mr-2" />
@@ -313,10 +313,10 @@ export default function MyRigTab({ tripId }: MyRigTabProps) {
           </button>
           <button
             onClick={() => setActiveSection('maintenance')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center ${
+            className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center transition-colors ${
               activeSection === 'maintenance'
-                ? 'border-forest text-forest'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'bg-forest text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
             }`}
           >
             <Wrench className="w-4 h-4 mr-2" />
