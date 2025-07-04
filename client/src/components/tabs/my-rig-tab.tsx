@@ -703,7 +703,7 @@ export default function MyRigTab({ tripId }: MyRigTabProps) {
                 onClick={() => setShowAddMaintenance(!showAddMaintenance)}
                 className="bg-white text-forest-500 hover:bg-gray-100"
               >
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="w-4 h-4 mr-2 text-forest-500" />
                 Add Maintenance
               </Button>
             </div>
