@@ -12,7 +12,7 @@ When copying code from this code snippet, ensure you also include this informati
 const DEFAULT_MODEL = "gpt-4o";
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: process.env.OPEN_API_KEY3,
 });
 
 export interface ChatMessage {
@@ -98,7 +98,7 @@ Use this context to provide specific, personalized advice about their trip. Refe
     tripContext?: TripContext
   ): Promise<string> {
     // Check if we have a valid API key (starts with sk-)
-    if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_API_KEY.startsWith('sk-')) {
+    if (!process.env.OPEN_API_KEY3 || !process.env.OPEN_API_KEY3.startsWith('sk-')) {
       // Return RV Harvey demo responses with dad jokes
       return this.getDemoResponse(messages, tripContext);
     }
@@ -219,7 +219,7 @@ Fire away with your questions - I'm all ears and full of enthusiasm!`;
    */
   async getQuickSuggestions(tripContext: TripContext): Promise<string[]> {
     // Check if we have a valid API key (starts with sk-)
-    if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_API_KEY.startsWith('sk-')) {
+    if (!process.env.OPEN_API_KEY3 || !process.env.OPEN_API_KEY3.startsWith('sk-')) {
       // Return RV Harvey-style suggestions
       return [
         'What are the best RV-friendly routes for this trip?',
@@ -272,7 +272,7 @@ Fire away with your questions - I'm all ears and full of enthusiasm!`;
    */
   async getLocationAdvice(location: string, rvType: string): Promise<string> {
     // Check if we have a valid API key (starts with sk-)
-    if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_API_KEY.startsWith('sk-')) {
+    if (!process.env.OPEN_API_KEY3 || !process.env.OPEN_API_KEY3.startsWith('sk-')) {
       // Return RV Harvey demo response
       return `Well howdy there, fellow RV adventurer! ${location} is absolutely WHEEL-Y amazing for RV travel!
 
