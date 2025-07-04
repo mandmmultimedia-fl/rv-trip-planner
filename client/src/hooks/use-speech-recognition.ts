@@ -34,6 +34,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
   
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isStoppingRef = useRef(false);
 
   useEffect(() => {
     // Check if speech recognition is supported
@@ -43,7 +44,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
       setIsSupported(true);
       
       const recognition = new SpeechRecognition();
-      recognition.continuous = true;
+      recognition.continuous = false; // Changed to false to prevent infinite listening
       recognition.interimResults = true;
       recognition.lang = 'en-US';
       recognition.maxAlternatives = 1;
@@ -51,6 +52,18 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
       recognition.onstart = () => {
         setIsListening(true);
         setError(null);
+        isStoppingRef.current = false;
+        
+        // Set maximum listening time (10 seconds) to prevent infinite listening
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+        
+        timeoutRef.current = setTimeout(() => {
+          if (!isStoppingRef.current) {
+            recognition.stop();
+          }
+        }, 10000);
       };
 
       recognition.onresult = (event: any) => {
@@ -64,35 +77,33 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
           if (result.isFinal) {
             finalTranscript += transcript;
             setConfidence(result[0].confidence);
+            // Auto-stop after getting final result
+            setTimeout(() => {
+              if (!isStoppingRef.current) {
+                recognition.stop();
+              }
+            }, 500);
           } else {
             interimTranscript += transcript;
           }
         }
         
-        setTranscript(finalTranscript || interimTranscript);
-        
-        // Auto-stop after 3 seconds of silence
-        if (timeoutRef.current) {
-          clearTimeout(timeoutRef.current);
-        }
-        
-        timeoutRef.current = setTimeout(() => {
-          if (recognition && isListening) {
-            recognition.stop();
-          }
-        }, 3000);
+        setTranscript((finalTranscript || interimTranscript).trim());
       };
 
       recognition.onend = () => {
         setIsListening(false);
+        isStoppingRef.current = false;
         if (timeoutRef.current) {
           clearTimeout(timeoutRef.current);
         }
       };
 
       recognition.onerror = (event: any) => {
+        console.error('Speech recognition error:', event.error);
         setError(event.error);
         setIsListening(false);
+        isStoppingRef.current = false;
         if (timeoutRef.current) {
           clearTimeout(timeoutRef.current);
         }
@@ -108,20 +119,35 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [isListening]);
+  }, []);
 
   const startListening = useCallback(() => {
-    if (recognitionRef.current && !isListening) {
-      setTranscript('');
-      setError(null);
-      setConfidence(0);
-      recognitionRef.current.start();
+    if (recognitionRef.current && !isListening && !isStoppingRef.current) {
+      try {
+        setTranscript('');
+        setError(null);
+        setConfidence(0);
+        recognitionRef.current.start();
+      } catch (error) {
+        console.error('Error starting speech recognition:', error);
+        setError('Failed to start speech recognition');
+      }
     }
   }, [isListening]);
 
   const stopListening = useCallback(() => {
-    if (recognitionRef.current && isListening) {
-      recognitionRef.current.stop();
+    if (recognitionRef.current && isListening && !isStoppingRef.current) {
+      try {
+        isStoppingRef.current = true;
+        recognitionRef.current.stop();
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+      } catch (error) {
+        console.error('Error stopping speech recognition:', error);
+        setIsListening(false);
+        isStoppingRef.current = false;
+      }
     }
   }, [isListening]);
 
