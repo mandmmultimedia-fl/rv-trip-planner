@@ -19,6 +19,7 @@ import { Plus, MapPin, Navigation, DollarSign, Clock, Fuel, Route as RouteIcon, 
 import { insertRouteSchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import SmartLocationSearch from "@/components/smart-location-search";
+import AtlasObscuraDiscovery from "@/components/atlas-obscura-discovery";
 import type { Route, Vehicle } from "@shared/schema";
 
 interface RoutesTabProps {
