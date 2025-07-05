@@ -25,7 +25,7 @@ import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator,
 
 export default function TripPlanner() {
   const { id } = useParams();
-  const tripId = id ? parseInt(id) : 1; // Default to trip 1
+  const tripId = id ? parseInt(id) : 2; // Default to trip 2 (real cross-country data)
   const [activeTab, setActiveTab] = useState("dashboard");
   const [isMobile, setIsMobile] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);

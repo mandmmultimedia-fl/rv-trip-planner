@@ -967,7 +967,172 @@ export class MemStorage implements IStorage {
     ];
     realCampgrounds.forEach(campground => this.campgrounds.set(campground.id, campground));
 
-    console.log("✅ Enhanced trip created (ID: 2) with real campgrounds and destinations for testing");
+    // Add real expenses from CSV data
+    const realExpenses: Expense[] = [
+      {
+        id: 20,
+        tripId: 2,
+        category: "campgrounds",
+        amount: 44.57,
+        description: "Silver Springs State Park - Night 1",
+        date: "2025-08-28",
+        location: "Ocala, FL"
+      },
+      {
+        id: 21,
+        tripId: 2,
+        category: "fuel",
+        amount: 65.20,
+        description: "Fuel for Fort Myers to Ocala drive (233 miles)",
+        date: "2025-08-28",
+        location: "Fort Myers, FL"
+      },
+      {
+        id: 22,
+        tripId: 2,
+        category: "campgrounds",
+        amount: 53.00,
+        description: "Rainbow Point Campground - Yellowstone (per night)",
+        date: "2025-09-12",
+        location: "West Yellowstone, MT"
+      },
+      {
+        id: 23,
+        tripId: 2,
+        category: "activities",
+        amount: 35.00,
+        description: "Yellowstone National Park Entry Fee (7 days)",
+        date: "2025-09-12",
+        location: "Yellowstone National Park, WY"
+      },
+      {
+        id: 24,
+        tripId: 2,
+        category: "campgrounds",
+        amount: 87.00,
+        description: "Colter Bay RV Park - Grand Teton (per night)",
+        date: "2025-09-26",
+        location: "Colter Bay, WY"
+      }
+    ];
+    realExpenses.forEach(expense => this.expenses.set(expense.id, expense));
+
+    // Add real activities
+    const realActivities: Activity[] = [
+      {
+        id: 20,
+        tripId: 2,
+        dayId: null,
+        name: "Silver Springs Glass Bottom Boat Tour",
+        description: "Explore the crystal clear springs on a famous glass bottom boat tour. See manatees, fish, and the underwater world of Florida's first-magnitude spring.",
+        category: "sightseeing",
+        cost: 25,
+        duration: "1h 30m",
+        location: "Silver Springs State Park, Ocala, FL",
+        petFriendly: true,
+        time: null,
+        rating: null,
+        difficulty: null
+      },
+      {
+        id: 21,
+        tripId: 2,
+        dayId: null,
+        name: "Old Faithful Geyser",
+        description: "The most famous geyser in the world! Watch Old Faithful erupt approximately every 90 minutes, shooting water 130-185 feet high.",
+        category: "sightseeing",
+        cost: 35,
+        duration: "2h 0m",
+        location: "Yellowstone National Park, WY",
+        petFriendly: true,
+        time: null,
+        rating: null,
+        difficulty: null
+      },
+      {
+        id: 22,
+        tripId: 2,
+        dayId: null,
+        name: "Jackson Lake Scenic Cruise",
+        description: "Scenic boat cruise on Jackson Lake with stunning Teton mountain views. Learn about the geology and wildlife of Grand Teton National Park.",
+        category: "sightseeing",
+        cost: 45,
+        duration: "2h 30m",
+        location: "Colter Bay, Grand Teton National Park, WY",
+        petFriendly: false,
+        time: null,
+        rating: null,
+        difficulty: null
+      },
+      {
+        id: 23,
+        tripId: 2,
+        dayId: null,
+        name: "Oregon Coast Whale Watching",
+        description: "Watch gray whales migrate along the Oregon coast. Newport is one of the best whale watching locations on the West Coast.",
+        category: "outdoor",
+        cost: 35,
+        duration: "2h 0m",
+        location: "Newport, OR",
+        petFriendly: false,
+        time: null,
+        rating: null,
+        difficulty: null
+      },
+      {
+        id: 24,
+        tripId: 2,
+        dayId: null,
+        name: "Arches National Park - Delicate Arch",
+        description: "Hike to Utah's most famous landmark, the Delicate Arch. Best at sunset for incredible photography opportunities.",
+        category: "outdoor",
+        cost: 30,
+        duration: "3h 0m",
+        location: "Arches National Park, Moab, UT",
+        petFriendly: true,
+        time: null,
+        rating: null,
+        difficulty: null
+      }
+    ];
+    realActivities.forEach(activity => this.activities.set(activity.id, activity));
+
+    // Add real routes from CSV data
+    const realRoutes: Route[] = [
+      {
+        id: 20,
+        tripId: 2,
+        fromLocation: "Fort Myers, FL",
+        toLocation: "Ocala, FL",
+        miles: 233,
+        driveTime: "4h 30m",
+        routeDescription: "Departure day from home! I-75 North, watch for traffic around Tampa. Riley's first day of the big adventure.",
+        dayNumber: 1
+      },
+      {
+        id: 21,
+        tripId: 2,
+        fromLocation: "Billings, MT",
+        toLocation: "West Yellowstone, MT",
+        miles: 233,
+        driveTime: "3h 38m",
+        routeDescription: "The drive we've been waiting for! Entering Yellowstone country through beautiful Montana landscapes. Steep climbs expected.",
+        dayNumber: 16
+      },
+      {
+        id: 22,
+        tripId: 2,
+        fromLocation: "West Yellowstone, MT",
+        toLocation: "Colter Bay, WY",
+        miles: 89,
+        driveTime: "2h 15m",
+        routeDescription: "Scenic drive south through Grand Teton. Mountain views all the way. One of the most beautiful drives in America.",
+        dayNumber: 31
+      }
+    ];
+    realRoutes.forEach(route => this.routes.set(route.id, route));
+
+    console.log("✅ Enhanced trip created (ID: 2) with comprehensive real data: 5 campgrounds, 5 activities, 5 expenses, 3 routes");
   }
 }
 

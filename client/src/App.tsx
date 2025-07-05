@@ -57,7 +57,7 @@ function AppWithChatbot() {
   return (
     <>
       <Switch>
-        <Route path="/" component={TripPlanner} />
+        <Route path="/" component={() => <TripPlanner />} />
         <Route path="/trip/:id" component={TripPlanner} />
         <Route component={NotFound} />
       </Switch>
