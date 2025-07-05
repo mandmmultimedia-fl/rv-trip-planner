@@ -95,18 +95,21 @@ export class MemStorage implements IStorage {
     
     // Populate with sample data based on the Google Sheet fields
     this.populateSampleData();
+    
+    // Add comprehensive real data for testing
+    this.populateRealTripData();
   }
 
   private populateSampleData() {
-    // Create sample trip
+    // Create comprehensive trip based on real CSV data
     const sampleTrip: Trip = {
       id: 1,
-      name: "Summer 2024 Southwest Adventure",
-      description: "14-day journey through Arizona, Utah, and Colorado exploring national parks and scenic destinations",
-      startDate: "2024-06-15",
-      endDate: "2024-06-29",
-      totalMiles: 2847,
-      estimatedBudget: 3250
+      name: "2025 Cross-Country RV Adventure",
+      description: "Epic 71-day journey from Florida to Pacific Northwest and back through 15+ states",
+      startDate: "2025-08-28",
+      endDate: "2025-11-06",
+      totalMiles: 12500,
+      estimatedBudget: 15000
     };
     this.trips.set(1, sampleTrip);
 
@@ -824,6 +827,147 @@ export class MemStorage implements IStorage {
 
   async deleteMaintenanceItem(id: number): Promise<boolean> {
     return this.maintenanceItems.delete(id);
+  }
+
+  private populateRealTripData() {
+    // Create comprehensive trip based on real CSV data
+    const realTrip: Trip = {
+      id: 2,
+      name: "2025 Cross-Country RV Adventure",
+      description: "Epic 71-day journey from Florida to Pacific Northwest and back through 15+ states including Yellowstone, Grand Teton, Oregon Coast, and southwestern national parks",
+      startDate: "2025-08-28",
+      endDate: "2025-11-06",
+      totalMiles: 12500,
+      estimatedBudget: 15000
+    };
+    this.trips.set(2, realTrip);
+
+    // Add key campgrounds from CSV data
+    const realCampgrounds: Campground[] = [
+      {
+        id: 20,
+        tripId: 2,
+        name: "Silver Springs State Park",
+        location: "Ocala, FL",
+        checkInDate: "2025-08-28",
+        checkOutDate: "2025-08-29",
+        siteNumber: "15",
+        pricePerNight: 44.57,
+        status: "confirmed",
+        amenities: ["Full Hookups", "Pull Thru", "Laundry", "Shaded Trails"],
+        petFriendly: true,
+        hasHookups: true,
+        hasWifi: false,
+        hasLaundry: true,
+        externalId: null,
+        availabilityStatus: "available",
+        lastChecked: null,
+        availableUnits: null,
+        maxRvLength: null,
+        contactInfo: null,
+        description: null,
+        reservationUrl: null
+      },
+      {
+        id: 21,
+        tripId: 2,
+        name: "Rainbow Point Campground",
+        location: "West Yellowstone, MT",
+        checkInDate: "2025-09-12",
+        checkOutDate: "2025-09-26",
+        siteNumber: "89",
+        pricePerNight: 53.00,
+        status: "confirmed",
+        amenities: ["Electric Only", "Yellowstone Gateway"],
+        petFriendly: true,
+        hasHookups: true,
+        hasWifi: false,
+        hasLaundry: false,
+        externalId: null,
+        availabilityStatus: "available",
+        lastChecked: null,
+        availableUnits: null,
+        maxRvLength: null,
+        contactInfo: null,
+        description: null,
+        reservationUrl: null
+      },
+      {
+        id: 22,
+        tripId: 2,
+        name: "Colter Bay RV Park",
+        location: "Colter Bay, WY (Grand Teton)",
+        checkInDate: "2025-09-26",
+        checkOutDate: "2025-09-29",
+        siteNumber: "67",
+        pricePerNight: 87.00,
+        status: "confirmed",
+        amenities: ["Full Hookups", "Mountain Views", "Jackson Lake"],
+        petFriendly: true,
+        hasHookups: true,
+        hasWifi: true,
+        hasLaundry: true,
+        externalId: null,
+        availabilityStatus: "available",
+        lastChecked: null,
+        availableUnits: null,
+        maxRvLength: null,
+        contactInfo: null,
+        description: null,
+        reservationUrl: null
+      },
+      {
+        id: 23,
+        tripId: 2,
+        name: "Newport Marina RV Park",
+        location: "Newport, OR",
+        checkInDate: "2025-10-01",
+        checkOutDate: "2025-10-04",
+        siteNumber: "23",
+        pricePerNight: 89.00,
+        status: "confirmed",
+        amenities: ["Full Hookups", "Ocean Views", "Whale Watching"],
+        petFriendly: true,
+        hasHookups: true,
+        hasWifi: true,
+        hasLaundry: true,
+        externalId: null,
+        availabilityStatus: "available",
+        lastChecked: null,
+        availableUnits: null,
+        maxRvLength: null,
+        contactInfo: null,
+        description: null,
+        reservationUrl: null
+      },
+      {
+        id: 24,
+        tripId: 2,
+        name: "Moab Valley RV Resort",
+        location: "Moab, UT",
+        checkInDate: "2025-10-19",
+        checkOutDate: "2025-10-21",
+        siteNumber: "45",
+        pricePerNight: 75.00,
+        status: "confirmed",
+        amenities: ["Full Hookups", "Pool", "Red Rock Views"],
+        petFriendly: true,
+        hasHookups: true,
+        hasWifi: true,
+        hasLaundry: true,
+        externalId: null,
+        availabilityStatus: "available",
+        lastChecked: null,
+        availableUnits: null,
+        maxRvLength: null,
+        contactInfo: null,
+        description: null,
+        reservationUrl: null
+      }
+    ];
+    realCampgrounds.forEach(campground => this.campgrounds.set(campground.id, campground));
+
+    console.log("✅ Enhanced trip created (ID: 2) with real campgrounds and destinations for testing");
   }
 }
 
