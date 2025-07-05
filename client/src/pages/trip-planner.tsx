@@ -14,10 +14,10 @@ import ActivitiesTab from "@/components/tabs/activities-tab";
 import WeatherTab from "@/components/tabs/weather-tab";
 import BudgetTab from "@/components/tabs/budget-tab";
 
-import PlanningTab from "@/components/tabs/planning-tab";
-import MapGPSTab from "@/components/tabs/map-gps-tab";
+import { UnifiedPlanTab } from "@/components/tabs/unified-plan-tab";
+import { UnifiedDriveTab } from "@/components/tabs/unified-drive-tab";
+import { UnifiedExploreTab } from "@/components/tabs/unified-explore-tab";
 import CommunityTab from "@/components/tabs/community-tab";
-import TravelLogTab from "@/components/tabs/travel-log-simple";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users, Satellite, Bot, BookOpen } from "lucide-react";
 
@@ -136,7 +136,7 @@ export default function TripPlanner() {
                 Swipe left/right to navigate tabs • {tabs.indexOf(activeTab) + 1} of {tabs.length}
               </div>
             )}
-            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 lg:grid-cols-10 bg-transparent border-b rounded-none h-auto p-0 md:overflow-x-auto">
+            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 lg:grid-cols-6 bg-transparent border-b rounded-none h-auto p-0 md:overflow-x-auto">
               <TabsTrigger 
                 value="dashboard" 
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
@@ -145,74 +145,25 @@ export default function TripPlanner() {
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Dashboard</span>
               </TabsTrigger>
               <TabsTrigger 
-                value="planning" 
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Construction className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Planning</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="campgrounds"
+                value="plan" 
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
                 <MapPin className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Campgrounds</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Plan</span>
               </TabsTrigger>
               <TabsTrigger 
-                value="my-rig"
+                value="drive"
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
-                <Truck className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">My Rig</span>
+                <Navigation className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Drive</span>
               </TabsTrigger>
               <TabsTrigger 
-                value="activities"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Mountain className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Activities</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="weather"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <CloudSun className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Weather</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="budget"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Calculator className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Budget</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="campgrounds"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <MapPin className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Campgrounds</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="my-rig"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Truck className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">My Rig</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="activities"
+                value="explore"
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
                 <Mountain className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Activities</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="weather"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <CloudSun className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Weather</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Explore</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="budget"
@@ -228,20 +179,6 @@ export default function TripPlanner() {
                 <Users className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Community</span>
               </TabsTrigger>
-              <TabsTrigger 
-                value="map-gps"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Map className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Map & GPS</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="travel-log"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <BookOpen className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Travel Log</span>
-              </TabsTrigger>
             </TabsList>
 
             <div className="p-3 sm:p-6" {...swipeHandlers}>
@@ -249,31 +186,16 @@ export default function TripPlanner() {
                 <TripDashboard tripId={tripId} />
               </TabsContent>
               
-              <TabsContent value="planning">
-                <PlanningTab 
-                  tripId={tripId}
-                  onWizardComplete={(tripData) => {
-                    // Handle trip creation completion
-                    window.location.href = `/trip/${tripData.trip.id}`;
-                  }}
-                  onTabChange={setActiveTab}
-                />
+              <TabsContent value="plan">
+                <UnifiedPlanTab tripId={tripId} />
               </TabsContent>
               
-              <TabsContent value="campgrounds">
-                <CampgroundsTab tripId={tripId} />
+              <TabsContent value="drive">
+                <UnifiedDriveTab tripId={tripId} tripData={trip} />
               </TabsContent>
               
-              <TabsContent value="my-rig">
-                <MyRigTab tripId={tripId} />
-              </TabsContent>
-              
-              <TabsContent value="activities">
-                <ActivitiesTab tripId={tripId} />
-              </TabsContent>
-              
-              <TabsContent value="weather">
-                <WeatherTab tripId={tripId} />
+              <TabsContent value="explore">
+                <UnifiedExploreTab tripId={tripId} />
               </TabsContent>
               
               <TabsContent value="budget">
@@ -282,14 +204,6 @@ export default function TripPlanner() {
               
               <TabsContent value="community">
                 <CommunityTab tripId={tripId} />
-              </TabsContent>
-              
-              <TabsContent value="map-gps">
-                <MapGPSTab tripId={tripId} tripData={trip} />
-              </TabsContent>
-              
-              <TabsContent value="travel-log">
-                <TravelLogTab tripId={tripId} />
               </TabsContent>
             </div>
           </Tabs>

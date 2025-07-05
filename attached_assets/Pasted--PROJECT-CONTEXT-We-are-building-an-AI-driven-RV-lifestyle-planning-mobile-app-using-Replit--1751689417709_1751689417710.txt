@@ -1,0 +1,92 @@
+🛠️ **PROJECT CONTEXT**
+We are building an AI-driven RV lifestyle planning mobile app using Replit. The current app dashboard has many individual tabs that need to be reorganized for better usability, mobile responsiveness, and simplicity.
+
+---
+
+🎯 **OBJECTIVE**
+Consolidate the existing dashboard tabs into a smaller number of intuitive and functional categories. Implement a simplified tab navigation structure with relevant components nested within each tab. The goal is to reduce visual clutter while preserving all current functionality.
+
+---
+
+🗂️ **CURRENT TABS**
+- Dashboard
+- Trip Builder
+- Optimizer
+- Itinerary
+- Campgrounds
+- My Rig
+- Activities
+- Weather
+- Budget
+- Community
+- Routes
+- Map
+- GPS
+- Travel Log
+- RV Harvey (AI Assistant)
+
+---
+
+📦 **NEW CONSOLIDATED STRUCTURE**
+
+1. ✅ **Plan**
+   - Includes: Trip Builder, Optimizer, Itinerary, Campgrounds, Routes
+   - Purpose: Design the trip, optimize route, manage stops, and schedule campground stays
+   - UI Ideas:
+     - Step-based trip setup (e.g. Start > Stops > Optimize > Finalize)
+     - Daily itinerary view
+     - Campground search with filters & reviews
+
+2. ✅ **Drive**
+   - Includes: Map, GPS, My Rig
+   - Purpose: Navigation, real-time location, rig specs and readiness
+   - UI Ideas:
+     - Interactive map with GPS tracking
+     - Maintenance alerts or checklists
+     - Drive mode dashboard (fuel, mileage, elevation, etc.)
+
+3. ✅ **Explore**
+   - Includes: Activities, Weather, Travel Log
+   - Purpose: Discover attractions, check local forecasts, log experiences
+   - UI Ideas:
+     - Activity & event cards
+     - Weather panel for next 5 days
+     - Journal entry form with photo upload
+
+4. ✅ **Budget**
+   - Includes: All budget tools and trackers
+   - Purpose: Monitor daily costs, fuel estimates, and total trip budget
+   - UI Ideas:
+     - Editable cost tables
+     - Pie or bar charts for visual overview
+     - Alerts when category limits are exceeded
+
+5. ✅ **Community**
+   - Includes: Social features, shared trips, reviews
+   - Purpose: User interaction, trip inspiration, campground tips
+   - UI Ideas:
+     - Feed-style trip sharing
+     - Campground review posts
+     - Map of other RVers
+
+6. ✅ **RV Harvey (AI Assistant)**
+   - Always-available floating action button
+   - Purpose: Context-aware assistant to help users with planning, support, and suggestions
+   - Behaviors:
+     - Offer tips during trip building
+     - Provide safety alerts or fuel stops while driving
+     - Recommend events or attractions based on location
+
+---
+
+📲 **NAVIGATION DESIGN SUGGESTIONS**
+- Bottom navigation bar with 5 primary icons: Plan, Drive, Explore, Budget, Community
+- Floating button or swipe-in panel for “RV Harvey”
+- Each main tab can use a segmented view or nested collapsible components for sub-features
+
+---
+
+📌 **IMPLEMENTATION NOTES**
+- Use modular React components or state-driven UI views for each tab grouping
+- Maintain a clean mobile-first design
+- Prioritize easy-to-understand navigation hierarchy and progressive disclosure
