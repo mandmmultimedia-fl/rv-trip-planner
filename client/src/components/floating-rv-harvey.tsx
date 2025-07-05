@@ -186,16 +186,8 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
   };
 
   const handleStartConversation = async (initialMessage?: string) => {
-    if (!tripContext) {
-      toast({
-        title: "No Trip Selected",
-        description: "Please select a trip to chat with RV Harvey",
-        variant: "destructive"
-      });
-      return;
-    }
-
     try {
+      // Start conversation with or without trip context
       await startConversation(initialMessage || "New Conversation", tripContext);
       inputRef.current?.focus();
     } catch (error) {
@@ -262,16 +254,8 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
   };
 
   const executeAction = async (action: SimpleAction) => {
-    if (!tripContext) {
-      toast({
-        title: "No Trip Selected",
-        description: "Please select a trip to perform actions",
-        variant: "destructive"
-      });
-      return;
-    }
-
     try {
+      // Execute action with optional trip context
       const result = await simpleActions.executeAction(action);
       
       if (result.success) {

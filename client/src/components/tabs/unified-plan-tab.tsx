@@ -1,41 +1,50 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Route, Settings, Wand2 } from "lucide-react";
+import { Route, Settings, Wand2, Calendar, Tent } from "lucide-react";
 import TripBuilderWizard from "@/components/trip-builder-wizard";
 import TripOptimizer from "@/components/trip-optimizer";
 import RoutesTab from "./routes-tab";
+import ItineraryTab from "./itinerary-tab";
+import CampgroundsTab from "./campgrounds-tab";
 
 interface UnifiedPlanTabProps {
   tripId: number;
 }
 
 export function UnifiedPlanTab({ tripId }: UnifiedPlanTabProps) {
-  const [activeSubTab, setActiveSubTab] = useState("route-planner");
+  const [activeSubTab, setActiveSubTab] = useState("itinerary");
 
   return (
     <div className="unified-tab-content">
       <div className="unified-tab-header">
         <h2 className="unified-tab-title">Trip Planning</h2>
         <p className="unified-tab-description">
-          Plan routes, build multi-leg trips, and optimize your RV adventures
+          Plan itineraries, manage campgrounds, build routes, and optimize your RV adventures
         </p>
       </div>
 
       <Tabs value={activeSubTab} onValueChange={setActiveSubTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-6">
+        <TabsList className="grid w-full grid-cols-5 mb-6">
           <TabsTrigger 
-            value="route-planner"
+            value="itinerary"
+            className="flex items-center gap-2 data-[state=active]:bg-forest data-[state=active]:text-white"
+          >
+            <Calendar className="h-4 w-4" />
+            <span className="hidden sm:inline">Itinerary</span>
+          </TabsTrigger>
+          <TabsTrigger 
+            value="campgrounds"
+            className="flex items-center gap-2 data-[state=active]:bg-forest data-[state=active]:text-white"
+          >
+            <Tent className="h-4 w-4" />
+            <span className="hidden sm:inline">Campgrounds</span>
+          </TabsTrigger>
+          <TabsTrigger 
+            value="routes"
             className="flex items-center gap-2 data-[state=active]:bg-forest data-[state=active]:text-white"
           >
             <Route className="h-4 w-4" />
-            <span className="hidden sm:inline">Route Planner</span>
-          </TabsTrigger>
-          <TabsTrigger 
-            value="trip-builder"
-            className="flex items-center gap-2 data-[state=active]:bg-forest data-[state=active]:text-white"
-          >
-            <Wand2 className="h-4 w-4" />
-            <span className="hidden sm:inline">Trip Builder</span>
+            <span className="hidden sm:inline">Routes</span>
           </TabsTrigger>
           <TabsTrigger 
             value="optimizer"
@@ -44,10 +53,29 @@ export function UnifiedPlanTab({ tripId }: UnifiedPlanTabProps) {
             <Settings className="h-4 w-4" />
             <span className="hidden sm:inline">Optimizer</span>
           </TabsTrigger>
+          <TabsTrigger 
+            value="trip-builder"
+            className="flex items-center gap-2 data-[state=active]:bg-forest data-[state=active]:text-white"
+          >
+            <Wand2 className="h-4 w-4" />
+            <span className="hidden sm:inline">Trip Builder</span>
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="route-planner" className="mt-0">
+        <TabsContent value="itinerary" className="mt-0">
+          <ItineraryTab tripId={tripId} />
+        </TabsContent>
+
+        <TabsContent value="campgrounds" className="mt-0">
+          <CampgroundsTab tripId={tripId} />
+        </TabsContent>
+
+        <TabsContent value="routes" className="mt-0">
           <RoutesTab tripId={tripId} />
+        </TabsContent>
+
+        <TabsContent value="optimizer" className="mt-0">
+          <TripOptimizer tripId={tripId} />
         </TabsContent>
 
         <TabsContent value="trip-builder" className="mt-0">
@@ -57,13 +85,9 @@ export function UnifiedPlanTab({ tripId }: UnifiedPlanTabProps) {
               window.location.href = `/trip/${tripData.trip.id}`;
             }}
             onCancel={() => {
-              setActiveSubTab("route-planner");
+              setActiveSubTab("itinerary");
             }}
           />
-        </TabsContent>
-
-        <TabsContent value="optimizer" className="mt-0">
-          <TripOptimizer tripId={tripId} />
         </TabsContent>
       </Tabs>
     </div>
