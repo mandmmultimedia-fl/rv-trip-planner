@@ -209,6 +209,61 @@ export default function TravelLogTab({ tripId }: TravelLogProps) {
                     {entry.content}
                   </p>
 
+                  {/* Sample Photos for entries */}
+                  {entry.id === 1 && (
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-medium text-foreground">Photos from this adventure</h4>
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="aspect-square bg-gradient-to-br from-orange-400 to-red-600 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Sunrise
+                        </div>
+                        <div className="aspect-square bg-gradient-to-br from-red-500 to-orange-700 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Red Rocks
+                        </div>
+                        <div className="aspect-square bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Canyon View
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {entry.id === 2 && (
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-medium text-foreground">Photos from this adventure</h4>
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="aspect-square bg-gradient-to-br from-gray-600 to-stone-800 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Angels Landing
+                        </div>
+                        <div className="aspect-square bg-gradient-to-br from-blue-500 to-teal-700 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Virgin River
+                        </div>
+                        <div className="aspect-square bg-gradient-to-br from-orange-500 to-red-700 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Zion Canyon
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {entry.id === 3 && (
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-medium text-foreground">Photos from this adventure</h4>
+                      <div className="grid grid-cols-4 gap-2">
+                        <div className="aspect-square bg-gradient-to-br from-orange-400 to-red-600 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Hoodoos
+                        </div>
+                        <div className="aspect-square bg-gradient-to-br from-purple-500 to-pink-700 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Sunset Point
+                        </div>
+                        <div className="aspect-square bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Navajo Loop
+                        </div>
+                        <div className="aspect-square bg-gradient-to-br from-red-500 to-orange-700 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                          Thor's Hammer
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Media and Weather */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
