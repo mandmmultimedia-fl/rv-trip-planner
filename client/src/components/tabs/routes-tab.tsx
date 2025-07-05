@@ -163,22 +163,18 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
 
       {/* Route Management Tabs */}
       <Tabs defaultValue="search" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="search" className="flex items-center gap-2">
             <Search className="h-4 w-4" />
-            Search & Plan
+            Plan Routes
           </TabsTrigger>
           <TabsTrigger value="routes" className="flex items-center gap-2">
             <RouteIcon className="h-4 w-4" />
             My Routes
           </TabsTrigger>
-          <TabsTrigger value="discovery" className="flex items-center gap-2">
+          <TabsTrigger value="discover" className="flex items-center gap-2">
             <MapPin className="h-4 w-4" />
-            Route Discovery
-          </TabsTrigger>
-          <TabsTrigger value="atlas" className="flex items-center gap-2">
-            <Camera className="h-4 w-4" />
-            Hidden Gems
+            Discover
           </TabsTrigger>
         </TabsList>
         
@@ -700,25 +696,51 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
           )}
         </TabsContent>
         
-        <TabsContent value="discovery" className="space-y-6">
-          <RouteDiscovery tripId={tripId} />
-        </TabsContent>
-        
-        <TabsContent value="atlas" className="space-y-6">
-          <AtlasObscuraDiscovery 
-            tripId={tripId} 
-            currentLocation={routes.length > 0 ? {
-              lat: 26.6406, // Fort Myers coordinates from your real trip data
-              lng: -81.8723,
-              name: "Fort Myers, FL"
-            } : undefined}
-            routes={routes.map(route => ({
-              fromLocation: route.fromLocation,
-              toLocation: route.toLocation,
-              fromCoords: { lat: 26.6406, lng: -81.8723 }, // Example coords - would be enhanced with geocoding
-              toCoords: { lat: 44.4280, lng: -110.5885 } // Example coords
-            }))}
-          />
+        <TabsContent value="discover" className="space-y-6">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-forest-600" />
+              <h3 className="text-lg font-semibold">Discover Attractions Along Your Route</h3>
+            </div>
+            <p className="text-muted-foreground">
+              Find amazing attractions, hidden gems, and roadside oddities along your planned routes.
+            </p>
+            
+            {/* Discovery Sub-tabs */}
+            <Tabs defaultValue="attractions" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="attractions" className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  AI Discovery
+                </TabsTrigger>
+                <TabsTrigger value="hidden-gems" className="flex items-center gap-2">
+                  <Camera className="h-4 w-4" />
+                  Hidden Gems
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="attractions" className="space-y-4">
+                <RouteDiscovery tripId={tripId} />
+              </TabsContent>
+              
+              <TabsContent value="hidden-gems" className="space-y-4">
+                <AtlasObscuraDiscovery 
+                  tripId={tripId} 
+                  currentLocation={routes.length > 0 ? {
+                    lat: 26.6406, // Fort Myers coordinates from your real trip data
+                    lng: -81.8723,
+                    name: "Fort Myers, FL"
+                  } : undefined}
+                  routes={routes.map(route => ({
+                    fromLocation: route.fromLocation,
+                    toLocation: route.toLocation,
+                    fromCoords: { lat: 26.6406, lng: -81.8723 }, // Example coords - would be enhanced with geocoding
+                    toCoords: { lat: 44.4280, lng: -110.5885 } // Example coords
+                  }))}
+                />
+              </TabsContent>
+            </Tabs>
+          </div>
         </TabsContent>
       </Tabs>
     </div>
