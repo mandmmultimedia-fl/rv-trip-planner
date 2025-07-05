@@ -636,3 +636,138 @@
     image-rendering: crisp-edges;
   }
 }
+
+/* Unified Sub-Tab Design System */
+@layer components {
+  .unified-tab-content {
+    @apply w-full space-y-6;
+  }
+  
+  .unified-tab-header {
+    @apply mb-6;
+  }
+  
+  .unified-tab-title {
+    @apply text-lg font-semibold text-foreground mb-2 leading-tight;
+  }
+  
+  .unified-tab-description {
+    @apply text-sm text-muted-foreground leading-relaxed;
+  }
+  
+  .unified-section {
+    @apply space-y-4;
+  }
+  
+  .unified-section-header {
+    @apply flex items-center justify-between mb-4;
+  }
+  
+  .unified-section-title {
+    @apply text-base font-medium text-foreground leading-tight;
+  }
+  
+  .unified-section-subtitle {
+    @apply text-sm text-muted-foreground mt-1 leading-normal;
+  }
+  
+  .unified-card {
+    @apply bg-card border border-border rounded-lg p-4 space-y-3 transition-colors shadow-sm hover:shadow-md;
+  }
+  
+  .unified-card-header {
+    @apply flex items-start justify-between;
+  }
+  
+  .unified-card-title {
+    @apply text-sm font-medium text-foreground leading-tight;
+  }
+  
+  .unified-card-subtitle {
+    @apply text-xs text-muted-foreground mt-1 leading-normal;
+  }
+  
+  .unified-grid-1 {
+    @apply grid grid-cols-1 gap-4;
+  }
+  
+  .unified-grid-2 {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-4;
+  }
+  
+  .unified-grid-3 {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4;
+  }
+  
+  .unified-grid-4 {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4;
+  }
+  
+  .unified-button {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50;
+  }
+  
+  .unified-button-primary {
+    @apply unified-button bg-forest-600 text-white hover:bg-forest-700;
+  }
+  
+  .unified-button-secondary {
+    @apply unified-button bg-secondary text-secondary-foreground hover:bg-secondary/80;
+  }
+  
+  .unified-button-outline {
+    @apply unified-button border border-input bg-background hover:bg-accent hover:text-accent-foreground;
+  }
+  
+  .unified-input {
+    @apply flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  
+  .unified-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors;
+  }
+  
+  .unified-badge-primary {
+    @apply unified-badge bg-forest-100 text-forest-700 border border-forest-200;
+  }
+  
+  .unified-badge-secondary {
+    @apply unified-badge bg-secondary text-secondary-foreground;
+  }
+  
+  .unified-badge-outline {
+    @apply unified-badge border border-input;
+  }
+  
+  .unified-separator {
+    @apply border-t border-border my-4;
+  }
+  
+  .unified-text-h1 {
+    @apply text-2xl font-bold text-foreground leading-tight tracking-tight;
+  }
+  
+  .unified-text-h2 {
+    @apply text-xl font-semibold text-foreground leading-tight;
+  }
+  
+  .unified-text-h3 {
+    @apply text-lg font-semibold text-foreground leading-tight;
+  }
+  
+  .unified-text-h4 {
+    @apply text-base font-medium text-foreground leading-tight;
+  }
+  
+  .unified-text-body {
+    @apply text-sm text-foreground leading-normal;
+  }
+  
+  .unified-text-caption {
+    @apply text-xs text-muted-foreground leading-normal;
+  }
+  
+  .unified-text-muted {
+    @apply text-sm text-muted-foreground leading-relaxed;
+  }
+}

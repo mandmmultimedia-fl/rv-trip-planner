@@ -15,10 +15,10 @@ export function UnifiedDriveTab({ tripId, tripData }: UnifiedDriveTabProps) {
   const [activeSubTab, setActiveSubTab] = useState("map");
 
   return (
-    <div className="w-full">
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold text-foreground mb-2">Navigation & RV Management</h2>
-        <p className="text-sm text-muted-foreground">
+    <div className="unified-tab-content">
+      <div className="unified-tab-header">
+        <h2 className="unified-tab-title">Navigation & RV Management</h2>
+        <p className="unified-tab-description">
           Interactive maps, GPS tracking, and RV specifications for safe travels
         </p>
       </div>
@@ -53,19 +53,19 @@ export function UnifiedDriveTab({ tripId, tripData }: UnifiedDriveTabProps) {
         </TabsContent>
 
         <TabsContent value="gps" className="mt-0">
-          <div className="p-6 bg-card rounded-lg border">
-            <h3 className="text-lg font-semibold mb-4">GPS Navigation</h3>
-            <p className="text-sm text-muted-foreground mb-4">
+          <div className="unified-card">
+            <h3 className="unified-text-h3 mb-4">GPS Navigation</h3>
+            <p className="unified-text-muted mb-4">
               Real-time GPS tracking and navigation features coming soon.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 bg-muted rounded-lg">
-                <h4 className="font-medium mb-2">Current Location</h4>
-                <p className="text-sm text-muted-foreground">GPS coordinates will appear here</p>
+            <div className="unified-grid-2">
+              <div className="unified-card">
+                <h4 className="unified-card-title mb-2">Current Location</h4>
+                <p className="unified-card-subtitle">GPS coordinates will appear here</p>
               </div>
-              <div className="p-4 bg-muted rounded-lg">
-                <h4 className="font-medium mb-2">Next Destination</h4>
-                <p className="text-sm text-muted-foreground">Route guidance will appear here</p>
+              <div className="unified-card">
+                <h4 className="unified-card-title mb-2">Next Destination</h4>
+                <p className="unified-card-subtitle">Route guidance will appear here</p>
               </div>
             </div>
           </div>

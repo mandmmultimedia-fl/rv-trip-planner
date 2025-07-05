@@ -183,7 +183,15 @@ export default function TripPlanner() {
 
             <div className="p-3 sm:p-6" {...swipeHandlers}>
               <TabsContent value="dashboard">
-                <TripDashboard tripId={tripId} />
+                <div className="unified-tab-content">
+                  <div className="unified-tab-header">
+                    <h2 className="unified-tab-title">Trip Dashboard</h2>
+                    <p className="unified-tab-description">
+                      Overview of your trip progress, key metrics, and important alerts
+                    </p>
+                  </div>
+                  <TripDashboard tripId={tripId} />
+                </div>
               </TabsContent>
               
               <TabsContent value="plan">
@@ -199,11 +207,27 @@ export default function TripPlanner() {
               </TabsContent>
               
               <TabsContent value="budget">
-                <BudgetTab tripId={tripId} />
+                <div className="unified-tab-content">
+                  <div className="unified-tab-header">
+                    <h2 className="unified-tab-title">Budget Tracking</h2>
+                    <p className="unified-tab-description">
+                      Track expenses, monitor budget categories, and manage your trip's financial planning
+                    </p>
+                  </div>
+                  <BudgetTab tripId={tripId} />
+                </div>
               </TabsContent>
               
               <TabsContent value="community">
-                <CommunityTab tripId={tripId} />
+                <div className="unified-tab-content">
+                  <div className="unified-tab-header">
+                    <h2 className="unified-tab-title">RV Community</h2>
+                    <p className="unified-tab-description">
+                      Connect with fellow RVers, share experiences, and discover community recommendations
+                    </p>
+                  </div>
+                  <CommunityTab tripId={tripId} />
+                </div>
               </TabsContent>
             </div>
           </Tabs>

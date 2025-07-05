@@ -17,10 +17,10 @@ export function UnifiedPlanTab({ tripId }: UnifiedPlanTabProps) {
   const [activeSubTab, setActiveSubTab] = useState("itinerary");
 
   return (
-    <div className="w-full">
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold text-foreground mb-2">Trip Planning</h2>
-        <p className="text-sm text-muted-foreground">
+    <div className="unified-tab-content">
+      <div className="unified-tab-header">
+        <h2 className="unified-tab-title">Trip Planning</h2>
+        <p className="unified-tab-description">
           Design your trip, optimize routes, manage stops, and schedule campground stays
         </p>
       </div>

@@ -15,10 +15,10 @@ export function UnifiedExploreTab({ tripId }: UnifiedExploreTabProps) {
   const [activeSubTab, setActiveSubTab] = useState("activities");
 
   return (
-    <div className="w-full">
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold text-foreground mb-2">Explore & Discover</h2>
-        <p className="text-sm text-muted-foreground">
+    <div className="unified-tab-content">
+      <div className="unified-tab-header">
+        <h2 className="unified-tab-title">Explore & Discover</h2>
+        <p className="unified-tab-description">
           Discover attractions, check local forecasts, and log your travel experiences
         </p>
       </div>

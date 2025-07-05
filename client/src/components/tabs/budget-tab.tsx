@@ -195,10 +195,11 @@ export default function BudgetTab({ tripId }: BudgetTabProps) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      {/* Budget Overview */}
-      <div>
-        <h3 className="text-xl font-semibold text-gray-900 mb-4">Budget Overview</h3>
+    <div className="unified-tab-content">
+      <div className="unified-grid-2">
+        {/* Budget Overview */}
+        <div className="unified-section">
+          <h3 className="unified-section-title mb-4">Budget Overview</h3>
         
         {/* Total Budget Card */}
         <Card className="bg-gradient-to-r from-forest to-sky text-white mb-6">
@@ -385,6 +386,7 @@ export default function BudgetTab({ tripId }: BudgetTabProps) {
             </div>
           </CardContent>
         </Card>
+        </div>
       </div>
     </div>
   );
