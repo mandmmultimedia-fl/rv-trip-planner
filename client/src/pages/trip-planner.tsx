@@ -14,11 +14,9 @@ import ActivitiesTab from "@/components/tabs/activities-tab";
 import WeatherTab from "@/components/tabs/weather-tab";
 import BudgetTab from "@/components/tabs/budget-tab";
 
-import RoutesTab from "@/components/tabs/routes-tab-new";
-import MapTab from "@/components/tabs/map-tab";
+import PlanningTab from "@/components/tabs/planning-tab";
+import MapGPSTab from "@/components/tabs/map-gps-tab";
 import CommunityTab from "@/components/tabs/community-tab";
-import { GPSNavigationTab } from "@/components/tabs/gps-navigation-tab";
-import { AIAssistantTab } from "@/components/tabs/ai-assistant-tab";
 import TravelLogTab from "@/components/tabs/travel-log-simple";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users, Satellite, Bot, BookOpen } from "lucide-react";
@@ -31,7 +29,7 @@ export default function TripPlanner() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Tab order for swipe navigation
-  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "my-rig", "activities", "weather", "budget", "community", "routes", "map", "gps", "travel-log", "ai-assistant"];
+  const tabs = ["dashboard", "planning", "campgrounds", "my-rig", "activities", "weather", "budget", "community", "map-gps", "travel-log"];
   const [showWizard, setShowWizard] = useState(false);
 
   const { data: trip, isLoading, refetch } = useQuery({
@@ -138,7 +136,7 @@ export default function TripPlanner() {
                 Swipe left/right to navigate tabs • {tabs.indexOf(activeTab) + 1} of {tabs.length}
               </div>
             )}
-            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 lg:grid-cols-11 bg-transparent border-b rounded-none h-auto p-0 md:overflow-x-auto">
+            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 lg:grid-cols-10 bg-transparent border-b rounded-none h-auto p-0 md:overflow-x-auto">
               <TabsTrigger 
                 value="dashboard" 
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
@@ -147,25 +145,46 @@ export default function TripPlanner() {
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Dashboard</span>
               </TabsTrigger>
               <TabsTrigger 
-                value="wizard" 
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Wand2 className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Trip Builder</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="optimizer" 
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Zap className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Optimizer</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="itinerary" 
+                value="planning" 
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
                 <Construction className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Itinerary</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Planning</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="campgrounds"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
+              >
+                <MapPin className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Campgrounds</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="my-rig"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
+              >
+                <Truck className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">My Rig</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="activities"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
+              >
+                <Mountain className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Activities</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="weather"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
+              >
+                <CloudSun className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Weather</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="budget"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
+              >
+                <Calculator className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Budget</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="campgrounds"
@@ -210,25 +229,11 @@ export default function TripPlanner() {
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Community</span>
               </TabsTrigger>
               <TabsTrigger 
-                value="routes"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Navigation className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Routes</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="map"
+                value="map-gps"
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
                 <Map className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Map</span>
-              </TabsTrigger>
-              <TabsTrigger 
-                value="gps"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Satellite className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">GPS</span>
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Map & GPS</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="travel-log"
@@ -237,13 +242,6 @@ export default function TripPlanner() {
                 <BookOpen className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Travel Log</span>
               </TabsTrigger>
-              <TabsTrigger 
-                value="ai-assistant"
-                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
-              >
-                <Bot className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" style={{ color: '#cc5500' }} />
-                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">RV Harvey</span>
-              </TabsTrigger>
             </TabsList>
 
             <div className="p-3 sm:p-6" {...swipeHandlers}>
@@ -251,22 +249,15 @@ export default function TripPlanner() {
                 <TripDashboard tripId={tripId} />
               </TabsContent>
               
-              <TabsContent value="wizard">
-                <TripBuilderWizard 
-                  onComplete={(tripData) => {
+              <TabsContent value="planning">
+                <PlanningTab 
+                  tripId={tripId}
+                  onWizardComplete={(tripData) => {
                     // Handle trip creation completion
                     window.location.href = `/trip/${tripData.trip.id}`;
                   }}
-                  onCancel={() => setActiveTab("dashboard")}
+                  onTabChange={setActiveTab}
                 />
-              </TabsContent>
-              
-              <TabsContent value="optimizer">
-                <TripOptimizer tripId={tripId} />
-              </TabsContent>
-              
-              <TabsContent value="itinerary">
-                <ItineraryTab tripId={tripId} />
               </TabsContent>
               
               <TabsContent value="campgrounds">
@@ -293,33 +284,12 @@ export default function TripPlanner() {
                 <CommunityTab tripId={tripId} />
               </TabsContent>
               
-              <TabsContent value="routes">
-                <RoutesTab tripId={tripId} />
-              </TabsContent>
-              
-              <TabsContent value="map">
-                <MapTab tripId={tripId} />
-              </TabsContent>
-              
-              <TabsContent value="gps">
-                <GPSNavigationTab 
-                  tripId={String(tripId)}
-                  tripData={trip}
-                  tripBounds={trip ? {
-                    north: 45.0,
-                    south: 32.0,
-                    east: -104.0,
-                    west: -125.0
-                  } : undefined}
-                />
+              <TabsContent value="map-gps">
+                <MapGPSTab tripId={tripId} tripData={trip} />
               </TabsContent>
               
               <TabsContent value="travel-log">
                 <TravelLogTab tripId={tripId} />
-              </TabsContent>
-              
-              <TabsContent value="ai-assistant">
-                <AIAssistantTab tripId={String(tripId)} />
               </TabsContent>
             </div>
           </Tabs>
