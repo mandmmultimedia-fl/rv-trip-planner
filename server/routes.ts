@@ -577,6 +577,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { id: 'city_naples', name: 'Naples', description: 'Southwest Florida Gulf Coast', type: 'city', address: 'Naples, FL', state: 'FL', coordinates: { lat: 26.1420, lng: -81.7948 }, rating: 4.4, rvFriendly: true },
         { id: 'city_toledo', name: 'Toledo', description: 'Glass City', type: 'city', address: 'Toledo, OH', state: 'OH', coordinates: { lat: 41.6528, lng: -83.5379 }, rating: 4.0, rvFriendly: true },
 
+        // Real campgrounds from imported CSV data
+        { id: 'camp_silver_springs', name: 'Silver Springs State Park', description: 'Glass bottom boat tours', type: 'campground', address: 'Ocala, FL', state: 'FL', coordinates: { lat: 29.2108, lng: -82.0523 }, rating: 4.6, rvFriendly: true },
+        { id: 'camp_rainbow_point', name: 'Rainbow Point Campground', description: 'Near Yellowstone', type: 'campground', address: 'West Yellowstone, MT', state: 'MT', coordinates: { lat: 44.6596, lng: -111.1010 }, rating: 4.7, rvFriendly: true },
+        { id: 'camp_colter_bay', name: 'Colter Bay RV Park', description: 'Grand Teton lake access', type: 'campground', address: 'Grand Teton National Park, WY', state: 'WY', coordinates: { lat: 43.9037, lng: -110.6340 }, rating: 4.5, rvFriendly: true },
+        { id: 'camp_newport_marina', name: 'Newport Marina RV Park', description: 'Oceanfront with whale watching', type: 'campground', address: 'Newport, OR', state: 'OR', coordinates: { lat: 44.6365, lng: -124.0533 }, rating: 4.4, rvFriendly: true },
+        { id: 'camp_moab_valley', name: 'Moab Valley RV Resort', description: 'Red rock views near Arches', type: 'campground', address: 'Moab, UT', state: 'UT', coordinates: { lat: 38.5733, lng: -109.5498 }, rating: 4.8, rvFriendly: true },
+
         // Popular POIs
         { id: 'poi_antelope_canyon', name: 'Antelope Canyon', description: 'Slot Canyon Tours', type: 'poi', address: 'Page, AZ', state: 'AZ', coordinates: { lat: 36.8620, lng: -111.3743 }, rating: 4.7, rvFriendly: false },
         { id: 'poi_horseshoe_bend', name: 'Horseshoe Bend', description: 'Colorado River Viewpoint', type: 'poi', address: 'Page, AZ', state: 'AZ', coordinates: { lat: 36.8794, lng: -111.5103 }, rating: 4.5, rvFriendly: true },

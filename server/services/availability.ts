@@ -54,11 +54,15 @@ class AvailabilityService {
    */
   async searchAvailability(params: AvailabilitySearchParams): Promise<AvailabilityResult[]> {
     try {
-      // For development, return combined sample data from both sources
+      // Get real campground data first
+      const realCampgrounds = this.getSampleCampgrounds(params.location);
+      const realResults = realCampgrounds.map(camp => this.convertToAvailabilityResult(camp, params));
+      
+      // Add sample data for broader coverage
       const recreationResults = this.getSampleAvailabilityResults(params.location);
       const koaResults = this.getSampleKOAResults(params.location);
       
-      const allResults = [...recreationResults, ...koaResults];
+      const allResults = [...realResults, ...recreationResults, ...koaResults];
 
       // Sort by availability status (available first, then limited, then unavailable)
       return allResults.sort((a, b) => {
@@ -69,6 +73,52 @@ class AvailabilityService {
       console.error('Error searching availability:', error);
       return this.getSampleAvailabilityResults(params.location);
     }
+  }
+
+  /**
+   * Convert campground details to availability result
+   */
+  private convertToAvailabilityResult(campground: CampgroundDetails, params: AvailabilitySearchParams): AvailabilityResult {
+    // Simulate availability based on campground data
+    const availableUnits = Math.floor(campground.totalUnits * (0.3 + Math.random() * 0.4));
+    const pricePerNight = this.calculatePrice(campground.name, params.checkInDate);
+    
+    return {
+      facilityId: campground.facilityId,
+      name: campground.name,
+      location: campground.location,
+      availabilityStatus: availableUnits > 10 ? 'available' : availableUnits > 0 ? 'limited' : 'unavailable',
+      availableUnits,
+      totalUnits: campground.totalUnits,
+      pricePerNight,
+      amenities: campground.amenities,
+      petFriendly: campground.petFriendly,
+      hasHookups: campground.amenities.some(a => a.toLowerCase().includes('hookup')),
+      hasWifi: campground.amenities.some(a => a.toLowerCase().includes('wi-fi') || a.toLowerCase().includes('wifi')),
+      hasLaundry: campground.amenities.some(a => a.toLowerCase().includes('laundry')),
+      minStayLength: 1,
+      maxStayLength: 14,
+      reservationUrl: campground.reservationUrl,
+      lastChecked: new Date().toISOString()
+    };
+  }
+
+  /**
+   * Calculate realistic price based on campground and season
+   */
+  private calculatePrice(campgroundName: string, checkInDate: string): number {
+    const basePrice = campgroundName.toLowerCase().includes('state park') ? 35 : 
+                     campgroundName.toLowerCase().includes('national park') ? 45 :
+                     campgroundName.toLowerCase().includes('resort') ? 75 : 55;
+    
+    // Add seasonal pricing
+    const date = new Date(checkInDate);
+    const month = date.getMonth();
+    const seasonMultiplier = (month >= 5 && month <= 8) ? 1.3 : // Summer peak
+                            (month >= 3 && month <= 4) || (month >= 9 && month <= 10) ? 1.1 : // Spring/Fall
+                            0.9; // Winter
+    
+    return Math.round(basePrice * seasonMultiplier);
   }
 
   /**
@@ -348,9 +398,96 @@ class AvailabilityService {
   
   /**
    * Sample campground data for development/testing
+   * Includes real campgrounds from imported CSV data
    */
   private getSampleCampgrounds(location: string): CampgroundDetails[] {
     const locationLower = location.toLowerCase();
+    
+    // Real campgrounds from imported CSV data
+    const realCampgrounds: CampgroundDetails[] = [
+      {
+        facilityId: 'silver-springs-state-park',
+        name: 'Silver Springs State Park',
+        description: 'Crystal clear springs with glass bottom boat tours, great for RVs up to 40 feet',
+        location: 'Ocala, FL',
+        latitude: 29.2108,
+        longitude: -82.0523,
+        amenities: ['Full Hookups', 'Wi-Fi', 'Dump Station', 'Restrooms', 'Showers', 'Laundry', 'Store'],
+        activities: ['Glass Bottom Boat Tours', 'Kayaking', 'Hiking', 'Wildlife Viewing', 'Swimming'],
+        totalUnits: 72,
+        rvMaxLength: 40,
+        petFriendly: true,
+        reservationUrl: 'https://www.floridastateparks.org/park/Silver-Springs'
+      },
+      {
+        facilityId: 'rainbow-point-campground',
+        name: 'Rainbow Point Campground',
+        description: 'Premium campground near Yellowstone with mountain views',
+        location: 'West Yellowstone, MT',
+        latitude: 44.6596,
+        longitude: -111.1010,
+        amenities: ['Full Hookups', 'Wi-Fi', 'Cable TV', 'Restrooms', 'Showers', 'Laundry', 'Store', 'Pool'],
+        activities: ['Yellowstone Tours', 'Hiking', 'Wildlife Viewing', 'Fishing', 'Hot Springs'],
+        totalUnits: 85,
+        rvMaxLength: 45,
+        petFriendly: true,
+        reservationUrl: 'https://www.rainbowpointcampground.com'
+      },
+      {
+        facilityId: 'colter-bay-rv-park',
+        name: 'Colter Bay RV Park',
+        description: 'Located in Grand Teton National Park with lake access',
+        location: 'Grand Teton National Park, WY',
+        latitude: 43.9037,
+        longitude: -110.6340,
+        amenities: ['Full Hookups', 'Restrooms', 'Showers', 'Laundry', 'Store', 'Marina'],
+        activities: ['Boating', 'Fishing', 'Hiking', 'Wildlife Viewing', 'Lake Cruises'],
+        totalUnits: 112,
+        rvMaxLength: 40,
+        petFriendly: true,
+        reservationUrl: 'https://www.gtlc.com/lodging/colter-bay-rv-park'
+      },
+      {
+        facilityId: 'newport-marina-rv-park',
+        name: 'Newport Marina RV Park',
+        description: 'Oceanfront RV park with marina access and whale watching',
+        location: 'Newport, OR',
+        latitude: 44.6365,
+        longitude: -124.0533,
+        amenities: ['Full Hookups', 'Wi-Fi', 'Restrooms', 'Showers', 'Marina', 'Fish Cleaning Station'],
+        activities: ['Whale Watching', 'Deep Sea Fishing', 'Crabbing', 'Beach Walking', 'Lighthouse Tours'],
+        totalUnits: 143,
+        rvMaxLength: 45,
+        petFriendly: true,
+        reservationUrl: 'https://www.portofnewport.com/rv-park'
+      },
+      {
+        facilityId: 'moab-valley-rv-resort',
+        name: 'Moab Valley RV Resort',
+        description: 'Desert resort with red rock views near Arches National Park',
+        location: 'Moab, UT',
+        latitude: 38.5733,
+        longitude: -109.5498,
+        amenities: ['Full Hookups', 'Wi-Fi', 'Pool', 'Hot Tub', 'Restrooms', 'Showers', 'Laundry', 'Store'],
+        activities: ['Arches National Park', 'Canyonlands', 'Rock Climbing', 'Mountain Biking', 'ATV Tours'],
+        totalUnits: 120,
+        rvMaxLength: 45,
+        petFriendly: true,
+        reservationUrl: 'https://www.moabvalleyrvresort.com'
+      }
+    ];
+    
+    // Filter real campgrounds by location
+    const matchingReal = realCampgrounds.filter(camp => 
+      camp.location.toLowerCase().includes(locationLower) ||
+      camp.name.toLowerCase().includes(locationLower) ||
+      locationLower.includes(camp.location.toLowerCase().split(',')[1]?.trim() || '') ||
+      locationLower.includes(camp.location.toLowerCase().split(',')[0]?.trim() || '')
+    );
+    
+    if (matchingReal.length > 0) {
+      return matchingReal;
+    }
     
     if (locationLower.includes('arizona') || locationLower.includes('sedona')) {
       return [
