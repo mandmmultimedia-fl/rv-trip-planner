@@ -17,6 +17,7 @@ import {
 } from './services/google-tts';
 import { googleMapsService } from './services/google-maps';
 import type { RouteRequest, PlaceSearchRequest, GeocodingRequest } from './services/google-maps';
+import { atlasObscuraService, type AtlasObscuraSearchParams } from './services/atlas-obscura';
 import { importCSVData } from "./import-csv-data";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -1427,6 +1428,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         error: 'Failed to get location advice',
         advice: 'RV Harvey is currently unavailable, but don\'t worry! Check local RV forums and campground websites for the latest scoop on your destination. This trip is still gonna be fantastic!'
+      });
+    }
+  });
+
+  // Atlas Obscura API endpoints for unique roadside attractions
+  app.get("/api/atlas-obscura/search", async (req, res) => {
+    try {
+      const { lat, lng, radius, limit, includeFood, rvAccessible } = req.query;
+      
+      if (!lat || !lng) {
+        return res.status(400).json({ error: "Latitude and longitude are required" });
+      }
+
+      const searchParams: AtlasObscuraSearchParams = {
+        lat: parseFloat(lat as string),
+        lng: parseFloat(lng as string),
+        radius: radius ? parseInt(radius as string) : undefined,
+        limit: limit ? parseInt(limit as string) : undefined,
+        includeFood: includeFood === 'true',
+        rvAccessible: rvAccessible !== 'false' // Default to true
+      };
+
+      const places = await atlasObscuraService.searchNearLocation(searchParams);
+      
+      res.json({
+        success: true,
+        count: places.length,
+        places: places
+      });
+    } catch (error) {
+      console.error("Atlas Obscura search error:", error);
+      res.status(500).json({ 
+        error: "Failed to search Atlas Obscura places",
+        success: false,
+        places: []
+      });
+    }
+  });
+
+  app.get("/api/atlas-obscura/route", async (req, res) => {
+    try {
+      const { startLat, startLng, endLat, endLng, corridorWidth } = req.query;
+      
+      if (!startLat || !startLng || !endLat || !endLng) {
+        return res.status(400).json({ error: "Start and end coordinates are required" });
+      }
+
+      const places = await atlasObscuraService.searchAlongRoute(
+        parseFloat(startLat as string),
+        parseFloat(startLng as string),
+        parseFloat(endLat as string),
+        parseFloat(endLng as string),
+        corridorWidth ? parseInt(corridorWidth as string) : undefined
+      );
+      
+      res.json({
+        success: true,
+        count: places.length,
+        places: places
+      });
+    } catch (error) {
+      console.error("Atlas Obscura route search error:", error);
+      res.status(500).json({ 
+        error: "Failed to search Atlas Obscura places along route",
+        success: false,
+        places: []
+      });
+    }
+  });
+
+  app.get("/api/atlas-obscura/regions", async (req, res) => {
+    try {
+      const { states } = req.query;
+      
+      if (!states) {
+        return res.status(400).json({ error: "States parameter is required" });
+      }
+
+      const stateList = Array.isArray(states) ? states : [states];
+      const places = await atlasObscuraService.getPlacesByRegion(stateList as string[]);
+      
+      res.json({
+        success: true,
+        count: places.length,
+        places: places,
+        searchedStates: stateList
+      });
+    } catch (error) {
+      console.error("Atlas Obscura regional search error:", error);
+      res.status(500).json({ 
+        error: "Failed to search Atlas Obscura places by region",
+        success: false,
+        places: []
       });
     }
   });

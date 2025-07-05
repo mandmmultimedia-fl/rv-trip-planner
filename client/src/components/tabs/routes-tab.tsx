@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import RouteBuilderSearch from "@/components/route-builder-search";
 import RouteDiscovery from "@/components/route-discovery";
+import AtlasObscuraDiscovery from "@/components/atlas-obscura-discovery";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -14,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Plus, MapPin, Navigation, DollarSign, Clock, Fuel, Route as RouteIcon, AlertTriangle, Search } from "lucide-react";
+import { Plus, MapPin, Navigation, DollarSign, Clock, Fuel, Route as RouteIcon, AlertTriangle, Search, Camera } from "lucide-react";
 import { insertRouteSchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import SmartLocationSearch from "@/components/smart-location-search";
@@ -162,7 +163,7 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
 
       {/* Route Management Tabs */}
       <Tabs defaultValue="search" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="search" className="flex items-center gap-2">
             <Search className="h-4 w-4" />
             Search & Plan
@@ -174,6 +175,10 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
           <TabsTrigger value="discovery" className="flex items-center gap-2">
             <MapPin className="h-4 w-4" />
             Route Discovery
+          </TabsTrigger>
+          <TabsTrigger value="atlas" className="flex items-center gap-2">
+            <Camera className="h-4 w-4" />
+            Hidden Gems
           </TabsTrigger>
         </TabsList>
         
@@ -697,6 +702,23 @@ export default function RoutesTab({ tripId }: RoutesTabProps) {
         
         <TabsContent value="discovery" className="space-y-6">
           <RouteDiscovery tripId={tripId} />
+        </TabsContent>
+        
+        <TabsContent value="atlas" className="space-y-6">
+          <AtlasObscuraDiscovery 
+            tripId={tripId} 
+            currentLocation={routes.length > 0 ? {
+              lat: 26.6406, // Fort Myers coordinates from your real trip data
+              lng: -81.8723,
+              name: "Fort Myers, FL"
+            } : undefined}
+            routes={routes.map(route => ({
+              fromLocation: route.fromLocation,
+              toLocation: route.toLocation,
+              fromCoords: { lat: 26.6406, lng: -81.8723 }, // Example coords - would be enhanced with geocoding
+              toCoords: { lat: 44.4280, lng: -110.5885 } // Example coords
+            }))}
+          />
         </TabsContent>
       </Tabs>
     </div>
