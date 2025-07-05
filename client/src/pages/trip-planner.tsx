@@ -19,8 +19,9 @@ import MapTab from "@/components/tabs/map-tab";
 import CommunityTab from "@/components/tabs/community-tab";
 import { GPSNavigationTab } from "@/components/tabs/gps-navigation-tab";
 import { AIAssistantTab } from "@/components/tabs/ai-assistant-tab";
+import TravelLogTab from "@/components/tabs/travel-log-simple";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users, Satellite, Bot } from "lucide-react";
+import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users, Satellite, Bot, BookOpen } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -30,7 +31,7 @@ export default function TripPlanner() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Tab order for swipe navigation
-  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "my-rig", "activities", "weather", "budget", "community", "routes", "map", "gps", "ai-assistant"];
+  const tabs = ["dashboard", "wizard", "optimizer", "itinerary", "campgrounds", "my-rig", "activities", "weather", "budget", "community", "routes", "map", "gps", "travel-log", "ai-assistant"];
   const [showWizard, setShowWizard] = useState(false);
 
   const { data: trip, isLoading, refetch } = useQuery({
@@ -230,6 +231,13 @@ export default function TripPlanner() {
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">GPS</span>
               </TabsTrigger>
               <TabsTrigger 
+                value="travel-log"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
+              >
+                <BookOpen className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Travel Log</span>
+              </TabsTrigger>
+              <TabsTrigger 
                 value="ai-assistant"
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
               >
@@ -304,6 +312,10 @@ export default function TripPlanner() {
                     west: -125.0
                   } : undefined}
                 />
+              </TabsContent>
+              
+              <TabsContent value="travel-log">
+                <TravelLogTab tripId={tripId} />
               </TabsContent>
               
               <TabsContent value="ai-assistant">
