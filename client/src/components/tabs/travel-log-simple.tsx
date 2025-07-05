@@ -25,43 +25,67 @@ interface TravelLogProps {
 export default function TravelLogTab({ tripId }: TravelLogProps) {
   const [activeSubTab, setActiveSubTab] = useState("entries");
 
-  // Sample travel log entries for demonstration
+  // Enhanced travel log entries inspired by real trip data
   const sampleEntries = [
     {
       id: 1,
-      date: "2024-07-15",
-      location: "Red Rock Canyon, Nevada",
-      title: "Stunning Desert Sunrise",
-      content: "Woke up early to catch the sunrise over Red Rock Canyon. The colors were absolutely breathtaking - deep oranges and reds painting the rock formations. Perfect start to our desert adventure!",
+      date: "2025-08-28",
+      location: "Ocala, FL",
+      title: "Journey Begins at Silver Springs",
+      content: "Day 1 of our epic 71-day cross-country RV adventure! Started in Fort Myers and made our way to Silver Springs State Park in Ocala. The journey of a lifetime begins with crystal clear springs and Florida's natural beauty. Riley loved the shaded trails despite the humidity.",
       rating: 5,
-      mood: "amazing",
-      highlights: ["Epic sunrise", "Great hiking trails", "Peaceful campground"],
-      photos: 3,
-      weather: { condition: "Clear", temperature: 85 }
+      mood: "excited",
+      highlights: ["Trip launch day", "Silver Springs State Park", "Great RV hookups", "Shaded pet trails"],
+      photos: 4,
+      weather: { condition: "Partly Cloudy", temperature: 89 }
     },
     {
       id: 2,
-      date: "2024-07-16",
-      location: "Zion National Park, Utah",
-      title: "Angels Landing Challenge",
-      content: "Attempted the Angels Landing hike today. The chains section was intense but manageable. Views from the top were absolutely worth every step. Feeling accomplished!",
+      date: "2025-09-16",
+      location: "West Yellowstone, MT",
+      title: "Yellowstone Gateway Adventure",
+      content: "Finally reached the crown jewel of our trip - Yellowstone National Park! Staying at Rainbow Point Campground and spent the day exploring geysers, hot springs, and watching for wildlife. Old Faithful didn't disappoint, and we spotted a bison herd on our way back to camp.",
       rating: 5,
-      mood: "excited",
-      highlights: ["Conquered Angels Landing", "Amazing views", "Great workout"],
-      photos: 5,
-      weather: { condition: "Partly Cloudy", temperature: 92 }
+      mood: "amazing",
+      highlights: ["Old Faithful eruption", "Bison sighting", "Geyser basin hikes", "Amazing photography"],
+      photos: 12,
+      weather: { condition: "Clear", temperature: 72 }
     },
     {
       id: 3,
-      date: "2024-07-17",
-      location: "Bryce Canyon, Utah",
-      title: "Hoodoo Wonderland",
-      content: "The amphitheater of hoodoos at Bryce is simply magical. Hiked the Navajo Loop and Queen's Garden trails. The geological formations here are unlike anywhere else on Earth!",
+      date: "2025-09-20",
+      location: "Colter Bay, WY",
+      title: "Grand Teton Majesty",
+      content: "Three days at Colter Bay RV Park with full hookups and the most spectacular mountain views of our entire trip. Took a Jackson Lake cruise, hiked to Jenny Lake, and watched the sunrise paint the Teton peaks in gold. This is why we RV - experiences money can't buy!",
+      rating: 5,
+      mood: "peaceful",
+      highlights: ["Jackson Lake cruise", "Jenny Lake hike", "Mountain sunrise", "Full hookup luxury"],
+      photos: 15,
+      weather: { condition: "Clear", temperature: 68 }
+    },
+    {
+      id: 4,
+      date: "2025-10-01",
+      location: "Newport, OR",
+      title: "Oregon Coast Magic",
+      content: "Reached the Pacific! After weeks of deserts and mountains, the Oregon coast feels like a completely different world. Watching whales from our campground, exploring tide pools, and enjoying the freshest seafood. The lighthouse tours and coastal hikes are absolutely spectacular.",
       rating: 5,
       mood: "happy",
-      highlights: ["Unique rock formations", "Great hiking", "Cool temperature"],
+      highlights: ["Whale watching", "Lighthouse tours", "Fresh seafood", "Coastal hiking"],
       photos: 8,
-      weather: { condition: "Sunny", temperature: 78 }
+      weather: { condition: "Partly Cloudy", temperature: 64 }
+    },
+    {
+      id: 5,
+      date: "2025-10-19",
+      location: "Moab, UT",
+      title: "Red Rock Paradise",
+      content: "Two days in Moab exploring Arches and Canyonlands National Parks. The red rock formations are otherworldly - every turn reveals another postcard-perfect vista. Delicate Arch at sunset was the highlight, and the night sky here is incredible with minimal light pollution.",
+      rating: 5,
+      mood: "amazed",
+      highlights: ["Delicate Arch sunset", "Canyonlands vistas", "Dark sky stargazing", "Red rock hiking"],
+      photos: 10,
+      weather: { condition: "Sunny", temperature: 74 }
     }
   ];
 
@@ -115,20 +139,20 @@ export default function TravelLogTab({ tripId }: TravelLogProps) {
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-forest-600">3</div>
-            <div className="text-sm text-muted-foreground">Locations</div>
+            <div className="text-2xl font-bold text-forest-600">15</div>
+            <div className="text-sm text-muted-foreground">States</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-forest-600">16</div>
+            <div className="text-2xl font-bold text-forest-600">{sampleEntries.reduce((sum, e) => sum + e.photos, 0)}</div>
             <div className="text-sm text-muted-foreground">Photos</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-forest-600">5.0</div>
-            <div className="text-sm text-muted-foreground">Avg Rating</div>
+            <div className="text-2xl font-bold text-forest-600">71</div>
+            <div className="text-sm text-muted-foreground">Trip Days</div>
           </CardContent>
         </Card>
       </div>

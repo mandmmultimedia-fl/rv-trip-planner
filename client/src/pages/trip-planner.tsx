@@ -19,13 +19,13 @@ import MapTab from "@/components/tabs/map-tab";
 import CommunityTab from "@/components/tabs/community-tab";
 import { GPSNavigationTab } from "@/components/tabs/gps-navigation-tab";
 import { AIAssistantTab } from "@/components/tabs/ai-assistant-tab";
-import TravelLogTab from "@/components/tabs/travel-log-dynamic";
+import TravelLogTab from "@/components/tabs/travel-log-simple";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users, Satellite, Bot, BookOpen } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
-  const tripId = id ? parseInt(id) : 100; // Default to the new imported trip data
+  const tripId = id ? parseInt(id) : 1; // Default to trip 1
   const [activeTab, setActiveTab] = useState("dashboard");
   const [isMobile, setIsMobile] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
