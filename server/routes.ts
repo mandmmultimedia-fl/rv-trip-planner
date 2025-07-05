@@ -17,6 +17,7 @@ import {
 } from './services/google-tts';
 import { googleMapsService } from './services/google-maps';
 import type { RouteRequest, PlaceSearchRequest, GeocodingRequest } from './services/google-maps';
+import { importCSVData } from "./import-csv-data";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Trip routes
@@ -38,6 +39,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(trip);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch trip" });
+    }
+  });
+
+  // CSV Import endpoint
+  app.post("/api/import-csv", async (req, res) => {
+    try {
+      console.log('Starting CSV import...');
+      const result = await importCSVData('./attached_assets/RV Harvey Samples Data - 07.04.25 - Oregon Coast of Scratch Pad (As Of 06.15.25) 1_1751678482936.csv');
+      res.json(result);
+    } catch (error) {
+      console.error('CSV import failed:', error);
+      res.status(500).json({ error: "CSV import failed", details: error.message });
     }
   });
 
