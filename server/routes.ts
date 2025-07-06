@@ -1699,6 +1699,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { lat, lng } = req.params;
       const radius = parseInt(req.query.radius as string) || 25;
       const rvFriendly = req.query.rv_friendly !== 'false';
+      const fuelType = req.query.fuel_type as 'diesel' | 'gasoline' | 'all' || 'all';
       
       const { fuelPricesService } = await import('./services/fuel-prices-service');
       
@@ -1706,7 +1707,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         parseFloat(lat), 
         parseFloat(lng), 
         radius, 
-        rvFriendly
+        rvFriendly,
+        fuelType
       );
       res.json({ stations });
     } catch (error) {

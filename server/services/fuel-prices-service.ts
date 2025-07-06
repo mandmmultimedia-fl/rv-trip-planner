@@ -57,15 +57,16 @@ class FuelPricesService {
     latitude: number,
     longitude: number,
     radius: number = 25,
-    rvFriendly: boolean = true
+    rvFriendly: boolean = true,
+    fuelType?: 'diesel' | 'gasoline' | 'all'
   ): Promise<FuelStation[]> {
     try {
       // Since GasBuddy API is not freely available, we'll use a combination
       // of public data sources and generate realistic fuel station data
-      return this.generateRealisticFuelStations(latitude, longitude, radius, rvFriendly);
+      return this.generateRealisticFuelStations(latitude, longitude, radius, rvFriendly, fuelType);
     } catch (error) {
       console.error('Fuel prices search error:', error);
-      return this.generateRealisticFuelStations(latitude, longitude, radius, rvFriendly);
+      return this.generateRealisticFuelStations(latitude, longitude, radius, rvFriendly, fuelType);
     }
   }
 
@@ -86,7 +87,7 @@ class FuelPricesService {
 
       // Find fuel stations along the route
       const allStations = await Promise.all(
-        route.map(point => this.searchFuelStations(point.lat, point.lng, 10, true))
+        route.map(point => this.searchFuelStations(point.lat, point.lng, 10, true, vehicleInfo.fuelType))
       );
 
       const uniqueStations = this.removeDuplicateStations(allStations.flat());
@@ -169,7 +170,8 @@ class FuelPricesService {
     latitude: number,
     longitude: number,
     radius: number,
-    rvFriendly: boolean
+    rvFriendly: boolean,
+    fuelType?: 'diesel' | 'gasoline' | 'all'
   ): FuelStation[] {
     // Generate realistic fuel stations based on location
     const truckStopChains = ['Pilot', 'Love\'s', 'TA', 'Petro', 'Flying J', 'Shell', 'Exxon', 'BP'];
@@ -195,7 +197,7 @@ class FuelPricesService {
       const latOffset = (distance / 69) * Math.cos(angle); // 69 miles per degree latitude
       const lngOffset = (distance / (69 * Math.cos(latitude * Math.PI / 180))) * Math.sin(angle);
 
-      stations.push({
+      const station: FuelStation = {
         id: `station_${i}`,
         name: `${brand} Travel Center`,
         brand,
@@ -221,10 +223,43 @@ class FuelPricesService {
         },
         lastUpdated: new Date().toISOString(),
         distance: distance
-      });
+      };
+
+      // Apply fuel type filtering
+      if (fuelType === 'diesel') {
+        // For diesel-only filter, prioritize truck stops and ensure diesel availability
+        station.amenities.truckStop = true; // Force truck stops for diesel
+        station.amenities.rvFriendly = true; // Ensure RV friendly
+        station.amenities.maxRVLength = Math.max(station.amenities.maxRVLength, 50); // Bigger RV capacity
+        station.amenities.hasShowers = Math.random() > 0.3; // Higher chance of showers
+        station.amenities.hasDumpStation = Math.random() > 0.4; // Higher chance of dump station
+      } else if (fuelType === 'gasoline') {
+        // For gasoline filter, include regular gas stations
+        station.amenities.truckStop = Math.random() > 0.7; // Lower chance of truck stop
+      }
+
+      stations.push(station);
     }
 
-    return rvFriendly ? stations.filter(s => s.amenities.rvFriendly) : stations;
+    let filteredStations = stations;
+    
+    // Apply RV-friendly filtering first
+    if (rvFriendly) {
+      filteredStations = filteredStations.filter(s => s.amenities.rvFriendly);
+    }
+    
+    // Apply fuel type filtering
+    if (fuelType === 'diesel') {
+      // For diesel-only, prioritize truck stops and stations with better diesel infrastructure
+      filteredStations = filteredStations.filter(s => 
+        s.amenities.truckStop || s.amenities.rvFriendly
+      );
+    } else if (fuelType === 'gasoline') {
+      // For gasoline, include all stations (diesel trucks stops also have gasoline)
+      // No additional filtering needed
+    }
+    
+    return filteredStations;
   }
 
   private getRegionalPriceModifier(latitude: number, longitude: number): number {
