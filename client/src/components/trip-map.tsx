@@ -102,29 +102,40 @@ export default function TripMap({ tripId }: TripMapProps) {
 
   // Convert data to map locations with geocoding
   const getLocationCoordinates = (locationName: string): { lat: number; lng: number } => {
-    // Sample coordinates for common Southwest US locations
+    // Real coordinates for cross-country RV trip locations
     const locationMap: { [key: string]: { lat: number; lng: number } } = {
-      // Arizona
+      // Florida
+      "Fort Myers, FL": { lat: 26.6406, lng: -81.8723 },
+      "Ocala, FL": { lat: 29.1872, lng: -82.1401 },
+      
+      // Montana & Wyoming
+      "Billings, MT": { lat: 45.7833, lng: -108.5007 },
+      "West Yellowstone, MT": { lat: 44.6596, lng: -111.1047 },
+      "Colter Bay, WY": { lat: 43.9025, lng: -110.6342 },
+      "Colter Bay, WY (Grand Teton)": { lat: 43.9025, lng: -110.6342 },
+      
+      // Oregon
+      "Newport, OR": { lat: 44.6365, lng: -124.0533 },
+      
+      // Utah
+      "Moab, UT": { lat: 38.5733, lng: -109.5498 },
+      
+      // Legacy Southwest locations (fallback)
       "Phoenix, AZ": { lat: 33.4484, lng: -112.0740 },
       "Sedona, AZ": { lat: 34.8697, lng: -111.7610 },
       "Flagstaff, AZ": { lat: 35.1983, lng: -111.6513 },
       "Grand Canyon, AZ": { lat: 36.1069, lng: -112.1129 },
       "Page, AZ": { lat: 36.9147, lng: -111.4558 },
       "Tucson, AZ": { lat: 32.2226, lng: -110.9747 },
-      
-      // Utah
-      "Moab, UT": { lat: 38.5733, lng: -109.5498 },
       "Zion National Park, UT": { lat: 37.2982, lng: -113.0263 },
       "Bryce Canyon, UT": { lat: 37.5930, lng: -112.1871 },
       "Salt Lake City, UT": { lat: 40.7608, lng: -111.8910 },
       "Arches National Park, UT": { lat: 38.7331, lng: -109.5925 },
-      
-      // Nevada
       "Las Vegas, NV": { lat: 36.1699, lng: -115.1398 },
       "Reno, NV": { lat: 39.5296, lng: -119.8138 },
       
-      // Default coordinates (center of Southwest US)
-      "default": { lat: 36.0, lng: -112.0 }
+      // Default coordinates (center of US for cross-country trips)
+      "default": { lat: 39.8283, lng: -98.5795 }
     };
 
     // Try exact match first
@@ -220,8 +231,8 @@ export default function TripMap({ tripId }: TripMapProps) {
     }
   };
 
-  // Default center (Southwest US)
-  const defaultCenter: [number, number] = [36.0, -112.0];
+  // Default center (Center of US for cross-country trips)
+  const defaultCenter: [number, number] = [39.8283, -98.5795];
   const mapCenter = mapLocations.length > 0 
     ? [mapLocations[0].lat, mapLocations[0].lng] as [number, number]
     : defaultCenter;
