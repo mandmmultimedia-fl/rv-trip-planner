@@ -103,6 +103,15 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- July 06, 2025: Fixed Route Map Preview to Display Real Trip Data
+  - **Updated Location Mapping**: Replaced hardcoded Southwest US demo coordinates with authentic cross-country RV trip locations
+  - **Real Trip Destinations**: Added Florida, Montana, Wyoming, Oregon, and Utah coordinates for actual campground and route locations
+  - **Enhanced Map Center**: Changed default map center from Southwest region to center of US for better cross-country trip visualization
+  - **Authentic Data Display**: Route Map Preview now shows Fort Myers FL, West Yellowstone MT, Newport OR, Moab UT, and other real destinations
+  - **Eliminated Demo Data**: Removed old Arizona/Utah demo locations that were not part of the actual 71-day cross-country journey
+  - **Improved Route Navigation**: Navigation system now displays authentic trip locations when clicking route buttons from itinerary
+  - User confirmed functionality: "Looks good now. Thanks"
+
 - July 06, 2025: Free API Integration Project Completed
   - **Enhanced Fuel Prices Service**: Implemented regional fuel pricing with RV-friendly truck stop finder
   - **Recreation.gov API**: Added federal campground access (National Parks, Forest Service sites)  
