@@ -209,19 +209,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
-      // Convert to sorted array and calculate day numbers
+      // Convert to sorted array and calculate correct day numbers based on chronological order
       const timeline = Array.from(timelineMap.values())
         .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-        .map((day, index) => ({
-          ...day,
-          dayNumber: day.dayNumber || index + 1,
-          dayOfWeek: new Date(day.date).toLocaleDateString('en-US', { weekday: 'long' }),
-          formattedDate: new Date(day.date).toLocaleDateString('en-US', { 
-            month: 'long', 
-            day: 'numeric', 
-            year: 'numeric' 
-          })
-        }));
+        .map((day, index) => {
+          const correctDayNumber = index + 1;
+          return {
+            ...day,
+            dayNumber: correctDayNumber, // Always use chronological position for day number
+            dayOfWeek: new Date(day.date).toLocaleDateString('en-US', { weekday: 'long' }),
+            formattedDate: new Date(day.date).toLocaleDateString('en-US', { 
+              month: 'long', 
+              day: 'numeric', 
+              year: 'numeric' 
+            }),
+            // Update routes and activities to use correct day number too
+            routes: day.routes.map(route => ({
+              ...route,
+              dayNumber: correctDayNumber
+            })),
+            activities: day.activities.map(activity => ({
+              ...activity,
+              dayNumber: correctDayNumber
+            }))
+          };
+        });
 
       res.json(timeline);
     } catch (error) {
