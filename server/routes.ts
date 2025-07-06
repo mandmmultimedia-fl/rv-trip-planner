@@ -535,6 +535,303 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Travel APIs - TripAdvisor Content API endpoints
+  app.get('/api/tripadvisor/search/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const category = req.query.category as 'restaurants' | 'attractions' | 'all' || 'all';
+      const radius = parseInt(req.query.radius as string) || 10;
+      
+      const { tripAdvisorService } = await import('./services/tripadvisor-service');
+      
+      const results = await tripAdvisorService.searchPOIs({
+        latitude: parseFloat(lat),
+        longitude: parseFloat(lng),
+        radius,
+        category,
+        limit: 20
+      });
+      res.json({ results });
+    } catch (error) {
+      console.error('TripAdvisor search error:', error);
+      res.status(500).json({ error: 'Failed to search TripAdvisor' });
+    }
+  });
+
+  app.get('/api/tripadvisor/details/:locationId', async (req, res) => {
+    try {
+      const { locationId } = req.params;
+      const { tripAdvisorService } = await import('./services/tripadvisor-service');
+      
+      const details = await tripAdvisorService.getLocationDetails(locationId);
+      const reviews = await tripAdvisorService.getLocationReviews(locationId, 5);
+      
+      res.json({ details, reviews });
+    } catch (error) {
+      console.error('TripAdvisor details error:', error);
+      res.status(500).json({ error: 'Failed to get TripAdvisor details' });
+    }
+  });
+
+  // Geoapify Places API endpoints
+  app.get('/api/geoapify/search/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const category = req.query.category as string;
+      const radius = parseInt(req.query.radius as string) || 10000;
+      const rvFriendly = req.query.rv_friendly !== 'false';
+      
+      const { geoapifyService } = await import('./services/geoapify-service');
+      
+      let results;
+      if (category === 'restaurants') {
+        results = await geoapifyService.searchRestaurants(parseFloat(lat), parseFloat(lng), radius);
+      } else if (category === 'attractions') {
+        results = await geoapifyService.searchAttractions(parseFloat(lat), parseFloat(lng), radius);
+      } else if (category === 'rv-services') {
+        results = await geoapifyService.searchRVServices(parseFloat(lat), parseFloat(lng), radius);
+      } else {
+        results = await geoapifyService.searchPlaces({
+          latitude: parseFloat(lat),
+          longitude: parseFloat(lng),
+          radius,
+          rvFriendly
+        });
+      }
+      
+      res.json({ results });
+    } catch (error) {
+      console.error('Geoapify search error:', error);
+      res.status(500).json({ error: 'Failed to search Geoapify' });
+    }
+  });
+
+  // OpenStreetMap Overpass API endpoints
+  app.get('/api/openstreetmap/search/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const amenityType = req.query.amenity as string || 'restaurants';
+      const radius = parseInt(req.query.radius as string) || 10000;
+      
+      const { openStreetMapService } = await import('./services/openstreetmap-service');
+      
+      let results;
+      if (amenityType === 'restaurants') {
+        results = await openStreetMapService.searchRestaurants(parseFloat(lat), parseFloat(lng), radius);
+      } else if (amenityType === 'attractions') {
+        results = await openStreetMapService.searchAttractions(parseFloat(lat), parseFloat(lng), radius);
+      } else if (amenityType === 'amusement_parks') {
+        results = await openStreetMapService.searchAmusementParks(parseFloat(lat), parseFloat(lng), radius);
+      } else {
+        results = await openStreetMapService.searchPlaces({
+          latitude: parseFloat(lat),
+          longitude: parseFloat(lng),
+          radius,
+          amenityTypes: [amenityType],
+          rvFriendly: true
+        });
+      }
+      
+      res.json({ results });
+    } catch (error) {
+      console.error('OpenStreetMap search error:', error);
+      res.status(500).json({ error: 'Failed to search OpenStreetMap' });
+    }
+  });
+
+  // Yelp Fusion API endpoints
+  app.get('/api/yelp/search/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const category = req.query.category as string || 'restaurants';
+      const radius = parseInt(req.query.radius as string) || 10000;
+      const rvFriendly = req.query.rv_friendly !== 'false';
+      
+      const { yelpService } = await import('./services/yelp-service');
+      
+      const results = await yelpService.searchBusinesses({
+        latitude: parseFloat(lat),
+        longitude: parseFloat(lng),
+        radius,
+        categories: category,
+        rvFriendly
+      });
+      
+      res.json({ results });
+    } catch (error) {
+      console.error('Yelp search error:', error);
+      res.status(500).json({ error: 'Failed to search Yelp' });
+    }
+  });
+
+  app.get('/api/yelp/business/:businessId', async (req, res) => {
+    try {
+      const { businessId } = req.params;
+      const { yelpService } = await import('./services/yelp-service');
+      
+      const details = await yelpService.getBusinessDetails(businessId);
+      const reviews = await yelpService.getBusinessReviews(businessId, 3);
+      
+      res.json({ details, reviews });
+    } catch (error) {
+      console.error('Yelp business details error:', error);
+      res.status(500).json({ error: 'Failed to get Yelp business details' });
+    }
+  });
+
+  // Foursquare Places API endpoints
+  app.get('/api/foursquare/search/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const category = req.query.category as string;
+      const radius = parseInt(req.query.radius as string) || 10000;
+      const rvFriendly = req.query.rv_friendly !== 'false';
+      
+      const { foursquareService } = await import('./services/foursquare-service');
+      
+      const results = await foursquareService.searchPlaces({
+        latitude: parseFloat(lat),
+        longitude: parseFloat(lng),
+        radius,
+        categories: category,
+        rvFriendly
+      });
+      
+      res.json({ results });
+    } catch (error) {
+      console.error('Foursquare search error:', error);
+      res.status(500).json({ error: 'Failed to search Foursquare' });
+    }
+  });
+
+  app.get('/api/foursquare/venue/:venueId', async (req, res) => {
+    try {
+      const { venueId } = req.params;
+      const { foursquareService } = await import('./services/foursquare-service');
+      
+      const details = await foursquareService.getVenueDetails(venueId);
+      const tips = await foursquareService.getVenueTips(venueId, 5);
+      
+      res.json({ details, tips });
+    } catch (error) {
+      console.error('Foursquare venue details error:', error);
+      res.status(500).json({ error: 'Failed to get Foursquare venue details' });
+    }
+  });
+
+  // Events APIs - Ticketmaster Discovery API endpoints
+  app.get('/api/events/ticketmaster/search', async (req, res) => {
+    try {
+      const city = req.query.city as string;
+      const stateCode = req.query.state as string;
+      const startDate = req.query.start_date as string;
+      const endDate = req.query.end_date as string;
+      const radius = req.query.radius as string || '25';
+      const eventType = req.query.event_type as string;
+      
+      const { ticketmasterService } = await import('./services/ticketmaster-service');
+      
+      let classificationName: string[] | undefined;
+      if (eventType === 'sports') classificationName = ['Sports'];
+      else if (eventType === 'concerts') classificationName = ['Music'];
+      
+      const results = await ticketmasterService.searchEvents({
+        city,
+        stateCode,
+        startDateTime: startDate ? new Date(startDate).toISOString() : undefined,
+        endDateTime: endDate ? new Date(endDate).toISOString() : undefined,
+        radius,
+        classificationName,
+        size: 50
+      });
+      
+      res.json({ results });
+    } catch (error) {
+      console.error('Ticketmaster search error:', error);
+      res.status(500).json({ error: 'Failed to search Ticketmaster events' });
+    }
+  });
+
+  // SeatGeek API endpoints
+  app.get('/api/events/seatgeek/search', async (req, res) => {
+    try {
+      const lat = req.query.lat ? parseFloat(req.query.lat as string) : undefined;
+      const lon = req.query.lon ? parseFloat(req.query.lon as string) : undefined;
+      const city = req.query.city as string;
+      const state = req.query.state as string;
+      const startDate = req.query.start_date as string;
+      const endDate = req.query.end_date as string;
+      const range = req.query.range as string || '25mi';
+      const eventType = req.query.event_type as string;
+      
+      const { seatGeekService } = await import('./services/seatgeek-service');
+      
+      const results = await seatGeekService.searchEvents({
+        lat,
+        lon,
+        venue_city: city,
+        venue_state: state,
+        datetime_gte: startDate ? new Date(startDate).toISOString() : undefined,
+        datetime_lte: endDate ? new Date(endDate).toISOString() : undefined,
+        range,
+        per_page: 50
+      });
+      
+      res.json({ results });
+    } catch (error) {
+      console.error('SeatGeek search error:', error);
+      res.status(500).json({ error: 'Failed to search SeatGeek events' });
+    }
+  });
+
+  // Route-based Events Discovery - the key feature for RV route planning
+  app.post('/api/events/route-discovery', async (req, res) => {
+    try {
+      const { routeStops } = req.body;
+      
+      if (!routeStops || !Array.isArray(routeStops)) {
+        return res.status(400).json({ error: 'Route stops are required' });
+      }
+      
+      const { ticketmasterService } = await import('./services/ticketmaster-service');
+      const { seatGeekService } = await import('./services/seatgeek-service');
+      
+      // Search both APIs for comprehensive coverage
+      const [ticketmasterSports, ticketmasterConcerts, seatgeekSports, seatgeekConcerts] = await Promise.all([
+        ticketmasterService.searchSportsEventsForRoute(routeStops),
+        ticketmasterService.searchConcertsForRoute(routeStops),
+        seatGeekService.searchMajorSportsForRoute(routeStops),
+        seatGeekService.searchConcertsForRoute(routeStops)
+      ]);
+      
+      // Combine and format results
+      const combinedResults: any = {};
+      
+      for (let i = 0; i < routeStops.length; i++) {
+        const stop = routeStops[i];
+        combinedResults[i] = {
+          location: `${stop.city}, ${stop.state}`,
+          dates: `${stop.arrivalDate} to ${stop.departureDate}`,
+          events: {
+            sports: {
+              ticketmaster: ticketmasterSports[i] || { location: '', events: [], majorLeagues: [] },
+              seatgeek: seatgeekSports[i] || { location: '', events: [], majorLeagues: [], priceRange: {} }
+            },
+            concerts: {
+              ticketmaster: ticketmasterConcerts[i] || { location: '', events: [], majorVenues: [] },
+              seatgeek: seatgeekConcerts[i] || { location: '', events: [], majorVenues: [], priceRange: {} }
+            }
+          }
+        };
+      }
+      
+      res.json({ routeEvents: combinedResults });
+    } catch (error) {
+      console.error('Route events discovery error:', error);
+      res.status(500).json({ error: 'Failed to discover route events' });
+    }
+  });
+
   // Enhanced location search combining multiple sources
   app.get("/api/locations/search", async (req, res) => {
     try {
