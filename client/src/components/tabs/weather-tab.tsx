@@ -362,6 +362,7 @@ export default function WeatherTab({ tripId }: WeatherTabProps) {
             </div>
           </CardContent>
         </Card>
+        </div>
       </div>
     </div>
   );
