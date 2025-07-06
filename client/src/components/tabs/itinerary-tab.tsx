@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 import { Plus, MapPin, Clock, Construction, FileText, Printer, Map, CloudSun, Fuel, Edit, AlertTriangle, Navigation, Sun, Cloud, CloudRain, CloudSnow, Wind, Calendar, Route } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { ItineraryDay } from "@shared/schema";
@@ -37,6 +38,7 @@ interface FuelStop {
 export default function ItineraryTab({ tripId }: ItineraryTabProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [editingDay, setEditingDay] = useState<ItineraryDay | null>(null);
   const [showWeatherDetails, setShowWeatherDetails] = useState<number | null>(null);
   const [showFuelStops, setShowFuelStops] = useState<number | null>(null);
@@ -383,14 +385,22 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
                       className="text-xs text-forest hover:text-forest"
                       onClick={() => {
                         if (day.routes && day.routes.length > 0) {
-                          toast({
-                            title: "Route Details",
-                            description: `${day.routes[0].fromLocation} to ${day.routes[0].toLocation} - ${day.routes[0].miles} miles, ${day.routes[0].driveTime}`,
-                          });
+                          // Navigate to Drive tab with route details
+                          const routeData = encodeURIComponent(JSON.stringify({
+                            from: day.routes[0].fromLocation,
+                            to: day.routes[0].toLocation,
+                            miles: day.routes[0].miles,
+                            driveTime: day.routes[0].driveTime,
+                            description: day.routes[0].routeDescription,
+                            dayNumber: day.dayNumber,
+                            date: day.formattedDate
+                          }));
+                          setLocation(`/trip/${tripId}#drive&route=${routeData}`);
                         } else {
                           toast({
                             title: "No Route",
                             description: "This day doesn't have a planned route.",
+                            variant: "destructive"
                           });
                         }
                       }}
@@ -468,11 +478,32 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
             variant="outline" 
             className="w-full justify-start hover:bg-forest/5"
             onClick={() => {
-              const routeCount = itineraryDays.reduce((sum, day) => sum + (day.routes?.length || 0), 0);
-              toast({
-                title: "Interactive Map",
-                description: `Showing ${routeCount} route segments across ${itineraryDays.length} planned days. Switch to Drive tab > Interactive Map for full visualization.`,
-              });
+              // Navigate directly to the interactive map with all routes
+              const allRoutes = itineraryDays
+                .filter(day => day.routes && day.routes.length > 0)
+                .map(day => ({
+                  from: day.routes[0].fromLocation,
+                  to: day.routes[0].toLocation,
+                  miles: day.routes[0].miles,
+                  driveTime: day.routes[0].driveTime,
+                  description: day.routes[0].routeDescription,
+                  dayNumber: day.dayNumber,
+                  date: day.formattedDate
+                }));
+              
+              if (allRoutes.length > 0) {
+                const routeData = encodeURIComponent(JSON.stringify({ 
+                  type: 'full-trip',
+                  routes: allRoutes 
+                }));
+                setLocation(`/trip/${tripId}#drive&route=${routeData}`);
+              } else {
+                toast({
+                  title: "No Routes Found",
+                  description: "No planned routes to display on the map.",
+                  variant: "destructive"
+                });
+              }
             }}
           >
             <Map className="w-4 h-4 mr-3 text-forest" />

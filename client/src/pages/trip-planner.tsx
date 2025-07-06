@@ -60,6 +60,20 @@ export default function TripPlanner() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // Handle URL hash navigation
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash;
+      if (hash.includes('drive')) {
+        setActiveTab('drive');
+      }
+    };
+
+    handleHashChange(); // Check on mount
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
   // Swipe handlers for mobile tab navigation
   const swipeHandlers = useSwipeable({
     onSwipedLeft: () => {

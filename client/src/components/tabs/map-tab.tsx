@@ -1,17 +1,79 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import TripMap from "@/components/trip-map";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 import { MapPin, Navigation, Route, Fuel, Clock, AlertTriangle } from "lucide-react";
 
 interface MapTabProps {
   tripId: number;
 }
 
+interface RouteData {
+  from: string;
+  to: string;
+  miles: number;
+  driveTime: string;
+  description?: string;
+  dayNumber: number;
+  date: string;
+}
+
+interface RoutePayload {
+  type?: 'single' | 'full-trip';
+  routes?: RouteData[];
+  from?: string;
+  to?: string;
+  miles?: number;
+  driveTime?: string;
+  description?: string;
+  dayNumber?: number;
+  date?: string;
+}
+
 export default function MapTab({ tripId }: MapTabProps) {
   const [mapType, setMapType] = useState<"overview" | "route" | "campgrounds">("overview");
+  const [highlightedRoute, setHighlightedRoute] = useState<RoutePayload | null>(null);
+  const { toast } = useToast();
+
+  // Check for route data in URL hash
+  useEffect(() => {
+    const checkForRouteData = () => {
+      const hash = window.location.hash;
+      const routeMatch = hash.match(/route=([^&]+)/);
+      
+      if (routeMatch) {
+        try {
+          const routeData = JSON.parse(decodeURIComponent(routeMatch[1]));
+          setHighlightedRoute(routeData);
+          setMapType("route");
+          
+          // Show route information
+          if (routeData.type === 'full-trip') {
+            toast({
+              title: "Trip Routes Loaded",
+              description: `Displaying ${routeData.routes?.length || 0} route segments on the map.`,
+            });
+          } else {
+            toast({
+              title: "Route Loaded",
+              description: `Day ${routeData.dayNumber}: ${routeData.from} to ${routeData.to}`,
+            });
+          }
+        } catch (error) {
+          console.error("Failed to parse route data:", error);
+        }
+      }
+    };
+
+    checkForRouteData();
+    
+    // Listen for hash changes
+    window.addEventListener('hashchange', checkForRouteData);
+    return () => window.removeEventListener('hashchange', checkForRouteData);
+  }, [toast]);
 
   // Fetch data for map statistics
   const { data: routes = [] } = useQuery<any[]>({
@@ -72,6 +134,58 @@ export default function MapTab({ tripId }: MapTabProps) {
 
   return (
     <div className="space-y-6">
+      {/* Route Information Card - Shows when a route is highlighted */}
+      {highlightedRoute && (
+        <Card className="bg-forest/5 border-forest/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-forest">
+              <Route className="h-5 w-5" />
+              {highlightedRoute.type === 'full-trip' ? 'Full Trip Route' : 'Route Details'}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {highlightedRoute.type === 'full-trip' ? (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">
+                  Complete trip visualization with {highlightedRoute.routes?.length || 0} route segments
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {highlightedRoute.routes?.slice(0, 3).map((route, index) => (
+                    <Badge key={index} variant="secondary" className="text-xs">
+                      Day {route.dayNumber}: {route.from} → {route.to}
+                    </Badge>
+                  ))}
+                  {highlightedRoute.routes && highlightedRoute.routes.length > 3 && (
+                    <Badge variant="outline" className="text-xs">
+                      +{highlightedRoute.routes.length - 3} more
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">
+                  Day {highlightedRoute.dayNumber} - {highlightedRoute.date}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {highlightedRoute.from} → {highlightedRoute.to}
+                </p>
+                <div className="flex gap-4 text-sm">
+                  <span className="flex items-center gap-1">
+                    <Navigation className="h-3 w-3" />
+                    {highlightedRoute.miles} miles
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    {highlightedRoute.driveTime}
+                  </span>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Map Header with Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
