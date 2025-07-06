@@ -41,7 +41,7 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
   const [showWeatherDetails, setShowWeatherDetails] = useState<number | null>(null);
   const [showFuelStops, setShowFuelStops] = useState<number | null>(null);
 
-  const { data: itineraryDays = [], isLoading } = useQuery<ItineraryDay[]>({
+  const { data: itineraryDays = [], isLoading } = useQuery<any[]>({
     queryKey: [`/api/trips/${tripId}/itinerary`],
     enabled: !!tripId,
   });
@@ -236,39 +236,130 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
         </div>
         
         <div className="space-y-4">
-          {itineraryDays.map((day, index) => {
-            const weather = getMockWeatherData(day.id);
-            const fuelStopsForDay = getMockFuelStops(day.id);
-            const optimizedDriveTime = calculateOptimalDriveTime(day.miles || 0);
-            
-            return (
-              <Card key={day.id} className={`border-l-4 ${getBorderColor(index)} hover:shadow-lg transition-shadow`}>
+          {itineraryDays.map((day, index) => (
+            <Card key={`${day.date}-${index}`} className={`border-l-4 ${getBorderColor(index)} hover:shadow-lg transition-shadow`}>
                 <CardContent className="p-4">
                   {/* Day Header */}
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center space-x-3">
                       <h4 className="font-semibold text-gray-900">
-                        Day {day.dayNumber} - {new Date(day.date + 'T00:00:00').toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric'
-                        })}
+                        Day {day.dayNumber} - {day.formattedDate}
                       </h4>
-                      <div className="flex items-center space-x-2">
-                        {getWeatherIcon(weather.condition)}
-                        <span className="text-sm font-medium">{weather.temperature}°F</span>
+                      <Badge variant="outline" className="text-xs">
+                        {day.dayOfWeek}
+                      </Badge>
+                      <Badge variant={day.type === 'travel' ? 'default' : day.type === 'campground' ? 'secondary' : 'outline'} className="text-xs">
+                        {day.type === 'travel' ? 'Travel Day' : day.type === 'campground' ? 'Campground' : 'Activities'}
+                      </Badge>
+                    </div>
+                    <span className="text-sm text-gray-600 font-medium">{day.location}</span>
+                  </div>
+
+                  {/* Title */}
+                  <h5 className="font-medium text-gray-800 mb-2">{day.title}</h5>
+                  
+                  {/* Campground Details */}
+                  {day.campground && (
+                    <div className="bg-green-50 rounded-lg p-3 mb-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h6 className="font-medium text-green-800">{day.campground.name}</h6>
+                        <Badge variant="outline" className="text-xs">
+                          ${day.campground.pricePerNight}/night
+                        </Badge>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-sm text-green-700">
+                        <div>Check-in: {day.campground.checkInDate}</div>
+                        <div>Check-out: {day.campground.checkOutDate}</div>
+                        {day.campground.siteNumber && (
+                          <div>Site: #{day.campground.siteNumber}</div>
+                        )}
+                        <div className="flex items-center">
+                          <span className={`w-2 h-2 rounded-full mr-1 ${day.campground.status === 'confirmed' ? 'bg-green-500' : 'bg-yellow-500'}`}></span>
+                          {day.campground.status}
+                        </div>
+                      </div>
+                      {day.campground.amenities && day.campground.amenities.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {day.campground.amenities.slice(0, 3).map((amenity, i) => (
+                            <Badge key={i} variant="outline" className="text-xs bg-white">
+                              {amenity}
+                            </Badge>
+                          ))}
+                          {day.campground.amenities.length > 3 && (
+                            <Badge variant="outline" className="text-xs bg-white">
+                              +{day.campground.amenities.length - 3} more
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Routes */}
+                  {day.routes && day.routes.length > 0 && (
+                    <div className="bg-blue-50 rounded-lg p-3 mb-3">
+                      {day.routes.map((route, i) => (
+                        <div key={i} className="flex items-center justify-between text-sm text-blue-800">
+                          <div className="flex items-center">
+                            <Route className="w-4 h-4 mr-2" />
+                            <span>{route.fromLocation} → {route.toLocation}</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <span>{route.miles} mi</span>
+                            <span>{route.driveTime}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Activities */}
+                  {day.activities && day.activities.length > 0 && (
+                    <div className="bg-yellow-50 rounded-lg p-3 mb-3">
+                      <h6 className="font-medium text-yellow-800 mb-2">Planned Activities</h6>
+                      <div className="space-y-1">
+                        {day.activities.map((activity, i) => (
+                          <div key={i} className="flex items-center justify-between text-sm text-yellow-700">
+                            <span>{activity.name}</span>
+                            {activity.cost && (
+                              <Badge variant="outline" className="text-xs">
+                                ${activity.cost}
+                              </Badge>
+                            )}
+                          </div>
+                        ))}
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="flex items-center justify-between pt-2 border-t">
+                    <div className="flex space-x-2">
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
-                        onClick={() => handleEditDay(day)}
-                        className="text-gray-500 hover:text-forest"
+                        className="text-xs"
                       >
-                        <Edit className="w-4 h-4" />
+                        <CloudSun className="w-3 h-3 mr-1" />
+                        Weather
                       </Button>
-                      <span className="text-sm text-gray-600 font-medium">{day.location}</span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-xs"
+                      >
+                        <Fuel className="w-3 h-3 mr-1" />
+                        Fuel Stops
+                      </Button>
                     </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs text-forest hover:text-forest"
+                    >
+                      <Navigation className="w-3 h-3 mr-1" />
+                      View on Map
+                    </Button>
                   </div>
 
                   {/* Location & Description */}
@@ -417,8 +508,7 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
                   )}
                 </CardContent>
               </Card>
-            );
-          })}
+            ))}
         </div>
 
         <Button 

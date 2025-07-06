@@ -123,12 +123,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Itinerary routes
+  // Itinerary routes - Enhanced to build timeline from existing data
   app.get("/api/trips/:tripId/itinerary", async (req, res) => {
     try {
-      const days = await storage.getItineraryDaysByTrip(parseInt(req.params.tripId));
-      res.json(days);
+      const tripId = parseInt(req.params.tripId);
+      
+      // Get all trip data
+      const [trip, campgrounds, routes, activities] = await Promise.all([
+        storage.getTrip(tripId),
+        storage.getCampgroundsByTrip(tripId),
+        storage.getRoutesByTrip(tripId),
+        storage.getActivitiesByTrip(tripId)
+      ]);
+
+      if (!trip) {
+        return res.status(404).json({ error: "Trip not found" });
+      }
+
+      // Build chronological timeline from existing data
+      const timelineMap = new Map<string, any>();
+      
+      // Add campgrounds to timeline
+      campgrounds.forEach(campground => {
+        if (campground.checkInDate) {
+          const dateKey = campground.checkInDate;
+          if (!timelineMap.has(dateKey)) {
+            timelineMap.set(dateKey, {
+              date: dateKey,
+              dayNumber: 0, // Will be calculated
+              type: 'campground',
+              location: campground.location,
+              title: `Stay at ${campground.name}`,
+              campground: campground,
+              activities: [],
+              routes: []
+            });
+          }
+          timelineMap.get(dateKey)!.campground = campground;
+        }
+      });
+
+      // Add routes to timeline
+      routes.forEach(route => {
+        if (route.dayNumber) {
+          const tripDate = new Date(trip.startDate);
+          tripDate.setDate(tripDate.getDate() + route.dayNumber - 1);
+          const dateKey = tripDate.toISOString().split('T')[0];
+          
+          if (!timelineMap.has(dateKey)) {
+            timelineMap.set(dateKey, {
+              date: dateKey,
+              dayNumber: route.dayNumber,
+              type: 'travel',
+              location: route.toLocation,
+              title: `Travel to ${route.toLocation}`,
+              campground: null,
+              activities: [],
+              routes: []
+            });
+          }
+          timelineMap.get(dateKey)!.routes.push(route);
+          if (route.dayNumber) {
+            timelineMap.get(dateKey)!.dayNumber = route.dayNumber;
+          }
+        }
+      });
+
+      // Add activities to timeline
+      activities.forEach(activity => {
+        if (activity.date) {
+          const dateKey = activity.date;
+          if (!timelineMap.has(dateKey)) {
+            timelineMap.set(dateKey, {
+              date: dateKey,
+              dayNumber: 0,
+              type: 'activity',
+              location: activity.location,
+              title: `Activities in ${activity.location}`,
+              campground: null,
+              activities: [],
+              routes: []
+            });
+          }
+          timelineMap.get(dateKey)!.activities.push(activity);
+        }
+      });
+
+      // Convert to sorted array and calculate day numbers
+      const timeline = Array.from(timelineMap.values())
+        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+        .map((day, index) => ({
+          ...day,
+          dayNumber: day.dayNumber || index + 1,
+          dayOfWeek: new Date(day.date).toLocaleDateString('en-US', { weekday: 'long' }),
+          formattedDate: new Date(day.date).toLocaleDateString('en-US', { 
+            month: 'long', 
+            day: 'numeric', 
+            year: 'numeric' 
+          })
+        }));
+
+      res.json(timeline);
     } catch (error) {
+      console.error("Error building itinerary timeline:", error);
       res.status(500).json({ error: "Failed to fetch itinerary" });
     }
   });
