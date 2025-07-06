@@ -27,6 +27,7 @@ export default function TripPlanner() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [isMobile, setIsMobile] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Tab order for swipe navigation
   const tabs = ["dashboard", "planning", "campgrounds", "my-rig", "activities", "weather", "budget", "community", "map-gps", "travel-log"];
@@ -130,11 +131,50 @@ export default function TripPlanner() {
               <Link href="/saved-places" className="text-muted-foreground hover:text-forest-600 transition-colors">Saved Places</Link>
               <Link href="/profile" className="text-muted-foreground hover:text-forest-600 transition-colors">Profile</Link>
             </nav>
-            <button className="md:hidden text-muted-foreground p-2 rounded-lg hover:bg-muted active:bg-accent transition-colors touch-manipulation">
+            <button 
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden text-muted-foreground p-2 rounded-lg hover:bg-muted active:bg-accent transition-colors touch-manipulation"
+            >
               <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
           </div>
         </div>
+        
+        {/* Mobile Menu Dropdown */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden bg-white border-t shadow-lg">
+            <nav className="px-4 py-3 space-y-3">
+              <Link 
+                href="/" 
+                className="block text-muted-foreground hover:text-forest-600 transition-colors py-2"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Dashboard
+              </Link>
+              <Link 
+                href="/my-trips" 
+                className="block text-muted-foreground hover:text-forest-600 transition-colors py-2"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                My Trips
+              </Link>
+              <Link 
+                href="/saved-places" 
+                className="block text-muted-foreground hover:text-forest-600 transition-colors py-2"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Saved Places
+              </Link>
+              <Link 
+                href="/profile" 
+                className="block text-muted-foreground hover:text-forest-600 transition-colors py-2"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Profile
+              </Link>
+            </nav>
+          </div>
+        )}
       </header>
 
       {/* Main Content */}
