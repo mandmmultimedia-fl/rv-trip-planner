@@ -209,31 +209,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
-      // Convert to sorted array and calculate correct day numbers based on chronological order
-      const timeline = Array.from(timelineMap.values())
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-        .map((day, index) => {
-          const correctDayNumber = index + 1;
-          return {
-            ...day,
-            dayNumber: correctDayNumber, // Always use chronological position for day number
-            dayOfWeek: new Date(day.date).toLocaleDateString('en-US', { weekday: 'long' }),
-            formattedDate: new Date(day.date).toLocaleDateString('en-US', { 
-              month: 'long', 
-              day: 'numeric', 
-              year: 'numeric' 
-            }),
-            // Update routes and activities to use correct day number too
-            routes: day.routes.map(route => ({
-              ...route,
-              dayNumber: correctDayNumber
-            })),
-            activities: day.activities.map(activity => ({
-              ...activity,
-              dayNumber: correctDayNumber
-            }))
-          };
-        });
+      // Convert to sorted array and calculate smart day numbers for RV trip planning
+      const sortedDays = Array.from(timelineMap.values())
+        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      
+      const timeline = sortedDays.map((day, index) => {
+        const currentDate = new Date(day.date);
+        const tripStartDate = new Date(sortedDays[0].date);
+        
+        // Calculate actual day of trip (including gaps)
+        const daysDifference = Math.floor((currentDate.getTime() - tripStartDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        
+        // Calculate days since last planned day for gap indication
+        const daysSinceLastPlanned = index === 0 ? 0 : 
+          Math.floor((currentDate.getTime() - new Date(sortedDays[index - 1].date).getTime()) / (1000 * 60 * 60 * 24));
+
+        return {
+          ...day,
+          dayNumber: daysDifference, // Actual trip day number including gaps
+          plannedDayIndex: index + 1, // Sequential planning index
+          daysSinceLastPlanned,
+          isGapDay: daysSinceLastPlanned > 1,
+          dayOfWeek: currentDate.toLocaleDateString('en-US', { weekday: 'long' }),
+          formattedDate: currentDate.toLocaleDateString('en-US', { 
+            month: 'long', 
+            day: 'numeric', 
+            year: 'numeric' 
+          }),
+          routes: day.routes.map(route => ({
+            ...route,
+            dayNumber: daysDifference
+          })),
+          activities: day.activities.map(activity => ({
+            ...activity,
+            dayNumber: daysDifference
+          }))
+        };
+      });
 
       res.json(timeline);
     } catch (error) {

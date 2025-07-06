@@ -237,14 +237,37 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
         
         <div className="space-y-4">
           {itineraryDays.map((day, index) => (
-            <Card key={`${day.date}-${index}`} className={`border-l-4 ${getBorderColor(index)} hover:shadow-lg transition-shadow`}>
+            <div key={`${day.date}-${index}`}>
+              {/* Gap Indicator for Long RV Trips */}
+              {day.isGapDay && day.daysSinceLastPlanned > 1 && (
+                <div className="flex items-center justify-center my-6">
+                  <div className="flex items-center space-x-3 text-gray-500">
+                    <div className="h-px bg-gray-300 flex-1"></div>
+                    <div className="bg-gray-100 px-4 py-2 rounded-full text-sm font-medium">
+                      <Clock className="w-4 h-4 inline mr-1" />
+                      {day.daysSinceLastPlanned - 1} unplanned day{day.daysSinceLastPlanned - 1 !== 1 ? 's' : ''} 
+                      <span className="text-xs text-gray-400 ml-2">
+                        (Flexibility for spontaneous adventures)
+                      </span>
+                    </div>
+                    <div className="h-px bg-gray-300 flex-1"></div>
+                  </div>
+                </div>
+              )}
+              
+              <Card className={`border-l-4 ${getBorderColor(index)} hover:shadow-lg transition-shadow`}>
                 <CardContent className="p-4">
-                  {/* Day Header */}
+                  {/* Enhanced Day Header with Trip Day vs Planning Day */}
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center space-x-3">
-                      <h4 className="font-semibold text-gray-900">
-                        Day {day.dayNumber} - {day.formattedDate}
-                      </h4>
+                      <div className="flex flex-col">
+                        <h4 className="font-semibold text-gray-900">
+                          Trip Day {day.dayNumber} - {day.formattedDate}
+                        </h4>
+                        <span className="text-xs text-gray-500">
+                          Planning Milestone #{day.plannedDayIndex}
+                        </span>
+                      </div>
                       <Badge variant="outline" className="text-xs">
                         {day.dayOfWeek}
                       </Badge>
@@ -369,7 +392,8 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
 
                 </CardContent>
               </Card>
-            ))}
+            </div>
+          ))}
         </div>
 
         <Button 
