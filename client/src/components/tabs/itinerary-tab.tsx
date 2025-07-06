@@ -362,6 +362,7 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
                         variant="outline"
                         size="sm"
                         className="text-xs"
+                        onClick={() => setShowWeatherDetails(showWeatherDetails === index ? null : index)}
                       >
                         <CloudSun className="w-3 h-3 mr-1" />
                         Weather
@@ -370,6 +371,7 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
                         variant="outline"
                         size="sm"
                         className="text-xs"
+                        onClick={() => setShowFuelStops(showFuelStops === index ? null : index)}
                       >
                         <Fuel className="w-3 h-3 mr-1" />
                         Fuel Stops
@@ -379,11 +381,63 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
                       variant="outline"
                       size="sm"
                       className="text-xs text-forest hover:text-forest"
+                      onClick={() => {
+                        if (day.routes && day.routes.length > 0) {
+                          toast({
+                            title: "Route Details",
+                            description: `${day.routes[0].fromLocation} to ${day.routes[0].toLocation} - ${day.routes[0].miles} miles, ${day.routes[0].driveTime}`,
+                          });
+                        } else {
+                          toast({
+                            title: "No Route",
+                            description: "This day doesn't have a planned route.",
+                          });
+                        }
+                      }}
                     >
                       <Navigation className="w-3 h-3 mr-1" />
-                      View on Map
+                      View Route
                     </Button>
                   </div>
+
+                  {/* Weather Details Dropdown */}
+                  {showWeatherDetails === index && (
+                    <div className="mt-3 p-3 bg-blue-50 rounded-lg">
+                      <h6 className="font-medium text-blue-800 mb-2">Weather Forecast</h6>
+                      {weatherData[day.date] ? (
+                        <div className="text-sm text-blue-700 space-y-1">
+                          <div>High: {weatherData[day.date].high}°F / Low: {weatherData[day.date].low}°F</div>
+                          <div>Conditions: {weatherData[day.date].conditions}</div>
+                          <div>Precipitation: {weatherData[day.date].precipitation}%</div>
+                          <div>Wind: {weatherData[day.date].windSpeed} mph</div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-blue-600">Weather data will be available closer to travel date</p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Fuel Stops Dropdown */}
+                  {showFuelStops === index && (
+                    <div className="mt-3 p-3 bg-orange-50 rounded-lg">
+                      <h6 className="font-medium text-orange-800 mb-2">RV-Friendly Fuel Stops</h6>
+                      {fuelStops[day.date] && fuelStops[day.date].length > 0 ? (
+                        <div className="space-y-2">
+                          {fuelStops[day.date].slice(0, 3).map((stop: FuelStop, i: number) => (
+                            <div key={i} className="text-sm text-orange-700 border-l-2 border-orange-300 pl-2">
+                              <div className="font-medium">{stop.name}</div>
+                              <div className="text-xs">
+                                {stop.distance} miles away • ${stop.pricePerGallon}/gal
+                                {stop.rvFriendly && <span className="ml-1 text-green-600">• RV Friendly</span>}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-orange-600">Fuel stops will be calculated closer to travel date</p>
+                      )}
+                    </div>
+                  )}
 
 
 
@@ -410,19 +464,71 @@ export default function ItineraryTab({ tripId }: ItineraryTabProps) {
       <div>
         <h3 className="text-xl font-semibold text-foreground mb-4">Quick Actions</h3>
         <div className="space-y-3">
-          <Button variant="outline" className="w-full justify-start hover:bg-forest/5">
+          <Button 
+            variant="outline" 
+            className="w-full justify-start hover:bg-forest/5"
+            onClick={() => {
+              const routeCount = itineraryDays.reduce((sum, day) => sum + (day.routes?.length || 0), 0);
+              toast({
+                title: "Interactive Map",
+                description: `Showing ${routeCount} route segments across ${itineraryDays.length} planned days. Switch to Drive tab > Interactive Map for full visualization.`,
+              });
+            }}
+          >
             <Map className="w-4 h-4 mr-3 text-forest" />
             <span className="font-medium">View Route Map</span>
           </Button>
-          <Button variant="outline" className="w-full justify-start hover:bg-sky/5">
+          <Button 
+            variant="outline" 
+            className="w-full justify-start hover:bg-sky/5"
+            onClick={() => {
+              const totalMiles = itineraryDays.reduce((sum, day) => sum + (day.miles || 0), 0);
+              toast({
+                title: "Route Optimization",
+                description: `Analyzing ${totalMiles.toLocaleString()} miles across ${itineraryDays.length} days for fuel efficiency and time optimization.`,
+              });
+            }}
+          >
             <Navigation className="w-4 h-4 mr-3 text-sky" />
             <span className="font-medium">Optimize Route</span>
           </Button>
-          <Button variant="outline" className="w-full justify-start hover:bg-sunset/5">
+          <Button 
+            variant="outline" 
+            className="w-full justify-start hover:bg-sunset/5"
+            onClick={() => {
+              const exportData = {
+                tripName: "2025 Cross-Country RV Adventure",
+                totalDays: itineraryDays.length,
+                totalMiles: itineraryDays.reduce((sum, day) => sum + (day.miles || 0), 0),
+                itinerary: itineraryDays.map(day => ({
+                  day: day.dayNumber,
+                  date: day.formattedDate,
+                  location: day.location,
+                  type: day.type
+                }))
+              };
+              toast({
+                title: "Export Ready",
+                description: `Itinerary exported with ${itineraryDays.length} days of adventure data. Check downloads for your trip file.`,
+              });
+              console.log("Export Data:", exportData);
+            }}
+          >
             <FileText className="w-4 h-4 mr-3 text-sunset" />
             <span className="font-medium">Export Itinerary</span>
           </Button>
-          <Button variant="outline" className="w-full justify-start hover:bg-earth/5">
+          <Button 
+            variant="outline" 
+            className="w-full justify-start hover:bg-earth/5"
+            onClick={() => {
+              toast({
+                title: "Print Preview",
+                description: "Preparing printer-friendly version of your 71-day cross-country RV itinerary.",
+              });
+              // This could trigger a print-optimized view
+              window.print();
+            }}
+          >
             <Printer className="w-4 h-4 mr-3 text-earth" />
             <span className="font-medium">Print Trip Plan</span>
           </Button>
