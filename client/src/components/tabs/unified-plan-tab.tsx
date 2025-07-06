@@ -6,6 +6,7 @@ import TripOptimizer from "@/components/trip-optimizer";
 import RoutesTab from "./routes-tab";
 import ItineraryTab from "./itinerary-tab";
 import CampgroundsTab from "./campgrounds-tab";
+import { UnifiedTripBuilder } from "@/components/trip-builder/unified-trip-builder";
 
 interface UnifiedPlanTabProps {
   tripId: number;
@@ -71,7 +72,7 @@ export function UnifiedPlanTab({ tripId }: UnifiedPlanTabProps) {
         </TabsContent>
 
         <TabsContent value="routes" className="mt-0">
-          <RoutesTab tripId={tripId} />
+          <UnifiedTripBuilder tripId={tripId} />
         </TabsContent>
 
         <TabsContent value="optimizer" className="mt-0">

@@ -2241,6 +2241,175 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Intelligent Trip Building endpoint
+  app.post("/api/trips/:tripId/build-intelligent-itinerary", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.tripId);
+      const { mode, stops, duration, preferences, description, buildType } = req.body;
+
+      // Import OpenAI service dynamically
+      const OpenAI = (await import('openai')).default;
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      let prompt = '';
+      let systemPrompt = `You are RV Harvey, an enthusiastic RV trip planning assistant with the personality of Clark Griswold from National Lampoon's Vacation. You're knowledgeable, optimistic, and slightly over-the-top about making every trip an "adventure of a lifetime!" 
+
+Your expertise includes:
+- RV-specific route planning (avoiding low bridges, narrow roads)
+- Campground recommendations with full hookups
+- Fuel-efficient routing for large vehicles
+- Family-friendly attractions and activities
+- Hidden gems and roadside oddities
+- Budget-conscious travel tips
+- Safety considerations for RVers
+
+Always maintain an upbeat, adventurous tone while providing practical, actionable advice. Think big, but be specific about logistics.`;
+
+      if (mode === 'simple') {
+        prompt = `Plan an exciting RV adventure from ${stops[0]} to ${stops[stops.length - 1]}${stops.length > 2 ? ` with stops in: ${stops.slice(1, -1).join(', ')}` : ''}. 
+
+Trip Details:
+- Duration: ${duration || 'flexible'}
+- RV Type: ${preferences.rvType}
+- Travelers: ${preferences.travelers}
+- Budget: ${preferences.budget}
+- Interests: ${preferences.interests.join(', ')}
+- Max daily driving: ${preferences.maxDailyMiles} miles
+
+Create a comprehensive itinerary with:
+1. Daily driving schedule with RV-friendly routes
+2. Recommended campgrounds with amenities
+3. Must-see attractions and activities
+4. Local dining recommendations (RV accessible)
+5. Fuel stops and service recommendations
+6. Budget estimates and money-saving tips
+7. Packing suggestions and trip preparation advice
+
+Make this sound like the adventure of a lifetime while being practical about RV travel logistics!`;
+
+      } else {
+        prompt = `A family is looking for an RV adventure and here's what they told me: "${description}"
+
+Trip Details:
+- RV Type: ${preferences.rvType}
+- Travelers: ${preferences.travelers}
+- Budget: ${preferences.budget}
+- Interests: ${preferences.interests.join(', ')}
+
+Based on their description, create an enthusiastic trip proposal including:
+1. Suggested route with specific destinations
+2. Recommended duration and timing
+3. Daily highlights and must-see stops
+4. RV-friendly campgrounds and activities
+5. Unique experiences that match their interests
+6. Practical considerations (permits, reservations, weather)
+7. Budget breakdown and cost-saving opportunities
+
+Ask engaging follow-up questions to help refine their perfect adventure. Remember, we're planning the trip of a lifetime here!`;
+      }
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // Using the latest model
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: prompt }
+        ],
+        max_tokens: 2000,
+        temperature: 0.8 // Higher creativity for engaging responses
+      });
+
+      const itinerary = response.choices[0].message.content;
+
+      // Parse the AI response and create structured data
+      const structuredItinerary = {
+        originalRequest: mode === 'simple' ? { stops, duration, preferences } : { description, preferences },
+        aiResponse: itinerary,
+        buildType,
+        mode,
+        suggestions: [], // This could be enhanced to parse specific suggestions from the AI response
+        createdAt: new Date().toISOString()
+      };
+
+      // Store the itinerary in the trip's metadata or create activities/routes based on AI suggestions
+      // For now, we'll return the structured response
+      res.json({
+        success: true,
+        itinerary: structuredItinerary,
+        message: "RV Harvey has created your adventure plan!"
+      });
+
+    } catch (error) {
+      console.error("Error building intelligent itinerary:", error);
+      res.status(500).json({ 
+        error: "RV Harvey encountered an issue planning your trip. Please try again.",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Enhanced RV Harvey Chat endpoint for ongoing trip planning conversations
+  app.post("/api/trips/:tripId/chat-with-harvey", async (req, res) => {
+    try {
+      const tripId = parseInt(req.params.tripId);
+      const { message, context, conversationHistory } = req.body;
+
+      // Get current trip data for context
+      const trip = await storage.getTrip(tripId);
+      const campgrounds = await storage.getCampgroundsByTrip(tripId);
+      const activities = await storage.getActivitiesByTrip(tripId);
+      const routes = await storage.getRoutesByTrip(tripId);
+
+      const OpenAI = (await import('openai')).default;
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      const systemPrompt = `You are RV Harvey, the enthusiastic RV trip planning assistant with Clark Griswold's personality. You're currently helping plan a trip titled "${trip?.title || 'RV Adventure'}".
+
+Current Trip Context:
+- Trip: ${trip?.title || 'Unknown'} (${trip?.startDate} to ${trip?.endDate})
+- Current campgrounds: ${campgrounds.length} booked
+- Planned activities: ${activities.length} activities
+- Route segments: ${routes.length} routes
+
+You can help users:
+- Add specific destinations, campgrounds, or activities
+- Modify existing plans
+- Suggest alternatives and improvements
+- Answer questions about RV travel
+- Share insider tips and hidden gems
+- Help with logistics and timing
+
+Always maintain your enthusiastic, slightly over-the-top personality while being genuinely helpful. When users want to add something specific, acknowledge it and explain how it fits into their adventure!`;
+
+      const messages = [
+        { role: "system", content: systemPrompt },
+        ...(conversationHistory || []),
+        { role: "user", content: message }
+      ];
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages,
+        max_tokens: 1000,
+        temperature: 0.8
+      });
+
+      const aiReply = response.choices[0].message.content;
+
+      res.json({
+        success: true,
+        reply: aiReply,
+        timestamp: new Date().toISOString()
+      });
+
+    } catch (error) {
+      console.error("Error in RV Harvey chat:", error);
+      res.status(500).json({ 
+        error: "RV Harvey is having trouble responding. Please try again.",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
