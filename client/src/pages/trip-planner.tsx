@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "wouter";
+import { useParams, Link } from "wouter";
 import { useSwipeable } from 'react-swipeable';
 import TripHeader from "@/components/trip-header";
 import TripDashboard from "@/components/trip-dashboard";
@@ -125,10 +125,10 @@ export default function TripPlanner() {
               <h1 className="text-lg sm:text-2xl font-bold text-foreground">RV Trip Planner</h1>
             </div>
             <nav className="hidden md:flex space-x-8">
-              <a href="#" className="text-muted-foreground hover:text-forest-600 transition-colors">Dashboard</a>
-              <a href="#" className="text-muted-foreground hover:text-forest-600 transition-colors">My Trips</a>
-              <a href="#" className="text-muted-foreground hover:text-forest-600 transition-colors">Saved Places</a>
-              <a href="#" className="text-muted-foreground hover:text-forest-600 transition-colors">Profile</a>
+              <Link href="/" className="text-muted-foreground hover:text-forest-600 transition-colors">Dashboard</Link>
+              <Link href="/my-trips" className="text-muted-foreground hover:text-forest-600 transition-colors">My Trips</Link>
+              <Link href="/saved-places" className="text-muted-foreground hover:text-forest-600 transition-colors">Saved Places</Link>
+              <Link href="/profile" className="text-muted-foreground hover:text-forest-600 transition-colors">Profile</Link>
             </nav>
             <button className="md:hidden text-muted-foreground p-2 rounded-lg hover:bg-muted active:bg-accent transition-colors touch-manipulation">
               <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
