@@ -313,3 +313,85 @@ export type PostComment = typeof postComments.$inferSelect;
 export type InsertPostComment = z.infer<typeof insertPostCommentSchema>;
 export type PostLike = typeof postLikes.$inferSelect;
 export type InsertPostLike = z.infer<typeof insertPostLikeSchema>;
+
+// Saved Places and User Profile tables
+export const savedPlaces = pgTable("saved_places", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text("name").notNull(),
+  location: text("location").notNull(),
+  category: varchar("category", { length: 50 }).notNull(), // campground, activity, restaurant, attraction, fuel-stop, service
+  latitude: real("latitude"),
+  longitude: real("longitude"),
+  description: text("description"),
+  website: text("website"),
+  phoneNumber: text("phone_number"),
+  rating: real("rating"), // 1-5 star rating
+  priceLevel: integer("price_level"), // 1-4 price level
+  tags: text("tags").array().default([]),
+  notes: text("notes"), // Personal notes from user
+  visitedDate: date("visited_date"), // When user visited (if they have)
+  isWishlist: boolean("is_wishlist").default(false), // True if want to visit, false if already visited
+  isPublic: boolean("is_public").default(false), // Can other users see this saved place
+  externalId: text("external_id"), // ID from external APIs (Google Places, etc.)
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  userIdIdx: index("saved_places_user_id_idx").on(table.userId),
+  categoryIdx: index("saved_places_category_idx").on(table.category),
+  locationIdx: index("saved_places_location_idx").on(table.latitude, table.longitude),
+  tagsIdx: index("saved_places_tags_idx").on(table.tags),
+}));
+
+export const userProfiles = pgTable("user_profiles", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().unique().references(() => users.id, { onDelete: 'cascade' }),
+  displayName: text("display_name"),
+  bio: text("bio"),
+  location: text("location"), // Home base location
+  rvType: varchar("rv_type", { length: 50 }), // Preferred RV type
+  rvLength: integer("rv_length"), // RV length in feet
+  experienceLevel: varchar("experience_level", { length: 20 }).default("beginner"), // beginner, intermediate, expert
+  preferredRegions: text("preferred_regions").array().default([]), // Favorite travel regions
+  travelStyle: varchar("travel_style", { length: 30 }).default("moderate"), // budget, moderate, luxury
+  petFriendly: boolean("pet_friendly").default(false),
+  accessibilityNeeds: text("accessibility_needs").array().default([]),
+  socialPreferences: varchar("social_preferences", { length: 20 }).default("mixed"), // social, private, mixed
+  isProfilePublic: boolean("is_profile_public").default(true),
+  allowMessages: boolean("allow_messages").default(true),
+  allowTripSharing: boolean("allow_trip_sharing").default(true),
+  newsletter: boolean("newsletter").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  userIdIdx: index("user_profiles_user_id_idx").on(table.userId),
+  locationIdx: index("user_profiles_location_idx").on(table.location),
+  rvTypeIdx: index("user_profiles_rv_type_idx").on(table.rvType),
+}));
+
+export const tripList = pgTable("trip_list", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
+  role: varchar("role", { length: 20 }).notNull().default("owner"), // owner, collaborator, viewer
+  isFavorite: boolean("is_favorite").default(false),
+  lastAccessedAt: timestamp("last_accessed_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  userIdIdx: index("trip_list_user_id_idx").on(table.userId),
+  tripIdIdx: index("trip_list_trip_id_idx").on(table.tripId),
+  roleIdx: index("trip_list_role_idx").on(table.role),
+}));
+
+// Schema validation for saved places and profiles
+export const insertSavedPlaceSchema = createInsertSchema(savedPlaces).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertTripListSchema = createInsertSchema(tripList).omit({ id: true, createdAt: true });
+
+// Types for saved places and profiles
+export type SavedPlace = typeof savedPlaces.$inferSelect;
+export type InsertSavedPlace = z.infer<typeof insertSavedPlaceSchema>;
+export type UserProfile = typeof userProfiles.$inferSelect;
+export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
+export type TripListItem = typeof tripList.$inferSelect;
+export type InsertTripListItem = z.infer<typeof insertTripListSchema>;

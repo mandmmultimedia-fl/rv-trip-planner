@@ -2657,6 +2657,115 @@ What specific part of your trip would you like me to help you enhance? I've got 
     }
   });
 
+  // User Profile endpoints
+  app.get("/api/profile/:userId", async (req, res) => {
+    try {
+      const profile = await storage.getUserProfile(req.params.userId);
+      res.json(profile);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch user profile" });
+    }
+  });
+
+  app.post("/api/profile", async (req, res) => {
+    try {
+      const profileData = req.body;
+      const profile = await storage.createUserProfile(profileData);
+      res.json(profile);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create user profile" });
+    }
+  });
+
+  app.patch("/api/profile/:userId", async (req, res) => {
+    try {
+      const profileData = req.body;
+      const profile = await storage.updateUserProfile(req.params.userId, profileData);
+      res.json(profile);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update user profile" });
+    }
+  });
+
+  // Saved Places endpoints
+  app.get("/api/saved-places/:userId", async (req, res) => {
+    try {
+      const category = req.query.category as string;
+      const places = await storage.getSavedPlaces(req.params.userId, { category });
+      res.json(places);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch saved places" });
+    }
+  });
+
+  app.post("/api/saved-places", async (req, res) => {
+    try {
+      const placeData = req.body;
+      const place = await storage.createSavedPlace(placeData);
+      res.json(place);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to save place" });
+    }
+  });
+
+  app.patch("/api/saved-places/:id", async (req, res) => {
+    try {
+      const placeData = req.body;
+      const place = await storage.updateSavedPlace(parseInt(req.params.id), placeData);
+      res.json(place);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update saved place" });
+    }
+  });
+
+  app.delete("/api/saved-places/:id", async (req, res) => {
+    try {
+      await storage.deleteSavedPlace(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete saved place" });
+    }
+  });
+
+  // Trip List endpoints - for "My Trips" functionality
+  app.get("/api/user-trips/:userId", async (req, res) => {
+    try {
+      const trips = await storage.getUserTrips(req.params.userId);
+      res.json(trips);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch user trips" });
+    }
+  });
+
+  app.post("/api/user-trips", async (req, res) => {
+    try {
+      const tripListData = req.body;
+      const tripEntry = await storage.addUserTrip(tripListData);
+      res.json(tripEntry);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to add trip to user list" });
+    }
+  });
+
+  app.patch("/api/user-trips/:id", async (req, res) => {
+    try {
+      const updates = req.body;
+      const tripEntry = await storage.updateUserTrip(parseInt(req.params.id), updates);
+      res.json(tripEntry);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update trip list entry" });
+    }
+  });
+
+  app.delete("/api/user-trips/:id", async (req, res) => {
+    try {
+      await storage.removeUserTrip(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to remove trip from user list" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

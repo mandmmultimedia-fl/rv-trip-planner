@@ -7,6 +7,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { FloatingRVHarvey } from "@/components/floating-rv-harvey";
 import { TripContext } from "@/services/ai-assistant";
 import TripPlanner from "@/pages/trip-planner";
+import SavedPlacesPage from "@/pages/saved-places";
+import ProfilePage from "@/pages/profile";
+import MyTripsPage from "@/pages/my-trips";
 import NotFound from "@/pages/not-found";
 
 function AppWithChatbot() {
@@ -58,7 +61,11 @@ function AppWithChatbot() {
     <>
       <Switch>
         <Route path="/" component={() => <TripPlanner />} />
+        <Route path="/trip-planner" component={() => <TripPlanner />} />
         <Route path="/trip/:id" component={TripPlanner} />
+        <Route path="/saved-places" component={SavedPlacesPage} />
+        <Route path="/profile" component={ProfilePage} />
+        <Route path="/my-trips" component={MyTripsPage} />
         <Route component={NotFound} />
       </Switch>
       

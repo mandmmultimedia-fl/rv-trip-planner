@@ -1,5 +1,6 @@
 import { 
   trips, campgrounds, itineraryDays, activities, expenses, vehicles, routes, maintenanceItems,
+  savedPlaces, userProfiles, tripList,
   type Trip, type InsertTrip, 
   type Campground, type InsertCampground,
   type ItineraryDay, type InsertItineraryDay,
@@ -7,7 +8,10 @@ import {
   type Expense, type InsertExpense,
   type Vehicle, type InsertVehicle,
   type Route, type InsertRoute,
-  type MaintenanceItem, type InsertMaintenanceItem
+  type MaintenanceItem, type InsertMaintenanceItem,
+  type SavedPlace, type InsertSavedPlace,
+  type UserProfile, type InsertUserProfile,
+  type TripListItem, type InsertTripListItem
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -69,6 +73,23 @@ export interface IStorage {
   createMaintenanceItem(item: InsertMaintenanceItem): Promise<MaintenanceItem>;
   updateMaintenanceItem(id: number, item: Partial<InsertMaintenanceItem>): Promise<MaintenanceItem | undefined>;
   deleteMaintenanceItem(id: number): Promise<boolean>;
+
+  // User Profiles
+  getUserProfile(userId: string): Promise<UserProfile | undefined>;
+  createUserProfile(profile: InsertUserProfile): Promise<UserProfile>;
+  updateUserProfile(userId: string, profile: Partial<InsertUserProfile>): Promise<UserProfile | undefined>;
+
+  // Saved Places
+  getSavedPlaces(userId: string, options?: { category?: string }): Promise<SavedPlace[]>;
+  createSavedPlace(place: InsertSavedPlace): Promise<SavedPlace>;
+  updateSavedPlace(id: number, place: Partial<InsertSavedPlace>): Promise<SavedPlace | undefined>;
+  deleteSavedPlace(id: number): Promise<boolean>;
+
+  // Trip Lists (User Trip Management)
+  getUserTrips(userId: string): Promise<(TripListItem & { trip: Trip })[]>;
+  addUserTrip(tripListData: InsertTripListItem): Promise<TripListItem>;
+  updateUserTrip(id: number, updates: Partial<InsertTripListItem>): Promise<TripListItem | undefined>;
+  removeUserTrip(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -80,6 +101,9 @@ export class MemStorage implements IStorage {
   private vehicles: Map<number, Vehicle>;
   private routes: Map<number, Route>;
   private maintenanceItems: Map<number, MaintenanceItem>;
+  private savedPlaces: Map<number, SavedPlace>;
+  private userProfiles: Map<number, UserProfile>;
+  private tripList: Map<number, TripListItem>;
   private currentId: number;
 
   constructor() {
@@ -91,6 +115,9 @@ export class MemStorage implements IStorage {
     this.vehicles = new Map();
     this.routes = new Map();
     this.maintenanceItems = new Map();
+    this.savedPlaces = new Map();
+    this.userProfiles = new Map();
+    this.tripList = new Map();
     this.currentId = 1;
     
     // Populate with sample data based on the Google Sheet fields
@@ -827,6 +854,110 @@ export class MemStorage implements IStorage {
 
   async deleteMaintenanceItem(id: number): Promise<boolean> {
     return this.maintenanceItems.delete(id);
+  }
+
+  // User Profile methods
+  async getUserProfile(userId: string): Promise<UserProfile | undefined> {
+    return Array.from(this.userProfiles.values()).find(profile => profile.userId === userId);
+  }
+
+  async createUserProfile(profile: InsertUserProfile): Promise<UserProfile> {
+    const id = Math.max(0, ...Array.from(this.userProfiles.keys())) + 1;
+    const newProfile: UserProfile = {
+      id,
+      ...profile,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.userProfiles.set(id, newProfile);
+    return newProfile;
+  }
+
+  async updateUserProfile(userId: string, profile: Partial<InsertUserProfile>): Promise<UserProfile | undefined> {
+    const existing = await this.getUserProfile(userId);
+    if (!existing) return undefined;
+    
+    const updated: UserProfile = {
+      ...existing,
+      ...profile,
+      updatedAt: new Date()
+    };
+    this.userProfiles.set(existing.id, updated);
+    return updated;
+  }
+
+  // Saved Places methods
+  async getSavedPlaces(userId: string, options?: { category?: string }): Promise<SavedPlace[]> {
+    const places = Array.from(this.savedPlaces.values()).filter(place => place.userId === userId);
+    if (options?.category) {
+      return places.filter(place => place.category === options.category);
+    }
+    return places;
+  }
+
+  async createSavedPlace(place: InsertSavedPlace): Promise<SavedPlace> {
+    const id = Math.max(0, ...Array.from(this.savedPlaces.keys())) + 1;
+    const newPlace: SavedPlace = {
+      id,
+      ...place,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.savedPlaces.set(id, newPlace);
+    return newPlace;
+  }
+
+  async updateSavedPlace(id: number, place: Partial<InsertSavedPlace>): Promise<SavedPlace | undefined> {
+    const existing = this.savedPlaces.get(id);
+    if (!existing) return undefined;
+    
+    const updated: SavedPlace = {
+      ...existing,
+      ...place,
+      updatedAt: new Date()
+    };
+    this.savedPlaces.set(id, updated);
+    return updated;
+  }
+
+  async deleteSavedPlace(id: number): Promise<boolean> {
+    return this.savedPlaces.delete(id);
+  }
+
+  // Trip List methods
+  async getUserTrips(userId: string): Promise<(TripListItem & { trip: Trip })[]> {
+    const tripListItems = Array.from(this.tripList.values()).filter(item => item.userId === userId);
+    return tripListItems.map(item => ({
+      ...item,
+      trip: this.trips.get(item.tripId)!
+    })).filter(item => item.trip); // Only return items with valid trips
+  }
+
+  async addUserTrip(tripListData: InsertTripListItem): Promise<TripListItem> {
+    const id = Math.max(0, ...Array.from(this.tripList.keys())) + 1;
+    const newTripListItem: TripListItem = {
+      id,
+      ...tripListData,
+      createdAt: new Date()
+    };
+    this.tripList.set(id, newTripListItem);
+    return newTripListItem;
+  }
+
+  async updateUserTrip(id: number, updates: Partial<InsertTripListItem>): Promise<TripListItem | undefined> {
+    const existing = this.tripList.get(id);
+    if (!existing) return undefined;
+    
+    const updated: TripListItem = {
+      ...existing,
+      ...updates
+    };
+    this.tripList.set(id, updated);
+    return updated;
+  }
+
+  async removeUserTrip(id: number): Promise<boolean> {
+    return this.tripList.delete(id);
   }
 
   private populateRealTripData() {
