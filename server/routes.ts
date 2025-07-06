@@ -1625,6 +1625,127 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Weather API endpoints (National Weather Service - FREE)
+  app.get('/api/weather/forecast/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const { weatherService } = await import('./services/weather-service');
+      
+      const forecast = await weatherService.getForecast(parseFloat(lat), parseFloat(lng));
+      res.json(forecast);
+    } catch (error) {
+      console.error('Weather forecast error:', error);
+      res.status(500).json({ error: 'Failed to get weather forecast' });
+    }
+  });
+
+  app.get('/api/weather/rv-alerts/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const { weatherService } = await import('./services/weather-service');
+      
+      const alerts = await weatherService.getRVWeatherAlerts(parseFloat(lat), parseFloat(lng));
+      res.json({ alerts });
+    } catch (error) {
+      console.error('RV weather alerts error:', error);
+      res.status(500).json({ error: 'Failed to get RV weather alerts' });
+    }
+  });
+
+  // Recreation.gov API endpoints (FREE federal recreation data)
+  app.get('/api/recreation/campgrounds/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const radius = parseInt(req.query.radius as string) || 25;
+      const rvFriendly = req.query.rv_friendly !== 'false';
+      
+      const { recreationGovService } = await import('./services/recreation-gov-service');
+      
+      const campgrounds = await recreationGovService.searchCampgrounds(
+        parseFloat(lat), 
+        parseFloat(lng), 
+        radius, 
+        rvFriendly
+      );
+      res.json({ campgrounds });
+    } catch (error) {
+      console.error('Recreation campgrounds error:', error);
+      res.status(500).json({ error: 'Failed to search recreation campgrounds' });
+    }
+  });
+
+  app.get('/api/recreation/activities/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const radius = parseInt(req.query.radius as string) || 25;
+      
+      const { recreationGovService } = await import('./services/recreation-gov-service');
+      
+      const activities = await recreationGovService.getNearbyActivities(
+        parseFloat(lat), 
+        parseFloat(lng), 
+        radius
+      );
+      res.json({ activities });
+    } catch (error) {
+      console.error('Recreation activities error:', error);
+      res.status(500).json({ error: 'Failed to search recreation activities' });
+    }
+  });
+
+  // Fuel Prices API endpoints (Enhanced fuel planning for RVs)
+  app.get('/api/fuel/stations/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const radius = parseInt(req.query.radius as string) || 25;
+      const rvFriendly = req.query.rv_friendly !== 'false';
+      
+      const { fuelPricesService } = await import('./services/fuel-prices-service');
+      
+      const stations = await fuelPricesService.searchFuelStations(
+        parseFloat(lat), 
+        parseFloat(lng), 
+        radius, 
+        rvFriendly
+      );
+      res.json({ stations });
+    } catch (error) {
+      console.error('Fuel stations error:', error);
+      res.status(500).json({ error: 'Failed to search fuel stations' });
+    }
+  });
+
+  app.post('/api/fuel/route-plan', async (req, res) => {
+    try {
+      const { route, vehicleInfo } = req.body;
+      const { fuelPricesService } = await import('./services/fuel-prices-service');
+      
+      const fuelPlan = await fuelPricesService.planRouteRefueling(route, vehicleInfo);
+      res.json(fuelPlan);
+    } catch (error) {
+      console.error('Route fuel planning error:', error);
+      res.status(500).json({ error: 'Failed to plan route refueling' });
+    }
+  });
+
+  app.get('/api/fuel/alerts/:lat/:lng', async (req, res) => {
+    try {
+      const { lat, lng } = req.params;
+      const fuelType = req.query.fuel_type as 'diesel' | 'gasoline' || 'diesel';
+      
+      const { fuelPricesService } = await import('./services/fuel-prices-service');
+      
+      const alerts = await fuelPricesService.getFuelPriceAlerts(
+        { lat: parseFloat(lat), lng: parseFloat(lng) },
+        fuelType
+      );
+      res.json({ alerts });
+    } catch (error) {
+      console.error('Fuel price alerts error:', error);
+      res.status(500).json({ error: 'Failed to get fuel price alerts' });
+    }
+  });
+
   // Google Maps Platform API endpoints
   app.post('/api/maps/routes/calculate', async (req, res) => {
     try {
