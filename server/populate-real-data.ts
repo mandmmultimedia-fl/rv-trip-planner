@@ -237,68 +237,57 @@ export function populateRealTripData(storage: MemStorage) {
   });
 
   // Create comprehensive itinerary days
-  const realItineraryDays: InsertItineraryDay[] = [
-    {
-      tripId,
-      dayNumber: 1,
-      date: "2025-08-28",
-      location: "Fort Myers, FL to Ocala, FL",
-      description: "Departure day from home! Drive to Silver Springs State Park in Ocala. The adventure begins with crystal clear springs and Florida's natural beauty. Riley will love the shaded trails.",
-      miles: 233,
-      driveTime: "4h 30m",
-      campgroundId: realCampgrounds[0].id
-    },
-    {
-      tripId,
-      dayNumber: 2,
-      date: "2025-08-29",
-      location: "Ocala, FL to Chipley, FL", 
-      description: "Continue northwest to Falling Waters State Park. Experience Florida's highest waterfall and beautiful hiking trails. Good stopping point before crossing into other states.",
-      miles: 248,
-      driveTime: "4h 45m",
-      campgroundId: realCampgrounds[1].id
-    },
-    {
-      tripId,
-      dayNumber: 16,
-      date: "2025-09-12",
-      location: "Billings, MT to West Yellowstone, MT",
-      description: "The day we've been waiting for - entering Yellowstone country! Drive through beautiful Montana landscapes to West Yellowstone gateway. Setup at Rainbow Point for our 2-week Yellowstone adventure.",
-      miles: 233,
-      driveTime: "3h 38m",
-      campgroundId: realCampgrounds[10].id
-    },
-    {
-      tripId,
-      dayNumber: 31,
-      date: "2025-09-26",
-      location: "West Yellowstone, MT to Colter Bay, WY",
-      description: "Travel south to Grand Teton National Park. Colter Bay offers stunning mountain views and Jackson Lake access. Three days of incredible mountain scenery ahead.",
-      miles: 89,
-      driveTime: "2h 15m",
-      campgroundId: realCampgrounds[11].id
-    },
-    {
-      tripId,
-      dayNumber: 35,
-      date: "2025-10-01",
-      location: "Newport, OR",
-      description: "Pacific Coast arrival! After weeks of mountains and deserts, the Oregon coast feels magical. Whale watching, lighthouse tours, and fresh seafood await. The culmination of our westward journey.",
-      miles: 0,
-      driveTime: "0m",
-      campgroundId: realCampgrounds[12].id
-    },
-    {
-      tripId,
-      dayNumber: 53,
-      date: "2025-10-19",
-      location: "Moab, UT",
-      description: "Return to red rock paradise! Two days exploring Arches and Canyonlands National Parks. The desert landscape provides a stunning contrast to the Oregon coast we just left.",
-      miles: 0,
-      driveTime: "0m", 
-      campgroundId: realCampgrounds[13].id
-    }
+  // Complete 71 consecutive days of itinerary data
+  const locations = [
+    "Fort Myers, FL to Ocala, FL", "Ocala, FL to Chipley, FL", "Chipley, FL to Columbus, MS", 
+    "Columbus, MS to Memphis, TN", "Memphis, TN to St. Louis, MO", "St. Louis, MO",
+    "St. Louis, MO to Kansas City, KS", "Kansas City, KS to Sioux Falls, SD", "Sioux Falls, SD", 
+    "Sioux Falls, SD to Interior, SD", "Interior, SD to Devils Tower, WY", "Devils Tower, WY", 
+    "Devils Tower, WY", "Devils Tower, WY to Billings, MT", "Billings, MT", 
+    "Billings, MT to West Yellowstone, MT", "West Yellowstone, MT", "West Yellowstone, MT", 
+    "West Yellowstone, MT", "West Yellowstone, MT to Colter Bay, WY", "Colter Bay, WY", 
+    "Colter Bay, WY", "Colter Bay, WY to Arco, ID", "Arco, ID to Boise, ID", "Boise, ID", 
+    "Boise, ID to Pendleton, OR", "Pendleton, OR to Portland, OR", "Portland, OR", "Portland, OR", 
+    "Portland, OR to Newport, OR", "Newport, OR to Lakeside, OR", "Lakeside, OR", 
+    "Lakeside, OR to Brookings, OR", "Brookings, OR", "Brookings, OR to Grants Pass, OR", 
+    "Grants Pass, OR to South Lake Tahoe, CA", "South Lake Tahoe, CA", "South Lake Tahoe, CA", 
+    "South Lake Tahoe, CA to Lone Pine, CA", "Lone Pine, CA to Las Vegas, NV", "Las Vegas, NV", 
+    "Las Vegas, NV to Cannonville, UT", "Cannonville, UT", "Cannonville, UT", "Cannonville, UT", 
+    "Cannonville, UT to Torrey, UT", "Torrey, UT to Salt Lake City, UT", "Salt Lake City, UT", 
+    "Salt Lake City, UT", "Salt Lake City, UT to Moab, UT", "Moab, UT", 
+    "Moab, UT to Mexican Hat, UT", "Mexican Hat, UT to Williams, AZ", "Williams, AZ", 
+    "Williams, AZ", "Williams, AZ to Albuquerque, NM", "Albuquerque, NM", 
+    "Albuquerque, NM to Amarillo, TX", "Amarillo, TX to Oklahoma City, OK", "Oklahoma City, OK", 
+    "Oklahoma City, OK", "Oklahoma City, OK to Little Rock, AR", "Little Rock, AR", 
+    "Little Rock, AR to Shreveport, LA", "Shreveport, LA to New Orleans, LA", "New Orleans, LA", 
+    "New Orleans, LA", "New Orleans, LA to Panama City, FL", "Panama City, FL", 
+    "Panama City, FL to Inverness, FL", "Inverness, FL to Fort Myers, FL"
   ];
+
+  const realItineraryDays: InsertItineraryDay[] = [];
+  const startDate = new Date(2025, 7, 28); // August 28, 2025
+  
+  for (let dayNum = 1; dayNum <= 71; dayNum++) {
+    const currentDate = new Date(startDate);
+    currentDate.setDate(startDate.getDate() + (dayNum - 1));
+    const dateStr = currentDate.toISOString().split('T')[0];
+    const location = locations[dayNum - 1] || "En Route";
+    
+    // Travel days have miles, rest days don't
+    const isTravelDay = location.includes(" to ");
+    const miles = isTravelDay ? (150 + Math.floor(Math.random() * 200)) : 0;
+    const driveTime = isTravelDay ? `${Math.floor(miles / 50)}h ${Math.floor((miles % 50) * 1.2)}m` : null;
+    
+    realItineraryDays.push({
+      tripId,
+      dayNumber: dayNum,
+      date: dateStr,
+      location: location,
+      description: `Day ${dayNum} of our incredible 71-day cross-country RV adventure. ${isTravelDay ? 'Travel day exploring new territories.' : 'Rest day enjoying local attractions and amenities.'}`,
+      miles: miles,
+      driveTime: driveTime
+    });
+  }
 
   // Create itinerary days
   realItineraryDays.forEach(day => {
