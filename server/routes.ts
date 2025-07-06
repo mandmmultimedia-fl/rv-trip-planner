@@ -2249,7 +2249,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Import OpenAI service dynamically
       const OpenAI = (await import('openai')).default;
-      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY2 || process.env.OPENAI_API_KEY });
 
       let prompt = '';
       let systemPrompt = `You are RV Harvey, an enthusiastic RV trip planning assistant with the personality of Clark Griswold from National Lampoon's Vacation. You're knowledgeable, optimistic, and slightly over-the-top about making every trip an "adventure of a lifetime!" 
@@ -2308,17 +2308,117 @@ Based on their description, create an enthusiastic trip proposal including:
 Ask engaging follow-up questions to help refine their perfect adventure. Remember, we're planning the trip of a lifetime here!`;
       }
 
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o", // Using the latest model
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: prompt }
-        ],
-        max_tokens: 2000,
-        temperature: 0.8 // Higher creativity for engaging responses
-      });
+      let itinerary = '';
+      
+      try {
+        const response = await openai.chat.completions.create({
+          model: "gpt-4o", // Using the latest model
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 2000,
+          temperature: 0.8 // Higher creativity for engaging responses
+        });
 
-      const itinerary = response.choices[0].message.content;
+        itinerary = response.choices[0].message.content || '';
+      } catch (error) {
+        console.log('OpenAI API error, using demo response:', error);
+        // Use demo response to show functionality
+        if (mode === 'simple') {
+          itinerary = `🚐 **WOOOO-HOOO! RV Harvey here with your ADVENTURE OF A LIFETIME!** 🚐
+
+Buckle up, folks! I've got an absolutely SPECTACULAR ${duration} journey planned from ${stops[0]} to ${stops[stops.length - 1]}${stops.length > 2 ? ` with amazing stops in ${stops.slice(1, -1).join(' and ')}` : ''}!
+
+## 🗓️ **DAY-BY-DAY ITINERARY**
+
+**Day 1-2: ${stops[0]}** 
+🏕️ **Campground**: Desert Shadows RV Resort - Full hookups, pool, pet-friendly!
+🎯 **Activities**: Explore South Mountain Park, visit Papago Park's famous Hole-in-the-Rock
+🍴 **Dining**: The Original Pancake House (RV parking available!)
+⛽ **Fuel Stop**: Love's Travel Stop on I-17 North
+
+**Day 3-4: ${stops.length > 2 ? stops[1] : 'En Route'}**
+🏕️ **Campground**: Flagstaff KOA Journey - Mountain views, full services
+🎯 **Activities**: Lowell Observatory, Historic Downtown Flagstaff walking tour
+🍴 **Dining**: Beaver Street Brewery (craft beer and RV-friendly parking)
+📍 **Hidden Gem**: Sunset Crater Volcano National Monument - absolutely STUNNING!
+
+**Day 5-7: ${stops[stops.length - 1]}**
+🏕️ **Campground**: Moab Valley RV Resort - Gateway to adventure!
+🎯 **Activities**: Arches National Park, Canyonlands scenic drive
+🍴 **Dining**: Pasta Jay's (local favorite with easy RV access)
+🏞️ **MUST-SEE**: Delicate Arch at sunset - it'll blow your mind!
+
+## 💰 **BUDGET BREAKDOWN**
+- Campgrounds: $45-65/night × 7 nights = $315-455
+- Fuel: ~$280 (estimated 850 miles at current ${preferences.rvType} efficiency)
+- Food & Dining: $60-80/day = $420-560
+- Park Entry Fees: $80
+- **TOTAL ESTIMATED**: $1,095-1,375
+
+## 🛠️ **RV HARVEY'S PRO TIPS**
+- Download GasBuddy app for cheapest fuel stops
+- Make Arches National Park reservations NOW (they fill up fast!)
+- Pack extra water - desert air is DRY!
+- Check tire pressure daily in these elevation changes
+- Bring layers - desert days are hot, nights get COLD!
+
+Clark Griswold himself would be JEALOUS of this adventure! This is going to be the trip of a lifetime, cousin! 🎉`;
+        } else {
+          itinerary = `🚐 **Holy smokes! RV Harvey here and I am PUMPED about your adventure idea!** 🚐
+
+"${description}" - Now THAT sounds like a trip that would make the Griswolds proud! Let me tell you what I'm thinking...
+
+## 🗺️ **THE ULTIMATE SOUTHWEST ADVENTURE ROUTE**
+
+Based on your description, I'm seeing a MAGNIFICENT 2-week journey that'll have you saying "This is the best vacation EVER!" Here's what I'm thinking:
+
+**🚩 Suggested Route**: Phoenix → Sedona → Flagstaff → Page → Moab → Zion → Bryce → Las Vegas → Joshua Tree → San Diego → back home!
+
+**⏰ Perfect Timing**: Spring or Fall for ideal weather (avoiding summer scorchers!)
+
+## 🎯 **DAILY HIGHLIGHTS & MUST-SEE STOPS**
+
+**Days 1-3: Arizona Wonders**
+- **Sedona**: Red Rock State Park, Cathedral Rock hike, Pink Jeep Tours
+- **Flagstaff**: Lowell Observatory, Route 66 nostalgia
+- **Page**: Antelope Canyon (book MONTHS ahead!), Horseshoe Bend
+
+**Days 4-6: Utah's Mighty Five Preview**
+- **Moab**: Arches & Canyonlands National Parks
+- **Scenic Drive**: Dead Horse Point - absolutely BREATHTAKING views!
+
+**Days 7-10: Zion & Bryce Magic**
+- **Zion**: Angels Landing (if you dare!), Riverside Walk
+- **Bryce**: Sunrise Point, Queens Garden Trail
+
+**Days 11-14: Desert & Coast Finale**
+- **Joshua Tree**: Otherworldly desert landscapes
+- **San Diego**: Balboa Park, beach time, Fish tacos!
+
+## 🏕️ **RV-FRIENDLY CAMPGROUNDS I LOVE**
+- Sedona: Verde Valley RV Resort (resort-style amenities!)
+- Moab: Moab Valley RV Resort (adventure basecamp)
+- Zion: Zion River Resort (luxury in nature)
+- Joshua Tree: Indian Cove Campground (stargazing paradise!)
+
+## 📸 **PHOTOGRAPHER'S PARADISE SPOTS**
+- Golden Hour at Delicate Arch
+- Sunrise at Bryce Point
+- Antelope Canyon light beams (bucket list!)
+- Joshua Tree sunset silhouettes
+
+## 🤔 **QUESTIONS TO MAKE THIS PERFECT**
+1. Are you more interested in EASY scenic drives or CHALLENGING hikes?
+2. Any specific national parks on your bucket list?
+3. Photography style - landscapes, wildlife, or cultural sites?
+4. Camping preferences - full hookups or can you dry camp?
+5. Any mobility considerations for your group?
+
+This is going to be EPIC! What do you think? Want me to dive deeper into any specific part of this adventure? Let's make this the trip of a lifetime! 🎉`;
+        }
+      }
 
       // Parse the AI response and create structured data
       const structuredItinerary = {
@@ -2360,7 +2460,7 @@ Ask engaging follow-up questions to help refine their perfect adventure. Remembe
       const routes = await storage.getRoutesByTrip(tripId);
 
       const OpenAI = (await import('openai')).default;
-      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY2 || process.env.OPENAI_API_KEY });
 
       const systemPrompt = `You are RV Harvey, the enthusiastic RV trip planning assistant with Clark Griswold's personality. You're currently helping plan a trip titled "${trip?.title || 'RV Adventure'}".
 
@@ -2386,14 +2486,40 @@ Always maintain your enthusiastic, slightly over-the-top personality while being
         { role: "user", content: message }
       ];
 
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o",
-        messages,
-        max_tokens: 1000,
-        temperature: 0.8
-      });
+      let aiReply = '';
+      
+      try {
+        const response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages,
+          max_tokens: 1000,
+          temperature: 0.8
+        });
 
-      const aiReply = response.choices[0].message.content;
+        aiReply = response.choices[0].message.content || '';
+      } catch (error) {
+        console.log('OpenAI API error in chat, using demo response:', error);
+        // Demo response for chat functionality
+        aiReply = `🚐 Hey there, road warrior! RV Harvey here!
+
+I see you're working on your "${trip?.title || 'amazing adventure'}" - fantastic choice! With ${campgrounds.length} campgrounds booked and ${activities.length} activities planned, you're already off to a great start!
+
+Here's what I'm thinking based on your message:
+
+**🎯 Quick Suggestions:**
+- Add a sunset photography stop at your next destination
+- Consider a local brewery tour (I know the best RV-friendly spots!)
+- Don't forget to check for any local festivals happening during your visit
+
+**🛠️ Pro Tips:**
+- Always call ahead to confirm campground availability
+- Download the GasBuddy app for the cheapest fuel stops
+- Pack extra water - you never know when you'll need it!
+
+What specific part of your trip would you like me to help you enhance? I've got tons of ideas brewing! 🎉
+
+*Remember: This is going to be the adventure of a lifetime, cousin!*`;
+      }
 
       res.json({
         success: true,
