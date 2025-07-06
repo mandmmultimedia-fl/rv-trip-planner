@@ -8,7 +8,6 @@ import {
   Sun, CloudSun, Cloud, CloudRain, Wind, Droplets, Eye, 
   AlertTriangle, CheckCircle, CircleAlert 
 } from "lucide-react";
-import { getWeatherIcon, formatTemperature } from "@/lib/weather";
 
 interface WeatherTabProps {
   tripId: number;
@@ -124,77 +123,126 @@ export default function WeatherTab({ tripId }: WeatherTabProps) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      {/* Weather Forecast */}
-      <div className="lg:col-span-2">
-        <h3 className="text-xl font-semibold text-gray-900 mb-4">Weather Forecast</h3>
-        
-        {/* Current Weather */}
-        <Card className="bg-gradient-to-r from-sky to-blue-600 text-white mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="text-xl font-semibold">{currentWeather.location}</h4>
-                <p className="text-blue-100">Current Location</p>
-                <p className="text-3xl font-bold mt-2">{currentWeather.temperature}°F</p>
-                <p className="text-blue-100">{currentWeather.condition}</p>
-              </div>
-              <div className="text-6xl">
-                {getWeatherIconComponent(currentWeather.icon, "text-6xl")}
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-blue-400">
-              <div className="text-center">
-                <div className="text-sm text-blue-100 flex items-center justify-center">
-                  <Wind className="w-4 h-4 mr-1" />
-                  Wind
+    <div className="unified-tab-content">
+      {/* RV Weather Alerts Section */}
+      {rvAlerts?.alerts && rvAlerts.alerts.length > 0 && (
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-4">
+            <AlertTriangle className="h-5 w-5 text-orange-500" />
+            <h3 className="unified-text-h3">RV Weather Alerts</h3>
+            <Badge className="bg-red-100 text-red-800">Live Data</Badge>
+          </div>
+          <div className="unified-grid-2 gap-4">
+            {rvAlerts.alerts.slice(0, 4).map((alert: any, index: number) => (
+              <Alert key={index} className={`border-l-4 ${
+                alert.severity === 'high' ? 'border-red-500 bg-red-50' :
+                alert.severity === 'moderate' ? 'border-orange-500 bg-orange-50' :
+                'border-yellow-500 bg-yellow-50'
+              }`}>
+                <div className="flex items-start gap-2">
+                  {alert.type === 'high_winds' && <Wind className="h-4 w-4 mt-0.5 text-orange-600" />}
+                  {alert.type === 'extreme_temperature' && <Thermometer className="h-4 w-4 mt-0.5 text-red-600" />}
+                  {alert.type === 'severe_weather' && <CloudRain className="h-4 w-4 mt-0.5 text-blue-600" />}
+                  {alert.type === 'driving_conditions' && <Navigation className="h-4 w-4 mt-0.5 text-gray-600" />}
+                  <div>
+                    <AlertDescription className="font-medium text-gray-900 mb-1">
+                      {alert.title}
+                    </AlertDescription>
+                    <AlertDescription className="text-sm text-gray-600">
+                      {alert.message}
+                    </AlertDescription>
+                    {alert.recommendation && (
+                      <AlertDescription className="text-sm text-gray-700 mt-2 font-medium">
+                        💡 {alert.recommendation}
+                      </AlertDescription>
+                    )}
+                  </div>
                 </div>
-                <div className="font-semibold">{currentWeather.wind}</div>
-              </div>
-              <div className="text-center">
-                <div className="text-sm text-blue-100 flex items-center justify-center">
-                  <Droplets className="w-4 h-4 mr-1" />
-                  Humidity
-                </div>
-                <div className="font-semibold">{currentWeather.humidity}</div>
-              </div>
-              <div className="text-center">
-                <div className="text-sm text-blue-100 flex items-center justify-center">
-                  <Eye className="w-4 h-4 mr-1" />
-                  UV Index
-                </div>
-                <div className="font-semibold">{currentWeather.uvIndex}</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+              </Alert>
+            ))}
+          </div>
+        </div>
+      )}
 
-        {/* Daily Forecast */}
-        <Card>
-          <CardHeader>
-            <CardTitle>14-Day Forecast</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {weatherForecast.map((day, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <div className="flex items-center space-x-4">
-                    {getWeatherIconComponent(day.icon)}
-                    <div>
-                      <div className="font-medium">{formatDate(day.date)}</div>
-                      <div className="text-sm text-gray-600">{day.location}</div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Weather Forecast */}
+        <div className="lg:col-span-2">
+          <div className="flex items-center gap-2 mb-4">
+            <h3 className="unified-text-h3">Weather Forecast</h3>
+            {!isWeatherLoading && (
+              <Badge className="bg-green-100 text-green-800">Live NWS Data</Badge>
+            )}
+            {isWeatherLoading && (
+              <Badge variant="secondary">Loading...</Badge>
+            )}
+          </div>
+        
+          {/* Current Weather */}
+          <Card className="bg-gradient-to-r from-sky to-blue-600 text-white mb-6">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-xl font-semibold">{currentWeather.location}</h4>
+                  <p className="text-blue-100">Current Location</p>
+                  <p className="text-3xl font-bold mt-2">{currentWeather.temperature}°F</p>
+                  <p className="text-blue-100">{currentWeather.condition}</p>
+                </div>
+                <div className="text-6xl">
+                  {getWeatherIconComponent(currentWeather.icon, "text-6xl")}
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-blue-400">
+                <div className="text-center">
+                  <div className="text-sm text-blue-100 flex items-center justify-center">
+                    <Wind className="w-4 h-4 mr-1" />
+                    Wind
+                  </div>
+                  <div className="font-semibold">{currentWeather.wind}</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-sm text-blue-100 flex items-center justify-center">
+                    <Droplets className="w-4 h-4 mr-1" />
+                    Humidity
+                  </div>
+                  <div className="font-semibold">{currentWeather.humidity}</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-sm text-blue-100 flex items-center justify-center">
+                    <Eye className="w-4 h-4 mr-1" />
+                    UV Index
+                  </div>
+                  <div className="font-semibold">{currentWeather.uvIndex}</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Daily Forecast */}
+          <Card>
+            <CardHeader>
+              <CardTitle>14-Day Forecast</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {forecastDays.map((day, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center space-x-4">
+                      {getWeatherIconComponent(day.icon)}
+                      <div>
+                        <div className="font-medium">{formatDate(day.date)}</div>
+                        <div className="text-sm text-gray-600">{day.location}</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-semibold">{day.high}° / {day.low}°</div>
+                      <div className="text-sm text-gray-600">{day.condition}</div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-semibold">{day.high}° / {day.low}°</div>
-                    <div className="text-sm text-gray-600">{day.condition}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
       {/* Weather Alerts & Tools */}
       <div>
