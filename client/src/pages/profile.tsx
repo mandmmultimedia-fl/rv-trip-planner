@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import SharedHeader from "@/components/shared-header";
 import type { UserProfile, InsertUserProfile } from "@shared/schema";
 
 const RV_TYPES = [
@@ -162,7 +163,9 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50">
+      <SharedHeader />
+      <div className="container mx-auto p-6 space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">My Profile</h1>
@@ -527,6 +530,7 @@ export default function ProfilePage() {
           </Card>
         </div>
       </div>
+    </div>
     </div>
   );
 }

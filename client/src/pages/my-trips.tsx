@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import SharedHeader from "@/components/shared-header";
 import type { Trip, TripListItem, InsertTripListItem } from "@shared/schema";
 
 const TRIP_ROLES = [
@@ -166,7 +167,9 @@ export default function MyTripsPage() {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50">
+      <SharedHeader />
+      <div className="container mx-auto p-6 space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold">My Trips</h1>
@@ -394,6 +397,7 @@ export default function MyTripsPage() {
           </Card>
         </div>
       )}
+      </div>
     </div>
   );
 }

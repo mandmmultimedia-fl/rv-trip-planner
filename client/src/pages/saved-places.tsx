@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import SharedHeader from "@/components/shared-header";
 import type { SavedPlace, InsertSavedPlace } from "@shared/schema";
 
 const PLACE_CATEGORIES = [
@@ -177,7 +178,9 @@ export default function SavedPlacesPage() {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50">
+      <SharedHeader />
+      <div className="container mx-auto p-6 space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold">Saved Places</h1>
@@ -464,6 +467,7 @@ export default function SavedPlacesPage() {
           </DialogContent>
         </Dialog>
       )}
+      </div>
     </div>
   );
 }
