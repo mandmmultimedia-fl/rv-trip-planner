@@ -271,15 +271,15 @@ export default function PackingListPage() {
                   Generate Smart List
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>Generate Smart Packing List</DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription className="text-sm">
                     Perfect for extended RV trips! Tell us about your journey and we'll create a personalized packing list that accounts for multiple seasons, climate zones, and temperature ranges you'll encounter.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="col-span-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="col-span-full">
                     <Label htmlFor="gen-name">List Name</Label>
                     <Input
                       id="gen-name"
@@ -350,9 +350,9 @@ export default function PackingListPage() {
                     </div>
                   </div>
                   
-                  <div className="col-span-2">
+                  <div className="col-span-full">
                     <Label htmlFor="climate-zones">Climate Zones You'll Travel Through</Label>
-                    <div className="grid grid-cols-2 gap-2 mt-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
                       {CLIMATE_ZONES.map((zone) => (
                         <label key={zone.id} className="flex items-center space-x-2 text-sm">
                           <Checkbox
@@ -377,7 +377,7 @@ export default function PackingListPage() {
                     </div>
                   </div>
                   
-                  <div className="col-span-2">
+                  <div className="col-span-full">
                     <Label htmlFor="destinations">Destinations (comma-separated)</Label>
                     <Input
                       id="destinations"
@@ -387,7 +387,7 @@ export default function PackingListPage() {
                     />
                   </div>
                   
-                  <div className="col-span-2">
+                  <div className="col-span-full">
                     <Label htmlFor="activities">Planned Activities (comma-separated)</Label>
                     <Input
                       id="activities"
