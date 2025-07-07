@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import SharedHeader from "@/components/shared-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -186,8 +185,7 @@ export default function PackingListPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <SharedHeader />
+      <div className="unified-tab-content">
         <div className="container mx-auto p-6">
           <div className="text-center py-12">
             <Package className="mx-auto h-12 w-12 text-gray-400 mb-4" />
@@ -199,14 +197,16 @@ export default function PackingListPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <SharedHeader />
-      <div className="container mx-auto p-6 space-y-6">
+    <div className="unified-tab-content">
+      <div className="unified-tab-header">
+        <h2 className="unified-tab-title">Smart Packing Lists</h2>
+        <p className="unified-tab-description">
+          AI-powered packing list generation based on your trip details, destinations, and activities
+        </p>
+      </div>
+      
+      <div className="space-y-6">
         <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold">Smart Packing Lists</h1>
-            <p className="text-muted-foreground">Generate intelligent packing lists based on your trip details</p>
-          </div>
           
           <div className="flex gap-3">
             <Dialog open={showNewList} onOpenChange={setShowNewList}>

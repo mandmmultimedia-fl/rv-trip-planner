@@ -17,7 +17,6 @@ export default function SharedHeader() {
             <Link href="/" className="text-muted-foreground hover:text-forest-600 transition-colors">Dashboard</Link>
             <Link href="/my-trips" className="text-muted-foreground hover:text-forest-600 transition-colors">My Trips</Link>
             <Link href="/saved-places" className="text-muted-foreground hover:text-forest-600 transition-colors">Saved Places</Link>
-            <Link href="/packing-list" className="text-muted-foreground hover:text-forest-600 transition-colors">Packing List</Link>
             <Link href="/profile" className="text-muted-foreground hover:text-forest-600 transition-colors">Profile</Link>
           </nav>
           <button 
@@ -53,13 +52,6 @@ export default function SharedHeader() {
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Saved Places
-            </Link>
-            <Link 
-              href="/packing-list" 
-              className="block text-muted-foreground hover:text-forest-600 transition-colors py-2"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Packing List
             </Link>
             <Link 
               href="/profile" 
