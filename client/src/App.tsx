@@ -10,6 +10,7 @@ import TripPlanner from "@/pages/trip-planner";
 import SavedPlacesPage from "@/pages/saved-places";
 import ProfilePage from "@/pages/profile";
 import MyTripsPage from "@/pages/my-trips";
+import PackingListPage from "@/pages/packing-list";
 import NotFound from "@/pages/not-found";
 
 function AppWithChatbot() {
@@ -66,6 +67,7 @@ function AppWithChatbot() {
         <Route path="/saved-places" component={SavedPlacesPage} />
         <Route path="/profile" component={ProfilePage} />
         <Route path="/my-trips" component={MyTripsPage} />
+        <Route path="/packing-list" component={PackingListPage} />
         <Route component={NotFound} />
       </Switch>
       

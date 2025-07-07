@@ -1,6 +1,6 @@
 import { 
   trips, campgrounds, itineraryDays, activities, expenses, vehicles, routes, maintenanceItems,
-  savedPlaces, userProfiles, tripList,
+  savedPlaces, userProfiles, tripList, packingLists, packingItems,
   type Trip, type InsertTrip, 
   type Campground, type InsertCampground,
   type ItineraryDay, type InsertItineraryDay,
@@ -11,7 +11,9 @@ import {
   type MaintenanceItem, type InsertMaintenanceItem,
   type SavedPlace, type InsertSavedPlace,
   type UserProfile, type InsertUserProfile,
-  type TripListItem, type InsertTripListItem
+  type TripListItem, type InsertTripListItem,
+  type PackingList, type InsertPackingList,
+  type PackingItem, type InsertPackingItem
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -90,6 +92,21 @@ export interface IStorage {
   addUserTrip(tripListData: InsertTripListItem): Promise<TripListItem>;
   updateUserTrip(id: number, updates: Partial<InsertTripListItem>): Promise<TripListItem | undefined>;
   removeUserTrip(id: number): Promise<boolean>;
+
+  // Packing Lists
+  getPackingLists(userId: string): Promise<PackingList[]>;
+  getPackingListsByTrip(tripId: number): Promise<PackingList[]>;
+  getPackingListWithItems(id: number): Promise<PackingList & { items: PackingItem[] }>;
+  createPackingList(list: InsertPackingList): Promise<PackingList>;
+  updatePackingList(id: number, updates: Partial<InsertPackingList>): Promise<PackingList | undefined>;
+  deletePackingList(id: number): Promise<boolean>;
+
+  // Packing Items
+  getPackingItems(packingListId: number): Promise<PackingItem[]>;
+  addPackingItem(item: InsertPackingItem): Promise<PackingItem>;
+  addPackingItems(items: InsertPackingItem[]): Promise<PackingItem[]>;
+  updatePackingItem(id: number, updates: Partial<InsertPackingItem>): Promise<PackingItem | undefined>;
+  deletePackingItem(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -104,6 +121,8 @@ export class MemStorage implements IStorage {
   private savedPlaces: Map<number, SavedPlace>;
   private userProfiles: Map<number, UserProfile>;
   private tripList: Map<number, TripListItem>;
+  private packingLists: Map<number, PackingList>;
+  private packingItems: Map<number, PackingItem>;
   private currentId: number;
 
   constructor() {
@@ -118,6 +137,8 @@ export class MemStorage implements IStorage {
     this.savedPlaces = new Map();
     this.userProfiles = new Map();
     this.tripList = new Map();
+    this.packingLists = new Map();
+    this.packingItems = new Map();
     this.currentId = 1;
     
     // Populate with sample data based on the Google Sheet fields
@@ -960,6 +981,95 @@ export class MemStorage implements IStorage {
     return this.tripList.delete(id);
   }
 
+  // Packing Lists
+  async getPackingLists(userId: string): Promise<PackingList[]> {
+    return Array.from(this.packingLists.values()).filter(list => list.userId === userId);
+  }
+
+  async getPackingListsByTrip(tripId: number): Promise<PackingList[]> {
+    return Array.from(this.packingLists.values()).filter(list => list.tripId === tripId);
+  }
+
+  async getPackingListWithItems(id: number): Promise<PackingList & { items: PackingItem[] }> {
+    const list = this.packingLists.get(id);
+    if (!list) {
+      throw new Error(`Packing list with id ${id} not found`);
+    }
+    
+    const items = Array.from(this.packingItems.values()).filter(item => item.packingListId === id);
+    return { ...list, items };
+  }
+
+  async createPackingList(insertList: InsertPackingList): Promise<PackingList> {
+    const id = this.currentId++;
+    const list: PackingList = {
+      id,
+      ...insertList,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.packingLists.set(id, list);
+    return list;
+  }
+
+  async updatePackingList(id: number, updates: Partial<InsertPackingList>): Promise<PackingList | undefined> {
+    const list = this.packingLists.get(id);
+    if (!list) return undefined;
+    
+    const updated = { ...list, ...updates, updatedAt: new Date() };
+    this.packingLists.set(id, updated);
+    return updated;
+  }
+
+  async deletePackingList(id: number): Promise<boolean> {
+    // Delete associated items first
+    Array.from(this.packingItems.entries()).forEach(([itemId, item]) => {
+      if (item.packingListId === id) {
+        this.packingItems.delete(itemId);
+      }
+    });
+    
+    return this.packingLists.delete(id);
+  }
+
+  // Packing Items
+  async getPackingItems(packingListId: number): Promise<PackingItem[]> {
+    return Array.from(this.packingItems.values()).filter(item => item.packingListId === packingListId);
+  }
+
+  async addPackingItem(insertItem: InsertPackingItem): Promise<PackingItem> {
+    const id = this.currentId++;
+    const item: PackingItem = {
+      id,
+      ...insertItem,
+      createdAt: new Date(),
+    };
+    this.packingItems.set(id, item);
+    return item;
+  }
+
+  async addPackingItems(insertItems: InsertPackingItem[]): Promise<PackingItem[]> {
+    const items: PackingItem[] = [];
+    for (const insertItem of insertItems) {
+      const item = await this.addPackingItem(insertItem);
+      items.push(item);
+    }
+    return items;
+  }
+
+  async updatePackingItem(id: number, updates: Partial<InsertPackingItem>): Promise<PackingItem | undefined> {
+    const item = this.packingItems.get(id);
+    if (!item) return undefined;
+    
+    const updated = { ...item, ...updates };
+    this.packingItems.set(id, updated);
+    return updated;
+  }
+
+  async deletePackingItem(id: number): Promise<boolean> {
+    return this.packingItems.delete(id);
+  }
+
   private populateRealTripData() {
     // Create comprehensive trip based on real CSV data
     const realTrip: Trip = {
@@ -1524,6 +1634,82 @@ export class DatabaseStorage implements IStorage {
 
   async deleteMaintenanceItem(id: number): Promise<boolean> {
     const result = await db.delete(maintenanceItems).where(eq(maintenanceItems.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Packing Lists
+  async getPackingLists(userId: string): Promise<PackingList[]> {
+    return await db.select().from(packingLists).where(eq(packingLists.userId, userId));
+  }
+
+  async getPackingListsByTrip(tripId: number): Promise<PackingList[]> {
+    return await db.select().from(packingLists).where(eq(packingLists.tripId, tripId));
+  }
+
+  async getPackingListWithItems(id: number): Promise<PackingList & { items: PackingItem[] }> {
+    const [list] = await db.select().from(packingLists).where(eq(packingLists.id, id));
+    if (!list) {
+      throw new Error(`Packing list with id ${id} not found`);
+    }
+    
+    const items = await db.select().from(packingItems).where(eq(packingItems.packingListId, id));
+    return { ...list, items };
+  }
+
+  async createPackingList(insertList: InsertPackingList): Promise<PackingList> {
+    const [list] = await db
+      .insert(packingLists)
+      .values(insertList)
+      .returning();
+    return list;
+  }
+
+  async updatePackingList(id: number, updates: Partial<InsertPackingList>): Promise<PackingList | undefined> {
+    const [list] = await db
+      .update(packingLists)
+      .set(updates)
+      .where(eq(packingLists.id, id))
+      .returning();
+    return list || undefined;
+  }
+
+  async deletePackingList(id: number): Promise<boolean> {
+    const result = await db.delete(packingLists).where(eq(packingLists.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Packing Items
+  async getPackingItems(packingListId: number): Promise<PackingItem[]> {
+    return await db.select().from(packingItems).where(eq(packingItems.packingListId, packingListId));
+  }
+
+  async addPackingItem(insertItem: InsertPackingItem): Promise<PackingItem> {
+    const [item] = await db
+      .insert(packingItems)
+      .values(insertItem)
+      .returning();
+    return item;
+  }
+
+  async addPackingItems(insertItems: InsertPackingItem[]): Promise<PackingItem[]> {
+    const items = await db
+      .insert(packingItems)
+      .values(insertItems)
+      .returning();
+    return items;
+  }
+
+  async updatePackingItem(id: number, updates: Partial<InsertPackingItem>): Promise<PackingItem | undefined> {
+    const [item] = await db
+      .update(packingItems)
+      .set(updates)
+      .where(eq(packingItems.id, id))
+      .returning();
+    return item || undefined;
+  }
+
+  async deletePackingItem(id: number): Promise<boolean> {
+    const result = await db.delete(packingItems).where(eq(packingItems.id, id));
     return result.rowCount > 0;
   }
 }

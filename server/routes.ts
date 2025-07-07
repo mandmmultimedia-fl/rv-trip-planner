@@ -4,7 +4,8 @@ import { storage } from "./storage";
 import { 
   insertTripSchema, insertCampgroundSchema, insertItineraryDaySchema,
   insertActivitySchema, insertExpenseSchema, insertVehicleSchema, 
-  insertRouteSchema, insertMaintenanceItemSchema
+  insertRouteSchema, insertMaintenanceItemSchema, insertPackingListSchema,
+  insertPackingItemSchema
 } from "@shared/schema";
 import { availabilityService, type AvailabilitySearchParams } from "./services/availability";
 import { discoveryService, type DiscoverySearchParams } from "./services/discovery";
@@ -19,6 +20,7 @@ import { googleMapsService } from './services/google-maps';
 import type { RouteRequest, PlaceSearchRequest, GeocodingRequest } from './services/google-maps';
 import { atlasObscuraService, type AtlasObscuraSearchParams } from './services/atlas-obscura';
 import { importCSVData } from "./import-csv-data";
+import { packingGeneratorService, type PackingGeneratorParams } from './services/packing-generator';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Trip routes
@@ -2763,6 +2765,133 @@ What specific part of your trip would you like me to help you enhance? I've got 
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to remove trip from user list" });
+    }
+  });
+
+  // Packing List endpoints
+  app.get("/api/packing-lists/:userId", async (req, res) => {
+    try {
+      const packingLists = await storage.getPackingLists(req.params.userId);
+      res.json(packingLists);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch packing lists" });
+    }
+  });
+
+  app.get("/api/packing-lists/trip/:tripId", async (req, res) => {
+    try {
+      const packingLists = await storage.getPackingListsByTrip(parseInt(req.params.tripId));
+      res.json(packingLists);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch packing lists for trip" });
+    }
+  });
+
+  app.post("/api/packing-lists", async (req, res) => {
+    try {
+      const listData = insertPackingListSchema.parse(req.body);
+      const packingList = await storage.createPackingList(listData);
+      res.json(packingList);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create packing list" });
+    }
+  });
+
+  app.post("/api/packing-lists/generate", async (req, res) => {
+    try {
+      const params: PackingGeneratorParams & { userId?: string; tripId?: number; name?: string } = req.body;
+      const generatedItems = packingGeneratorService.generatePackingList(params);
+      
+      // Create the packing list first
+      const listData = {
+        userId: params.userId || "demo-user",
+        tripId: params.tripId || null,
+        name: params.name || "Generated Packing List",
+        description: `Auto-generated list for ${params.duration} day trip`,
+        duration: params.duration,
+        destinations: params.destinations,
+        season: params.season,
+        climate: params.climate,
+        activities: params.activities,
+        rvType: params.rvType,
+        isGenerated: true,
+        isTemplate: false,
+      };
+      
+      const packingList = await storage.createPackingList(listData);
+      
+      // Add the generated items to the list
+      const itemsWithListId = generatedItems.map(item => ({
+        ...item,
+        packingListId: packingList.id
+      }));
+      
+      await storage.addPackingItems(itemsWithListId);
+      
+      // Return the complete packing list with items
+      const completeList = await storage.getPackingListWithItems(packingList.id);
+      res.json(completeList);
+    } catch (error) {
+      console.error("Error generating packing list:", error);
+      res.status(500).json({ error: "Failed to generate packing list" });
+    }
+  });
+
+  app.get("/api/packing-lists/:id/items", async (req, res) => {
+    try {
+      const items = await storage.getPackingItems(parseInt(req.params.id));
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch packing items" });
+    }
+  });
+
+  app.post("/api/packing-lists/:id/items", async (req, res) => {
+    try {
+      const itemData = insertPackingItemSchema.parse(req.body);
+      itemData.packingListId = parseInt(req.params.id);
+      const item = await storage.addPackingItem(itemData);
+      res.json(item);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to add packing item" });
+    }
+  });
+
+  app.patch("/api/packing-items/:id", async (req, res) => {
+    try {
+      const updates = req.body;
+      const item = await storage.updatePackingItem(parseInt(req.params.id), updates);
+      res.json(item);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update packing item" });
+    }
+  });
+
+  app.delete("/api/packing-items/:id", async (req, res) => {
+    try {
+      await storage.deletePackingItem(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete packing item" });
+    }
+  });
+
+  app.patch("/api/packing-lists/:id", async (req, res) => {
+    try {
+      const updates = req.body;
+      const packingList = await storage.updatePackingList(parseInt(req.params.id), updates);
+      res.json(packingList);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update packing list" });
+    }
+  });
+
+  app.delete("/api/packing-lists/:id", async (req, res) => {
+    try {
+      await storage.deletePackingList(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete packing list" });
     }
   });
 

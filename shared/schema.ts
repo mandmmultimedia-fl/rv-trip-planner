@@ -383,10 +383,56 @@ export const tripList = pgTable("trip_list", {
   roleIdx: index("trip_list_role_idx").on(table.role),
 }));
 
+// Packing List Tables
+export const packingLists = pgTable("packing_lists", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").references(() => trips.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  duration: integer("duration"), // days
+  destinations: text("destinations").array().default([]),
+  season: varchar("season"), // spring, summer, fall, winter
+  climate: varchar("climate"), // hot, mild, cold, mixed
+  activities: text("activities").array().default([]),
+  rvType: varchar("rv_type"), // motorhome, travel-trailer, fifth-wheel
+  isGenerated: boolean("is_generated").default(false),
+  isTemplate: boolean("is_template").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  userIdIdx: index("packing_lists_user_id_idx").on(table.userId),
+  tripIdIdx: index("packing_lists_trip_id_idx").on(table.tripId),
+  seasonIdx: index("packing_lists_season_idx").on(table.season),
+  climateIdx: index("packing_lists_climate_idx").on(table.climate),
+}));
+
+export const packingItems = pgTable("packing_items", {
+  id: serial("id").primaryKey(),
+  packingListId: integer("packing_list_id").references(() => packingLists.id, { onDelete: "cascade" }),
+  category: varchar("category").notNull(), // clothing, electronics, kitchen, outdoor, personal, safety, tools
+  item: varchar("item").notNull(),
+  quantity: integer("quantity").default(1),
+  packed: boolean("packed").default(false),
+  essential: boolean("essential").default(false),
+  weatherDependent: boolean("weather_dependent").default(false),
+  activitySpecific: varchar("activity_specific"), // hiking, swimming, cooking, etc.
+  notes: text("notes"),
+  priority: integer("priority").default(2), // 1=high, 2=medium, 3=low
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  packingListIdIdx: index("packing_items_list_id_idx").on(table.packingListId),
+  categoryIdx: index("packing_items_category_idx").on(table.category),
+  packedIdx: index("packing_items_packed_idx").on(table.packed),
+  essentialIdx: index("packing_items_essential_idx").on(table.essential),
+}));
+
 // Schema validation for saved places and profiles
 export const insertSavedPlaceSchema = createInsertSchema(savedPlaces).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripListSchema = createInsertSchema(tripList).omit({ id: true, createdAt: true });
+export const insertPackingListSchema = createInsertSchema(packingLists).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertPackingItemSchema = createInsertSchema(packingItems).omit({ id: true, createdAt: true });
 
 // Types for saved places and profiles
 export type SavedPlace = typeof savedPlaces.$inferSelect;
@@ -395,3 +441,7 @@ export type UserProfile = typeof userProfiles.$inferSelect;
 export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
 export type TripListItem = typeof tripList.$inferSelect;
 export type InsertTripListItem = z.infer<typeof insertTripListSchema>;
+export type PackingList = typeof packingLists.$inferSelect;
+export type InsertPackingList = z.infer<typeof insertPackingListSchema>;
+export type PackingItem = typeof packingItems.$inferSelect;
+export type InsertPackingItem = z.infer<typeof insertPackingItemSchema>;
