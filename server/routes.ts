@@ -2802,16 +2802,16 @@ What specific part of your trip would you like me to help you enhance? I've got 
       const params: PackingGeneratorParams & { userId?: string; tripId?: number; name?: string } = req.body;
       const generatedItems = packingGeneratorService.generatePackingList(params);
       
-      // Create the packing list first
+      // Create the packing list first (temporarily convert new params to old format)
       const listData = {
         userId: params.userId || "demo-user",
         tripId: params.tripId || null,
         name: params.name || "Generated Packing List",
-        description: `Auto-generated list for ${params.duration} day trip`,
+        description: `Auto-generated list for ${params.duration} day trip (${params.tempRangeLow}°F - ${params.tempRangeHigh}°F, ${params.climateZones.join(', ')})`,
         duration: params.duration,
         destinations: params.destinations,
-        season: params.season,
-        climate: params.climate,
+        season: "multi-season", // temporary placeholder
+        climate: params.climateZones.join(','), // store climate zones as comma-separated string
         activities: params.activities,
         rvType: params.rvType,
         isGenerated: true,
