@@ -33,8 +33,16 @@ const CATEGORIES = [
   { id: "tools", name: "Tools", icon: "🔧" },
 ];
 
-const SEASONS = ["spring", "summer", "fall", "winter"];
-const CLIMATES = ["hot", "mild", "cold", "mixed"];
+const CLIMATE_ZONES = [
+  { id: "desert", name: "Desert/Arid", description: "Hot days, cool nights, low humidity" },
+  { id: "tropical", name: "Tropical/Humid", description: "Hot and humid year-round" },
+  { id: "temperate", name: "Temperate", description: "Mild temperatures, seasonal variation" },
+  { id: "mountain", name: "Mountain/Alpine", description: "Cool temperatures, potential snow" },
+  { id: "coastal", name: "Coastal", description: "Moderate temps, ocean influence" },
+  { id: "continental", name: "Continental", description: "Hot summers, cold winters" },
+  { id: "northern", name: "Northern/Subarctic", description: "Cool summers, very cold winters" }
+];
+
 const RV_TYPES = ["motorhome", "travel-trailer", "fifth-wheel"];
 
 export default function PackingListPage() {
@@ -45,9 +53,11 @@ export default function PackingListPage() {
   const [generatorForm, setGeneratorForm] = useState({
     name: "",
     duration: 7,
+    startDate: "",
     destinations: "",
-    season: "summer",
-    climate: "mild",
+    climateZones: [] as string[],
+    tempRangeLow: 40,
+    tempRangeHigh: 90,
     activities: "",
     rvType: "motorhome"
   });
@@ -83,9 +93,11 @@ export default function PackingListPage() {
       setGeneratorForm({
         name: "",
         duration: 7,
+        startDate: "",
         destinations: "",
-        season: "summer",
-        climate: "mild",
+        climateZones: [] as string[],
+        tempRangeLow: 40,
+        tempRangeHigh: 90,
         activities: "",
         rvType: "motorhome"
       });
@@ -263,7 +275,7 @@ export default function PackingListPage() {
                 <DialogHeader>
                   <DialogTitle>Generate Smart Packing List</DialogTitle>
                   <DialogDescription>
-                    Tell us about your trip and we'll create a personalized packing list with items tailored to your destination, duration, and activities.
+                    Perfect for extended RV trips! Tell us about your journey and we'll create a personalized packing list that accounts for multiple seasons, climate zones, and temperature ranges you'll encounter.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid grid-cols-2 gap-4">
@@ -306,35 +318,63 @@ export default function PackingListPage() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="season">Season</Label>
-                    <Select value={generatorForm.season} onValueChange={(value) => setGeneratorForm(prev => ({ ...prev, season: value }))}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {SEASONS.map(season => (
-                          <SelectItem key={season} value={season}>
-                            {season.charAt(0).toUpperCase() + season.slice(1)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="start-date">Trip Start Date</Label>
+                    <Input
+                      id="start-date"
+                      type="date"
+                      value={generatorForm.startDate}
+                      onChange={(e) => setGeneratorForm(prev => ({ ...prev, startDate: e.target.value }))}
+                    />
                   </div>
                   
                   <div>
-                    <Label htmlFor="climate">Climate</Label>
-                    <Select value={generatorForm.climate} onValueChange={(value) => setGeneratorForm(prev => ({ ...prev, climate: value }))}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {CLIMATES.map(climate => (
-                          <SelectItem key={climate} value={climate}>
-                            {climate.charAt(0).toUpperCase() + climate.slice(1)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="temp-range">Temperature Range (°F)</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        min="0"
+                        max="120"
+                        value={generatorForm.tempRangeLow}
+                        onChange={(e) => setGeneratorForm(prev => ({ ...prev, tempRangeLow: parseInt(e.target.value) || 0 }))}
+                        placeholder="Low"
+                      />
+                      <span className="text-muted-foreground">to</span>
+                      <Input
+                        type="number"
+                        min="0"
+                        max="120"
+                        value={generatorForm.tempRangeHigh}
+                        onChange={(e) => setGeneratorForm(prev => ({ ...prev, tempRangeHigh: parseInt(e.target.value) || 100 }))}
+                        placeholder="High"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="col-span-2">
+                    <Label htmlFor="climate-zones">Climate Zones You'll Travel Through</Label>
+                    <div className="grid grid-cols-2 gap-2 mt-2">
+                      {CLIMATE_ZONES.map((zone) => (
+                        <label key={zone.id} className="flex items-center space-x-2 text-sm">
+                          <Checkbox
+                            checked={generatorForm.climateZones.includes(zone.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setGeneratorForm(prev => ({
+                                  ...prev,
+                                  climateZones: [...prev.climateZones, zone.id]
+                                }));
+                              } else {
+                                setGeneratorForm(prev => ({
+                                  ...prev,
+                                  climateZones: prev.climateZones.filter(z => z !== zone.id)
+                                }));
+                              }
+                            }}
+                          />
+                          <span>{zone.name}</span>
+                        </label>
+                      ))}
+                    </div>
                   </div>
                   
                   <div className="col-span-2">
@@ -343,7 +383,7 @@ export default function PackingListPage() {
                       id="destinations"
                       value={generatorForm.destinations}
                       onChange={(e) => setGeneratorForm(prev => ({ ...prev, destinations: e.target.value }))}
-                      placeholder="e.g., Yellowstone, Grand Teton, Jackson"
+                      placeholder="e.g., Fort Myers FL, Yellowstone WY, Newport OR, Moab UT"
                     />
                   </div>
                   

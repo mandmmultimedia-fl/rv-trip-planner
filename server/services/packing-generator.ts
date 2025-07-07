@@ -2,9 +2,11 @@ import { type InsertPackingItem } from "@shared/schema";
 
 export interface PackingGeneratorParams {
   duration: number;
+  startDate?: string;
   destinations: string[];
-  season: string;
-  climate: string;
+  climateZones: string[];
+  tempRangeLow: number;
+  tempRangeHigh: number;
   activities: string[];
   rvType: string;
 }
@@ -159,8 +161,10 @@ export class PackingGeneratorService {
       }
     }
 
-    // Add climate-specific items
-    items.push(...this.getClimateSpecificItems(params.climate));
+    // Add climate-specific items for each zone
+    for (const climateZone of params.climateZones) {
+      items.push(...this.getClimateSpecificItems(climateZone, params.tempRangeLow, params.tempRangeHigh));
+    }
     
     // Add activity-specific items
     items.push(...this.getActivitySpecificItems(params.activities));
@@ -179,9 +183,9 @@ export class PackingGeneratorService {
       );
     }
 
-    // Check weather-dependent items
+    // Check weather-dependent items based on temperature range and climate zones
     if (item.weatherDependent) {
-      return this.isWeatherAppropriate(item, params.season, params.climate);
+      return this.isWeatherAppropriate(item, params.climateZones, params.tempRangeLow, params.tempRangeHigh);
     }
 
     // Include non-essential items for longer trips
@@ -190,26 +194,42 @@ export class PackingGeneratorService {
     return false;
   }
 
-  private isWeatherAppropriate(item: PackingTemplateItem, season: string, climate: string): boolean {
+  private isWeatherAppropriate(item: PackingTemplateItem, climateZones: string[], tempLow: number, tempHigh: number): boolean {
     const itemName = item.item.toLowerCase();
     
-    // Hot weather items
-    if (climate === "hot" || season === "summer") {
-      if (itemName.includes("shorts") || itemName.includes("swim") || itemName.includes("sunscreen")) {
+    // Hot weather items (above 80°F)
+    if (tempHigh > 80) {
+      if (itemName.includes("shorts") || itemName.includes("swim") || itemName.includes("sunscreen") || 
+          itemName.includes("tank") || itemName.includes("sandals")) {
         return true;
       }
     }
 
-    // Cold weather items
-    if (climate === "cold" || season === "winter") {
-      if (itemName.includes("jacket") || itemName.includes("warm") || itemName.includes("hat")) {
+    // Cold weather items (below 50°F)
+    if (tempLow < 50) {
+      if (itemName.includes("jacket") || itemName.includes("warm") || itemName.includes("hat") ||
+          itemName.includes("gloves") || itemName.includes("thermal") || itemName.includes("boots")) {
         return true;
       }
     }
 
-    // Rainy season items
-    if (season === "spring" || season === "fall") {
-      if (itemName.includes("rain") || itemName.includes("jacket")) {
+    // Mountain/alpine climate items
+    if (climateZones.includes("mountain") || climateZones.includes("northern")) {
+      if (itemName.includes("jacket") || itemName.includes("warm") || itemName.includes("layers")) {
+        return true;
+      }
+    }
+
+    // Desert climate items
+    if (climateZones.includes("desert")) {
+      if (itemName.includes("sun") || itemName.includes("hat") || itemName.includes("water")) {
+        return true;
+      }
+    }
+
+    // Coastal/tropical items
+    if (climateZones.includes("coastal") || climateZones.includes("tropical")) {
+      if (itemName.includes("rain") || itemName.includes("humid") || itemName.includes("swim")) {
         return true;
       }
     }
@@ -217,30 +237,70 @@ export class PackingGeneratorService {
     return true; // Default to include
   }
 
-  private getClimateSpecificItems(climate: string): InsertPackingItem[] {
+  private getClimateSpecificItems(climateZone: string, tempLow: number, tempHigh: number): InsertPackingItem[] {
     const items: InsertPackingItem[] = [];
 
-    switch (climate) {
-      case "hot":
+    switch (climateZone) {
+      case "desert":
         items.push(
-          { category: "clothing", item: "Extra shorts", quantity: 2, packed: false, essential: false, weatherDependent: true, priority: 2 },
-          { category: "personal", item: "Cooling towels", quantity: 2, packed: false, essential: false, weatherDependent: true, priority: 2 },
-          { category: "outdoor", item: "Portable fan", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 }
+          { category: "clothing", item: "Wide-brim sun hat", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 },
+          { category: "personal", item: "High SPF sunscreen", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 1 },
+          { category: "outdoor", item: "Extra water bottles", quantity: 4, packed: false, essential: true, weatherDependent: true, priority: 1 },
+          { category: "clothing", item: "Light long sleeves", quantity: 2, packed: false, essential: false, weatherDependent: true, priority: 2 }
         );
         break;
-      case "cold":
+      case "tropical":
         items.push(
-          { category: "clothing", item: "Thermal underwear", quantity: 2, packed: false, essential: false, weatherDependent: true, priority: 2 },
-          { category: "clothing", item: "Heavy winter coat", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 1 },
-          { category: "tools", item: "Ice scraper", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 }
+          { category: "clothing", item: "Quick-dry clothes", quantity: 3, packed: false, essential: false, weatherDependent: true, priority: 2 },
+          { category: "personal", item: "Anti-humidity products", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 },
+          { category: "outdoor", item: "Mosquito repellent", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 },
+          { category: "outdoor", item: "Rain poncho", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 }
         );
         break;
-      case "mixed":
+      case "mountain":
         items.push(
-          { category: "clothing", item: "Layers clothing", quantity: 3, packed: false, essential: false, weatherDependent: true, priority: 2 },
-          { category: "clothing", item: "Waterproof jacket", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 }
+          { category: "clothing", item: "Layering system", quantity: 3, packed: false, essential: false, weatherDependent: true, priority: 1 },
+          { category: "clothing", item: "Warm insulated jacket", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 1 },
+          { category: "outdoor", item: "Altitude sickness meds", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 },
+          { category: "safety", item: "Emergency whistle", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 }
         );
         break;
+      case "coastal":
+        items.push(
+          { category: "clothing", item: "Wind-resistant jacket", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 },
+          { category: "outdoor", item: "Beach umbrella", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 3 },
+          { category: "personal", item: "Salt-water soap", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 3 }
+        );
+        break;
+      case "continental":
+        items.push(
+          { category: "clothing", item: "Multi-season wardrobe", quantity: 5, packed: false, essential: false, weatherDependent: true, priority: 1 },
+          { category: "clothing", item: "Heavy winter gear", quantity: 2, packed: false, essential: false, weatherDependent: true, priority: 2 },
+          { category: "clothing", item: "Summer cooling gear", quantity: 2, packed: false, essential: false, weatherDependent: true, priority: 2 }
+        );
+        break;
+      case "northern":
+        items.push(
+          { category: "clothing", item: "Arctic-rated clothing", quantity: 3, packed: false, essential: false, weatherDependent: true, priority: 1 },
+          { category: "tools", item: "Vehicle winterization kit", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 1 },
+          { category: "safety", item: "Emergency cold weather gear", quantity: 1, packed: false, essential: true, weatherDependent: true, priority: 1 }
+        );
+        break;
+    }
+
+    // Add temperature-specific items
+    if (tempHigh > 90) {
+      items.push(
+        { category: "outdoor", item: "Portable cooling towels", quantity: 3, packed: false, essential: false, weatherDependent: true, priority: 2 },
+        { category: "electronics", item: "Extra fans", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 2 }
+      );
+    }
+
+    if (tempLow < 40) {
+      items.push(
+        { category: "clothing", item: "Thermal base layers", quantity: 2, packed: false, essential: false, weatherDependent: true, priority: 1 },
+        { category: "tools", item: "RV winterization supplies", quantity: 1, packed: false, essential: false, weatherDependent: true, priority: 1 }
+      );
     }
 
     return items;
