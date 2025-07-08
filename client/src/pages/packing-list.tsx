@@ -77,15 +77,14 @@ export default function PackingListPage() {
   // Generate packing list mutation
   const generateListMutation = useMutation({
     mutationFn: async (params: any) => {
-      return apiRequest("/api/packing-lists/generate", {
-        method: "POST",
-        body: {
-          ...params,
-          userId: "demo-user",
-          destinations: params.destinations.split(",").map((d: string) => d.trim()).filter(Boolean),
-          activities: params.activities.split(",").map((a: string) => a.trim()).filter(Boolean),
-        }
-      });
+      const requestData = {
+        ...params,
+        userId: "demo-user",
+        destinations: params.destinations.split(",").map((d: string) => d.trim()).filter(Boolean),
+        activities: params.activities.split(",").map((a: string) => a.trim()).filter(Boolean),
+      };
+      const response = await apiRequest("POST", "/api/packing-lists/generate", requestData);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/packing-lists/demo-user"] });
@@ -150,10 +149,8 @@ export default function PackingListPage() {
   // Toggle item packed status
   const toggleItemMutation = useMutation({
     mutationFn: async ({ itemId, packed }: { itemId: number; packed: boolean }) => {
-      return apiRequest(`/api/packing-items/${itemId}`, {
-        method: "PATCH",
-        body: { packed }
-      });
+      const response = await apiRequest("PATCH", `/api/packing-items/${itemId}`, { packed });
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/packing-lists/demo-user"] });
