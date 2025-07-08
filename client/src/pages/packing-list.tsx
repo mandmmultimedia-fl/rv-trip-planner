@@ -106,10 +106,11 @@ export default function PackingListPage() {
         description: "Your smart packing list has been created based on your trip details.",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error("Packing list generation error:", error);
       toast({
         title: "Generation Failed",
-        description: "Failed to generate packing list. Please try again.",
+        description: error?.message || "Failed to generate packing list. Please try again.",
         variant: "destructive",
       });
     },
@@ -160,7 +161,9 @@ export default function PackingListPage() {
   });
 
   const handleGenerateList = () => {
-    if (!generatorForm.name || !generatorForm.destinations || !generatorForm.duration) {
+    const destinations = generatorForm.destinations.split(",").map((d: string) => d.trim()).filter(Boolean);
+    
+    if (!generatorForm.name || !generatorForm.destinations.trim() || !generatorForm.duration || destinations.length === 0) {
       toast({
         title: "Missing Information",
         description: "Please provide a name, duration, and at least one destination.",
