@@ -427,12 +427,101 @@ export const packingItems = pgTable("packing_items", {
   essentialIdx: index("packing_items_essential_idx").on(table.essential),
 }));
 
+// Booking Preferences System
+export const bookingPreferences = pgTable("booking_preferences", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  isDefault: boolean("is_default").default(false),
+  name: text("name").notNull(), // "Favorite Settings", "National Parks Only", etc.
+  
+  // RV Specifications
+  rvType: text("rv_type").notNull(), // motorhome, travel-trailer, fifth-wheel
+  rvLength: integer("rv_length").notNull(),
+  rvWidth: integer("rv_width").default(8), // feet
+  rvHeight: integer("rv_height").default(12), // feet
+  
+  // Site Requirements
+  requireElectrical: boolean("require_electrical").default(true),
+  requireWater: boolean("require_water").default(true),
+  requireSewer: boolean("require_sewer").default(false),
+  require50amp: boolean("require_50amp").default(false),
+  requireWifi: boolean("require_wifi").default(false),
+  requireLaundry: boolean("require_laundry").default(false),
+  requirePetFriendly: boolean("require_pet_friendly").default(false),
+  
+  // Campground Types (preferences)
+  preferStateParks: boolean("prefer_state_parks").default(true),
+  preferNationalParks: boolean("prefer_national_parks").default(true),
+  preferPrivateRVParks: boolean("prefer_private_rv_parks").default(true),
+  preferCOE: boolean("prefer_coe").default(true), // Corps of Engineers
+  preferBoondocking: boolean("prefer_boondocking").default(false),
+  
+  // Booking Behavior
+  autoBookEnabled: boolean("auto_book_enabled").default(false),
+  maxPricePerNight: real("max_price_per_night").default(100),
+  advanceBookingDays: integer("advance_booking_days").default(14), // how far ahead to book
+  minStayLength: integer("min_stay_length").default(1),
+  maxStayLength: integer("max_stay_length").default(14),
+  
+  // Notification Preferences
+  notifyAvailabilityFound: boolean("notify_availability_found").default(true),
+  notifyBookingSuccess: boolean("notify_booking_success").default(true),
+  notifyPriceDrops: boolean("notify_price_drops").default(false),
+  notifyCancellations: boolean("notify_cancellations").default(true),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  userIdIdx: index("booking_preferences_user_id_idx").on(table.userId),
+  defaultIdx: index("booking_preferences_default_idx").on(table.isDefault),
+}));
+
+// Automatic Booking Queue
+export const bookingQueue = pgTable("booking_queue", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").notNull().references(() => trips.id, { onDelete: 'cascade' }),
+  userId: text("user_id").notNull(),
+  preferencesId: integer("preferences_id").notNull().references(() => bookingPreferences.id, { onDelete: 'cascade' }),
+  
+  // Target booking details
+  targetLocation: text("target_location").notNull(),
+  targetCheckIn: date("target_check_in").notNull(),
+  targetCheckOut: date("target_check_out").notNull(),
+  priority: integer("priority").default(5), // 1-10, higher = more important
+  
+  // Status tracking
+  status: text("status").notNull().default("searching"), // searching, found, booking, booked, failed, cancelled
+  lastSearched: timestamp("last_searched"),
+  searchAttempts: integer("search_attempts").default(0),
+  maxSearchAttempts: integer("max_search_attempts").default(50),
+  
+  // Found options
+  foundCampgrounds: text("found_campgrounds").array().default([]), // JSON strings of found options
+  selectedCampgroundId: text("selected_campground_id"),
+  reservationNumber: text("reservation_number"),
+  bookingUrl: text("booking_url"),
+  
+  // Error tracking
+  lastError: text("last_error"),
+  errorCount: integer("error_count").default(0),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  tripIdIdx: index("booking_queue_trip_id_idx").on(table.tripId),
+  statusIdx: index("booking_queue_status_idx").on(table.status),
+  targetDateIdx: index("booking_queue_target_date_idx").on(table.targetCheckIn),
+  priorityIdx: index("booking_queue_priority_idx").on(table.priority),
+}));
+
 // Schema validation for saved places and profiles
 export const insertSavedPlaceSchema = createInsertSchema(savedPlaces).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTripListSchema = createInsertSchema(tripList).omit({ id: true, createdAt: true });
 export const insertPackingListSchema = createInsertSchema(packingLists).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertPackingItemSchema = createInsertSchema(packingItems).omit({ id: true, createdAt: true });
+export const insertBookingPreferencesSchema = createInsertSchema(bookingPreferences).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertBookingQueueSchema = createInsertSchema(bookingQueue).omit({ id: true, createdAt: true, updatedAt: true });
 
 // Types for saved places and profiles
 export type SavedPlace = typeof savedPlaces.$inferSelect;
@@ -445,3 +534,7 @@ export type PackingList = typeof packingLists.$inferSelect;
 export type InsertPackingList = z.infer<typeof insertPackingListSchema>;
 export type PackingItem = typeof packingItems.$inferSelect;
 export type InsertPackingItem = z.infer<typeof insertPackingItemSchema>;
+export type BookingPreferences = typeof bookingPreferences.$inferSelect;
+export type InsertBookingPreferences = z.infer<typeof insertBookingPreferencesSchema>;
+export type BookingQueue = typeof bookingQueue.$inferSelect;
+export type InsertBookingQueue = z.infer<typeof insertBookingQueueSchema>;

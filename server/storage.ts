@@ -1,6 +1,6 @@
 import { 
   trips, campgrounds, itineraryDays, activities, expenses, vehicles, routes, maintenanceItems,
-  savedPlaces, userProfiles, tripList, packingLists, packingItems,
+  savedPlaces, userProfiles, tripList, packingLists, packingItems, bookingPreferences, bookingQueue,
   type Trip, type InsertTrip, 
   type Campground, type InsertCampground,
   type ItineraryDay, type InsertItineraryDay,
@@ -13,7 +13,9 @@ import {
   type UserProfile, type InsertUserProfile,
   type TripListItem, type InsertTripListItem,
   type PackingList, type InsertPackingList,
-  type PackingItem, type InsertPackingItem
+  type PackingItem, type InsertPackingItem,
+  type BookingPreferences, type InsertBookingPreferences,
+  type BookingQueue, type InsertBookingQueue
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -107,6 +109,21 @@ export interface IStorage {
   addPackingItems(items: InsertPackingItem[]): Promise<PackingItem[]>;
   updatePackingItem(id: number, updates: Partial<InsertPackingItem>): Promise<PackingItem | undefined>;
   deletePackingItem(id: number): Promise<boolean>;
+
+  // Booking Preferences
+  getBookingPreferences(userId: string): Promise<BookingPreferences[]>;
+  getDefaultBookingPreferences(userId: string): Promise<BookingPreferences | undefined>;
+  createBookingPreferences(preferences: InsertBookingPreferences): Promise<BookingPreferences>;
+  updateBookingPreferences(id: number, updates: Partial<InsertBookingPreferences>): Promise<BookingPreferences | undefined>;
+  deleteBookingPreferences(id: number): Promise<boolean>;
+
+  // Booking Queue
+  getBookingQueue(userId: string): Promise<BookingQueue[]>;
+  getBookingQueueItem(id: number): Promise<BookingQueue | undefined>;
+  addToBookingQueue(queueItem: InsertBookingQueue): Promise<BookingQueue>;
+  updateBookingQueue(id: number, updates: Partial<InsertBookingQueue>): Promise<BookingQueue | undefined>;
+  removeFromBookingQueue(id: number): Promise<boolean>;
+  getActiveBookingQueue(): Promise<BookingQueue[]>; // All active bookings across users
 }
 
 export class MemStorage implements IStorage {
@@ -123,6 +140,8 @@ export class MemStorage implements IStorage {
   private tripList: Map<number, TripListItem>;
   private packingLists: Map<number, PackingList>;
   private packingItems: Map<number, PackingItem>;
+  private bookingPreferences: Map<number, BookingPreferences>;
+  private bookingQueue: Map<number, BookingQueue>;
   private currentId: number;
 
   constructor() {
@@ -139,6 +158,8 @@ export class MemStorage implements IStorage {
     this.tripList = new Map();
     this.packingLists = new Map();
     this.packingItems = new Map();
+    this.bookingPreferences = new Map();
+    this.bookingQueue = new Map();
     this.currentId = 1;
     
     // Populate with sample data based on the Google Sheet fields
@@ -1072,6 +1093,80 @@ export class MemStorage implements IStorage {
 
   async deletePackingItem(id: number): Promise<boolean> {
     return this.packingItems.delete(id);
+  }
+
+  // Booking Preferences
+  async getBookingPreferences(userId: string): Promise<BookingPreferences[]> {
+    return Array.from(this.bookingPreferences.values()).filter(pref => pref.userId === userId);
+  }
+
+  async getDefaultBookingPreferences(userId: string): Promise<BookingPreferences | undefined> {
+    return Array.from(this.bookingPreferences.values()).find(pref => pref.userId === userId && pref.isDefault);
+  }
+
+  async createBookingPreferences(insertPrefs: InsertBookingPreferences): Promise<BookingPreferences> {
+    const id = this.currentId++;
+    const preferences: BookingPreferences = {
+      id,
+      ...insertPrefs,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.bookingPreferences.set(id, preferences);
+    return preferences;
+  }
+
+  async updateBookingPreferences(id: number, updates: Partial<InsertBookingPreferences>): Promise<BookingPreferences | undefined> {
+    const preferences = this.bookingPreferences.get(id);
+    if (!preferences) return undefined;
+    
+    const updated = { ...preferences, ...updates, updatedAt: new Date() };
+    this.bookingPreferences.set(id, updated);
+    return updated;
+  }
+
+  async deleteBookingPreferences(id: number): Promise<boolean> {
+    return this.bookingPreferences.delete(id);
+  }
+
+  // Booking Queue
+  async getBookingQueue(userId: string): Promise<BookingQueue[]> {
+    return Array.from(this.bookingQueue.values()).filter(item => item.userId === userId);
+  }
+
+  async getBookingQueueItem(id: number): Promise<BookingQueue | undefined> {
+    return this.bookingQueue.get(id);
+  }
+
+  async addToBookingQueue(insertQueue: InsertBookingQueue): Promise<BookingQueue> {
+    const id = this.currentId++;
+    const queueItem: BookingQueue = {
+      id,
+      ...insertQueue,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.bookingQueue.set(id, queueItem);
+    return queueItem;
+  }
+
+  async updateBookingQueue(id: number, updates: Partial<InsertBookingQueue>): Promise<BookingQueue | undefined> {
+    const queueItem = this.bookingQueue.get(id);
+    if (!queueItem) return undefined;
+    
+    const updated = { ...queueItem, ...updates, updatedAt: new Date() };
+    this.bookingQueue.set(id, updated);
+    return updated;
+  }
+
+  async removeFromBookingQueue(id: number): Promise<boolean> {
+    return this.bookingQueue.delete(id);
+  }
+
+  async getActiveBookingQueue(): Promise<BookingQueue[]> {
+    return Array.from(this.bookingQueue.values()).filter(item => 
+      item.status === 'searching' || item.status === 'found'
+    );
   }
 
   private populateRealTripData() {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Route, Settings, Wand2, Calendar, Tent, Package } from "lucide-react";
+import { Route, Settings, Wand2, Calendar, Tent, Package, Bot } from "lucide-react";
 import TripBuilderWizard from "@/components/trip-builder-wizard";
 import TripOptimizer from "@/components/trip-optimizer";
 import RoutesTab from "./routes-tab";
@@ -8,6 +8,7 @@ import ItineraryTab from "./itinerary-tab";
 import CampgroundsTab from "./campgrounds-tab";
 import { UnifiedTripBuilder } from "@/components/trip-builder/unified-trip-builder";
 import PackingListPage from "@/pages/packing-list";
+import AutoBooking from "@/components/auto-booking";
 
 interface UnifiedPlanTabProps {
   tripId: number;
@@ -26,7 +27,7 @@ export function UnifiedPlanTab({ tripId }: UnifiedPlanTabProps) {
       </div>
 
       <Tabs value={activeSubTab} onValueChange={setActiveSubTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-6 mb-6">
+        <TabsList className="grid w-full grid-cols-7 mb-6">
           <TabsTrigger 
             value="itinerary"
             className="flex items-center gap-2 data-[state=active]:bg-forest data-[state=active]:text-white"
@@ -69,6 +70,13 @@ export function UnifiedPlanTab({ tripId }: UnifiedPlanTabProps) {
             <Package className="h-4 w-4" />
             <span className="hidden sm:inline">Packing List</span>
           </TabsTrigger>
+          <TabsTrigger 
+            value="auto-booking"
+            className="flex items-center gap-2 data-[state=active]:bg-forest data-[state=active]:text-white"
+          >
+            <Bot className="h-4 w-4" />
+            <span className="hidden sm:inline">Auto-Booking</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="itinerary" className="mt-0">
@@ -101,6 +109,10 @@ export function UnifiedPlanTab({ tripId }: UnifiedPlanTabProps) {
 
         <TabsContent value="packing-list" className="mt-0">
           <PackingListPage />
+        </TabsContent>
+
+        <TabsContent value="auto-booking" className="mt-0">
+          <AutoBooking />
         </TabsContent>
       </Tabs>
     </div>

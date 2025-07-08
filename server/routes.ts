@@ -5,7 +5,7 @@ import {
   insertTripSchema, insertCampgroundSchema, insertItineraryDaySchema,
   insertActivitySchema, insertExpenseSchema, insertVehicleSchema, 
   insertRouteSchema, insertMaintenanceItemSchema, insertPackingListSchema,
-  insertPackingItemSchema
+  insertPackingItemSchema, insertBookingPreferencesSchema, insertBookingQueueSchema
 } from "@shared/schema";
 import { availabilityService, type AvailabilitySearchParams } from "./services/availability";
 import { discoveryService, type DiscoverySearchParams } from "./services/discovery";
@@ -18,6 +18,8 @@ import {
 } from './services/google-tts';
 import { googleMapsService } from './services/google-maps';
 import type { RouteRequest, PlaceSearchRequest, GeocodingRequest } from './services/google-maps';
+import { autoBookingService } from './services/auto-booking';
+import type { BookingResult, CampgroundOption, SearchCriteria } from './services/auto-booking';
 import { atlasObscuraService, type AtlasObscuraSearchParams } from './services/atlas-obscura';
 import { importCSVData } from "./import-csv-data";
 import { packingGeneratorService, type PackingGeneratorParams } from './services/packing-generator';
@@ -2899,6 +2901,331 @@ What specific part of your trip would you like me to help you enhance? I've got 
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to delete packing list" });
+    }
+  });
+
+  // ============================================
+  // Automatic Booking System API Endpoints
+  // ============================================
+
+  // Booking Preferences endpoints
+  app.get("/api/booking-preferences/:userId", async (req, res) => {
+    try {
+      const preferences = await storage.getBookingPreferences(req.params.userId);
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error fetching booking preferences:", error);
+      res.status(500).json({ error: "Failed to fetch booking preferences" });
+    }
+  });
+
+  app.get("/api/booking-preferences/:userId/default", async (req, res) => {
+    try {
+      const preferences = await storage.getDefaultBookingPreferences(req.params.userId);
+      res.json(preferences || null);
+    } catch (error) {
+      console.error("Error fetching default booking preferences:", error);
+      res.status(500).json({ error: "Failed to fetch default booking preferences" });
+    }
+  });
+
+  app.post("/api/booking-preferences", async (req, res) => {
+    try {
+      const preferencesData = insertBookingPreferencesSchema.parse(req.body);
+      const preferences = await storage.createBookingPreferences(preferencesData);
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error creating booking preferences:", error);
+      res.status(500).json({ error: "Failed to create booking preferences" });
+    }
+  });
+
+  app.patch("/api/booking-preferences/:id", async (req, res) => {
+    try {
+      const updates = req.body;
+      const preferences = await storage.updateBookingPreferences(parseInt(req.params.id), updates);
+      if (!preferences) {
+        return res.status(404).json({ error: "Booking preferences not found" });
+      }
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error updating booking preferences:", error);
+      res.status(500).json({ error: "Failed to update booking preferences" });
+    }
+  });
+
+  app.delete("/api/booking-preferences/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteBookingPreferences(parseInt(req.params.id));
+      if (!success) {
+        return res.status(404).json({ error: "Booking preferences not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting booking preferences:", error);
+      res.status(500).json({ error: "Failed to delete booking preferences" });
+    }
+  });
+
+  // Booking Queue endpoints
+  app.get("/api/booking-queue/:userId", async (req, res) => {
+    try {
+      const queue = await storage.getBookingQueue(req.params.userId);
+      res.json(queue);
+    } catch (error) {
+      console.error("Error fetching booking queue:", error);
+      res.status(500).json({ error: "Failed to fetch booking queue" });
+    }
+  });
+
+  app.post("/api/booking-queue", async (req, res) => {
+    try {
+      const queueData = insertBookingQueueSchema.parse(req.body);
+      const queueItem = await storage.addToBookingQueue(queueData);
+      res.json(queueItem);
+    } catch (error) {
+      console.error("Error adding to booking queue:", error);
+      res.status(500).json({ error: "Failed to add to booking queue" });
+    }
+  });
+
+  app.patch("/api/booking-queue/:id", async (req, res) => {
+    try {
+      const updates = req.body;
+      const queueItem = await storage.updateBookingQueue(parseInt(req.params.id), updates);
+      if (!queueItem) {
+        return res.status(404).json({ error: "Booking queue item not found" });
+      }
+      res.json(queueItem);
+    } catch (error) {
+      console.error("Error updating booking queue:", error);
+      res.status(500).json({ error: "Failed to update booking queue" });
+    }
+  });
+
+  app.delete("/api/booking-queue/:id", async (req, res) => {
+    try {
+      const success = await storage.removeFromBookingQueue(parseInt(req.params.id));
+      if (!success) {
+        return res.status(404).json({ error: "Booking queue item not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error removing from booking queue:", error);
+      res.status(500).json({ error: "Failed to remove from booking queue" });
+    }
+  });
+
+  // Auto-booking search and booking endpoints
+  app.post("/api/booking/search-campgrounds", async (req, res) => {
+    try {
+      const { location, checkIn, checkOut, preferencesId } = req.body;
+      
+      if (!location || !checkIn || !checkOut || !preferencesId) {
+        return res.status(400).json({ 
+          error: "Location, check-in/out dates, and preferences ID are required" 
+        });
+      }
+
+      // Get user preferences
+      const preferences = await storage.getBookingQueueItem(preferencesId);
+      if (!preferences) {
+        return res.status(404).json({ error: "Booking preferences not found" });
+      }
+
+      // Search for available campgrounds using the auto-booking service
+      const mockPreferences = {
+        id: preferencesId,
+        userId: "demo-user",
+        isDefault: false,
+        name: "Search Preferences",
+        rvType: "travel-trailer",
+        rvLength: 30,
+        rvWidth: 8,
+        rvHeight: 12,
+        requireElectrical: true,
+        requireWater: true,
+        requireSewer: false,
+        require50amp: false,
+        requireWifi: false,
+        requireLaundry: false,
+        requirePetFriendly: false,
+        preferStateParks: true,
+        preferNationalParks: true,
+        preferPrivateRVParks: true,
+        preferCOE: true,
+        preferBoondocking: false,
+        autoBookEnabled: false,
+        maxPricePerNight: 100,
+        advanceBookingDays: 14,
+        minStayLength: 1,
+        maxStayLength: 14,
+        notifyAvailabilityFound: true,
+        notifyBookingSuccess: true,
+        notifyPriceDrops: false,
+        notifyCancellations: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      const searchCriteria = {
+        location,
+        checkIn,
+        checkOut,
+        preferences: mockPreferences
+      };
+
+      // Use the auto-booking service to search
+      const mockBookingQueue = {
+        id: Date.now(),
+        tripId: 1,
+        userId: "demo-user",
+        preferencesId,
+        targetLocation: location,
+        targetCheckIn: checkIn,
+        targetCheckOut: checkOut,
+        priority: 5,
+        status: "searching" as const,
+        lastSearched: null,
+        searchAttempts: 0,
+        maxSearchAttempts: 50,
+        foundCampgrounds: [],
+        selectedCampgroundId: null,
+        reservationNumber: null,
+        bookingUrl: null,
+        lastError: null,
+        errorCount: 0,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      const result = await autoBookingService.processBookingQueue(mockBookingQueue, mockPreferences);
+      
+      res.json({
+        success: result.success,
+        campgrounds: result.foundOptions || [],
+        error: result.error
+      });
+
+    } catch (error) {
+      console.error("Error searching campgrounds:", error);
+      res.status(500).json({ error: "Failed to search campgrounds" });
+    }
+  });
+
+  app.post("/api/booking/attempt-booking", async (req, res) => {
+    try {
+      const { queueItemId } = req.body;
+      
+      if (!queueItemId) {
+        return res.status(400).json({ error: "Queue item ID is required" });
+      }
+
+      // Get the queue item and preferences
+      const queueItem = await storage.getBookingQueueItem(queueItemId);
+      if (!queueItem) {
+        return res.status(404).json({ error: "Booking queue item not found" });
+      }
+
+      // For demo purposes, create a mock preferences object
+      const mockPreferences = {
+        id: queueItem.preferencesId,
+        userId: queueItem.userId,
+        isDefault: false,
+        name: "Demo Preferences",
+        rvType: "travel-trailer",
+        rvLength: 30,
+        rvWidth: 8,
+        rvHeight: 12,
+        requireElectrical: true,
+        requireWater: true,
+        requireSewer: false,
+        require50amp: false,
+        requireWifi: false,
+        requireLaundry: false,
+        requirePetFriendly: false,
+        preferStateParks: true,
+        preferNationalParks: true,
+        preferPrivateRVParks: true,
+        preferCOE: true,
+        preferBoondocking: false,
+        autoBookEnabled: true,
+        maxPricePerNight: 100,
+        advanceBookingDays: 14,
+        minStayLength: 1,
+        maxStayLength: 14,
+        notifyAvailabilityFound: true,
+        notifyBookingSuccess: true,
+        notifyPriceDrops: false,
+        notifyCancellations: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      // Process the booking
+      const result = await autoBookingService.processBookingQueue(queueItem, mockPreferences);
+
+      // Update the queue item status based on result
+      if (result.success && result.reservationNumber) {
+        await storage.updateBookingQueue(queueItemId, {
+          status: "booked",
+          reservationNumber: result.reservationNumber,
+          bookingUrl: result.reservationUrl,
+          selectedCampgroundId: result.campgroundId
+        });
+      } else if (result.foundOptions && result.foundOptions.length > 0) {
+        await storage.updateBookingQueue(queueItemId, {
+          status: "found",
+          foundCampgrounds: result.foundOptions.map(option => JSON.stringify(option))
+        });
+      } else {
+        await storage.updateBookingQueue(queueItemId, {
+          status: "failed",
+          lastError: result.error,
+          errorCount: queueItem.errorCount + 1
+        });
+      }
+
+      res.json(result);
+
+    } catch (error) {
+      console.error("Error attempting booking:", error);
+      res.status(500).json({ error: "Failed to attempt booking" });
+    }
+  });
+
+  app.post("/api/booking/validate-preferences", async (req, res) => {
+    try {
+      const preferencesData = req.body;
+      
+      // Create a temporary preferences object for validation
+      const mockPreferences = {
+        ...preferencesData,
+        id: 0,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      const validation = autoBookingService.validateBookingPreferences(mockPreferences);
+      
+      res.json({
+        valid: validation.valid,
+        errors: validation.errors
+      });
+
+    } catch (error) {
+      console.error("Error validating preferences:", error);
+      res.status(500).json({ error: "Failed to validate preferences" });
+    }
+  });
+
+  app.get("/api/booking/queue/active", async (req, res) => {
+    try {
+      const activeQueue = await storage.getActiveBookingQueue();
+      res.json(activeQueue);
+    } catch (error) {
+      console.error("Error fetching active booking queue:", error);
+      res.status(500).json({ error: "Failed to fetch active booking queue" });
     }
   });
 
