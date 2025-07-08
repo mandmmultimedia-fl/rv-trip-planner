@@ -2800,7 +2800,10 @@ What specific part of your trip would you like me to help you enhance? I've got 
   app.post("/api/packing-lists/generate", async (req, res) => {
     try {
       const params: PackingGeneratorParams & { userId?: string; tripId?: number; name?: string } = req.body;
+      console.log("Generating packing list with params:", params);
+      
       const generatedItems = packingGeneratorService.generatePackingList(params);
+      console.log(`Generated ${generatedItems.length} items`);
       
       // Create the packing list first (temporarily convert new params to old format)
       const listData = {
@@ -2819,6 +2822,7 @@ What specific part of your trip would you like me to help you enhance? I've got 
       };
       
       const packingList = await storage.createPackingList(listData);
+      console.log("Created packing list:", packingList.id);
       
       // Add the generated items to the list
       const itemsWithListId = generatedItems.map(item => ({
@@ -2826,10 +2830,13 @@ What specific part of your trip would you like me to help you enhance? I've got 
         packingListId: packingList.id
       }));
       
-      await storage.addPackingItems(itemsWithListId);
+      console.log(`Adding ${itemsWithListId.length} items to list ${packingList.id}`);
+      const savedItems = await storage.addPackingItems(itemsWithListId);
+      console.log(`Saved ${savedItems.length} items`);
       
       // Return the complete packing list with items
       const completeList = await storage.getPackingListWithItems(packingList.id);
+      console.log(`Complete list has ${completeList.items?.length || 0} items`);
       res.json(completeList);
     } catch (error) {
       console.error("Error generating packing list:", error);

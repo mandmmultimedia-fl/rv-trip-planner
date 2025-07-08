@@ -123,11 +123,13 @@ export class PackingGeneratorService {
   ];
 
   generatePackingList(params: PackingGeneratorParams): InsertPackingItem[] {
+    console.log("PackingGeneratorService: Starting generation with params", params);
     const items: InsertPackingItem[] = [];
     
     // Calculate quantity multipliers based on duration
     const durationMultiplier = Math.max(1, Math.ceil(params.duration / 7)); // Weekly multiplier
     const peopleMultiplier = this.estimatePeopleCount(params.rvType);
+    console.log("Multipliers:", { durationMultiplier, peopleMultiplier });
 
     for (const template of this.baseTemplates) {
       for (const templateItem of template.items) {
@@ -169,6 +171,7 @@ export class PackingGeneratorService {
     // Add activity-specific items
     items.push(...this.getActivitySpecificItems(params.activities));
 
+    console.log(`PackingGeneratorService: Generated ${items.length} total items`);
     return items;
   }
 
