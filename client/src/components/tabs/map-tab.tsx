@@ -205,14 +205,14 @@ export default function MapTab({ tripId }: MapTabProps) {
 
 
       {/* Map Header with Controls */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
         <div>
           <h2 className="text-2xl font-bold text-foreground">Trip Map</h2>
           <p className="text-muted-foreground">Visual overview of your RV adventure route</p>
         </div>
         
         {/* Map Type Controls */}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 min-w-0">
           <Button
             variant={mapType === "overview" ? "default" : "outline"}
             size="sm"
@@ -242,6 +242,7 @@ export default function MapTab({ tripId }: MapTabProps) {
           </Button>
           <Button
             onClick={handleCreateRoute}
+            size="sm"
             className="flex items-center gap-2 bg-forest text-white hover:bg-forest-600"
           >
             <Plus className="h-4 w-4" />
