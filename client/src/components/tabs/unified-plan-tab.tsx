@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Route, Settings, Calendar, Tent, Package, Bot } from "lucide-react";
 import TripOptimizer from "@/components/trip-optimizer";
@@ -15,6 +15,22 @@ interface UnifiedPlanTabProps {
 
 export function UnifiedPlanTab({ tripId }: UnifiedPlanTabProps) {
   const [activeSubTab, setActiveSubTab] = useState("itinerary");
+
+  // Listen for sub-tab navigation events
+  useEffect(() => {
+    const handleSubTabNavigation = (event: CustomEvent) => {
+      const { subTab } = event.detail;
+      if (subTab) {
+        setActiveSubTab(subTab);
+      }
+    };
+
+    window.addEventListener('setActiveSubTab', handleSubTabNavigation as EventListener);
+    
+    return () => {
+      window.removeEventListener('setActiveSubTab', handleSubTabNavigation as EventListener);
+    };
+  }, []);
 
   return (
     <div className="unified-tab-content">

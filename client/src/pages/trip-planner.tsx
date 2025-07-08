@@ -73,8 +73,8 @@ export default function TripPlanner() {
     // Handle custom navigation events for route builder
     const handleRouteBuilderNavigation = (event: CustomEvent) => {
       const { tab, subTab } = event.detail;
-      if (tab === 'planning') {
-        setActiveTab('planning');
+      if (tab === 'plan') {
+        setActiveTab('plan');
         // Store the sub-tab preference to pass to the planning component
         setTimeout(() => {
           const planningEvent = new CustomEvent('setActiveSubTab', {

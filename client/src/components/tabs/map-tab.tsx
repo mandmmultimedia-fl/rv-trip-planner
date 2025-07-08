@@ -42,7 +42,7 @@ export default function MapTab({ tripId }: MapTabProps) {
   const handleCreateRoute = () => {
     // Create a custom event to trigger tab navigation
     const event = new CustomEvent('navigateToRouteBuilder', {
-      detail: { tab: 'planning', subTab: 'routes' }
+      detail: { tab: 'plan', subTab: 'routes' }
     });
     window.dispatchEvent(event);
     
