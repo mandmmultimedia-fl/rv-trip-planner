@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, Route, Settings, Wand2 } from "lucide-react";
 import TripBuilderWizard from "@/components/trip-builder-wizard";
@@ -14,6 +14,22 @@ interface PlanningTabProps {
 
 export default function PlanningTab({ tripId, onWizardComplete, onTabChange }: PlanningTabProps) {
   const [activeSubTab, setActiveSubTab] = useState("itinerary");
+
+  // Listen for sub-tab navigation events
+  useEffect(() => {
+    const handleSubTabNavigation = (event: CustomEvent) => {
+      const { subTab } = event.detail;
+      if (subTab) {
+        setActiveSubTab(subTab);
+      }
+    };
+
+    window.addEventListener('setActiveSubTab', handleSubTabNavigation as EventListener);
+    
+    return () => {
+      window.removeEventListener('setActiveSubTab', handleSubTabNavigation as EventListener);
+    };
+  }, []);
 
   return (
     <div className="space-y-6">

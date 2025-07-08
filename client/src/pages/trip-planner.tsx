@@ -70,6 +70,27 @@ export default function TripPlanner() {
       }
     };
 
+    // Handle custom navigation events for route builder
+    const handleRouteBuilderNavigation = (event: CustomEvent) => {
+      const { tab, subTab } = event.detail;
+      if (tab === 'planning') {
+        setActiveTab('planning');
+        // Store the sub-tab preference to pass to the planning component
+        setTimeout(() => {
+          const planningEvent = new CustomEvent('setActiveSubTab', {
+            detail: { subTab }
+          });
+          window.dispatchEvent(planningEvent);
+        }, 100);
+      }
+    };
+
+    window.addEventListener('navigateToRouteBuilder', handleRouteBuilderNavigation as EventListener);
+    
+    return () => {
+      window.removeEventListener('navigateToRouteBuilder', handleRouteBuilderNavigation as EventListener);
+    };
+
     handleHashChange(); // Check on mount
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);

@@ -40,8 +40,12 @@ export default function MapTab({ tripId }: MapTabProps) {
 
   // Handle navigation to Route Tab for route creation
   const handleCreateRoute = () => {
-    // Navigate to Plan tab and Route sub-tab
-    window.location.hash = "#plan-routes";
+    // Create a custom event to trigger tab navigation
+    const event = new CustomEvent('navigateToRouteBuilder', {
+      detail: { tab: 'planning', subTab: 'routes' }
+    });
+    window.dispatchEvent(event);
+    
     toast({
       title: "Route Builder",
       description: "Opening comprehensive route planning tools...",
