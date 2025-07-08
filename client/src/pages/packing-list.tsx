@@ -160,10 +160,10 @@ export default function PackingListPage() {
   });
 
   const handleGenerateList = () => {
-    if (!generatorForm.name || !generatorForm.destinations) {
+    if (!generatorForm.name || !generatorForm.destinations || !generatorForm.duration) {
       toast({
         title: "Missing Information",
-        description: "Please provide a name and at least one destination.",
+        description: "Please provide a name, duration, and at least one destination.",
         variant: "destructive",
       });
       return;
@@ -296,8 +296,18 @@ export default function PackingListPage() {
                       type="number"
                       min="1"
                       max="365"
-                      value={generatorForm.duration}
-                      onChange={(e) => setGeneratorForm(prev => ({ ...prev, duration: parseInt(e.target.value) || 1 }))}
+                      value={generatorForm.duration || ''}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === '') {
+                          setGeneratorForm(prev => ({ ...prev, duration: 0 }));
+                        } else {
+                          const numValue = parseInt(value);
+                          if (!isNaN(numValue) && numValue > 0) {
+                            setGeneratorForm(prev => ({ ...prev, duration: numValue }));
+                          }
+                        }
+                      }}
                     />
                   </div>
                   
