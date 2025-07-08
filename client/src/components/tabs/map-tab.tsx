@@ -1,14 +1,11 @@
 import { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import TripMap from "@/components/trip-map";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, Navigation, Route, Fuel, Clock, AlertTriangle, Plus, X, Save } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { MapPin, Navigation, Route, Fuel, Clock, AlertTriangle, Plus, ExternalLink } from "lucide-react";
 
 interface MapTabProps {
   tripId: number;
@@ -39,16 +36,17 @@ interface RoutePayload {
 export default function MapTab({ tripId }: MapTabProps) {
   const [mapType, setMapType] = useState<"overview" | "route" | "campgrounds">("overview");
   const [highlightedRoute, setHighlightedRoute] = useState<RoutePayload | null>(null);
-  const [isCreatingRoute, setIsCreatingRoute] = useState(false);
-  const [newRoute, setNewRoute] = useState({
-    fromLocation: "",
-    toLocation: "",
-    description: "",
-    dayNumber: 1
-  });
-  const [routeWaypoints, setRouteWaypoints] = useState<string[]>([]);
   const { toast } = useToast();
-  const queryClient = useQueryClient();
+
+  // Handle navigation to Route Tab for route creation
+  const handleCreateRoute = () => {
+    // Navigate to Plan tab and Route sub-tab
+    window.location.hash = "#plan-routes";
+    toast({
+      title: "Route Builder",
+      description: "Opening comprehensive route planning tools...",
+    });
+  };
 
   // Check for route data in URL hash
   useEffect(() => {
@@ -144,71 +142,6 @@ export default function MapTab({ tripId }: MapTabProps) {
 
   const routeWarnings = getRouteWarnings();
 
-  // Route creation mutation
-  const createRouteMutation = useMutation({
-    mutationFn: async (routeData: any) => {
-      return await apiRequest(`/api/routes`, "POST", routeData);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/trips/${tripId}/routes`] });
-      toast({
-        title: "Route Created",
-        description: "Your new route has been added to the trip.",
-      });
-      setIsCreatingRoute(false);
-      setNewRoute({ fromLocation: "", toLocation: "", description: "", dayNumber: 1 });
-      setRouteWaypoints([]);
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error Creating Route",
-        description: error.message || "Failed to create route. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Handle route creation
-  const handleCreateRoute = async () => {
-    if (!newRoute.fromLocation || !newRoute.toLocation) {
-      toast({
-        title: "Missing Information",
-        description: "Please provide both starting and ending locations.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const routeData = {
-      tripId: tripId,
-      fromLocation: newRoute.fromLocation,
-      toLocation: newRoute.toLocation,
-      routeDescription: newRoute.description || `Route from ${newRoute.fromLocation} to ${newRoute.toLocation}`,
-      dayNumber: newRoute.dayNumber,
-      miles: 0, // Will be calculated by backend
-      driveTime: "0 hours", // Will be calculated by backend
-    };
-
-    createRouteMutation.mutate(routeData);
-  };
-
-  // Add waypoint to route
-  const addWaypoint = () => {
-    setRouteWaypoints([...routeWaypoints, ""]);
-  };
-
-  // Remove waypoint from route
-  const removeWaypoint = (index: number) => {
-    setRouteWaypoints(routeWaypoints.filter((_, i) => i !== index));
-  };
-
-  // Update waypoint
-  const updateWaypoint = (index: number, value: string) => {
-    const updated = [...routeWaypoints];
-    updated[index] = value;
-    setRouteWaypoints(updated);
-  };
-
   return (
     <div className="space-y-6">
       {/* Route Information Card - Shows when a route is highlighted */}
@@ -263,126 +196,22 @@ export default function MapTab({ tripId }: MapTabProps) {
         </Card>
       )}
 
-      {/* Route Creation Form */}
-      {isCreatingRoute && (
-        <Card className="bg-blue-50 border-blue-200">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-blue-800">
-                <Plus className="h-5 w-5" />
-                Create New Route
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsCreatingRoute(false)}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </CardTitle>
-            <CardDescription>
-              Build a multi-leg route with waypoints for your RV journey
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="from">Starting Location</Label>
-                <Input
-                  id="from"
-                  placeholder="e.g., Fort Myers, FL"
-                  value={newRoute.fromLocation}
-                  onChange={(e) => setNewRoute({ ...newRoute, fromLocation: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="to">Ending Location</Label>
-                <Input
-                  id="to"
-                  placeholder="e.g., Yellowstone National Park, WY"
-                  value={newRoute.toLocation}
-                  onChange={(e) => setNewRoute({ ...newRoute, toLocation: e.target.value })}
-                />
-              </div>
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="description">Route Description (Optional)</Label>
-              <Input
-                id="description"
-                placeholder="e.g., Cross-country adventure through national parks"
-                value={newRoute.description}
-                onChange={(e) => setNewRoute({ ...newRoute, description: e.target.value })}
-              />
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="dayNumber">Day Number</Label>
-              <Input
-                id="dayNumber"
-                type="number"
-                min="1"
-                value={newRoute.dayNumber}
-                onChange={(e) => setNewRoute({ ...newRoute, dayNumber: parseInt(e.target.value) || 1 })}
-              />
+      {/* Route Builder Integration Info */}
+      <Card className="bg-blue-50 border-blue-200">
+        <CardContent className="p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 text-blue-700">
+              <Route className="h-5 w-5" />
+              <span className="font-medium">Route Building</span>
             </div>
-
-            {/* Waypoints Section */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Waypoints (Optional)</Label>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={addWaypoint}
-                  className="flex items-center gap-1"
-                >
-                  <Plus className="h-3 w-3" />
-                  Add Stop
-                </Button>
-              </div>
-              
-              {routeWaypoints.length > 0 && (
-                <div className="space-y-2">
-                  {routeWaypoints.map((waypoint, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <Input
-                        placeholder={`Stop ${index + 1} (e.g., Grand Canyon, AZ)`}
-                        value={waypoint}
-                        onChange={(e) => updateWaypoint(index, e.target.value)}
-                      />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeWaypoint(index)}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
+            <div className="text-sm text-blue-600">
+              Use the "Create Route" button to access the full Route Builder with smart destination search, fuel cost calculations, and multi-leg planning tools.
             </div>
-
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setIsCreatingRoute(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={handleCreateRoute}
-                disabled={createRouteMutation.isPending}
-                className="flex items-center gap-2"
-              >
-                <Save className="h-4 w-4" />
-                {createRouteMutation.isPending ? "Creating..." : "Create Route"}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Map Header with Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -421,13 +250,14 @@ export default function MapTab({ tripId }: MapTabProps) {
             Campgrounds
           </Button>
           <Button
-            variant={isCreatingRoute ? "default" : "outline"}
+            variant="outline"
             size="sm"
-            onClick={() => setIsCreatingRoute(!isCreatingRoute)}
-            className="flex items-center gap-2"
+            onClick={handleCreateRoute}
+            className="flex items-center gap-2 bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
           >
             <Plus className="h-4 w-4" />
             Create Route
+            <ExternalLink className="h-3 w-3" />
           </Button>
         </div>
       </div>
