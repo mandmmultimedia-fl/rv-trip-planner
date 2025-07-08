@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -25,9 +25,11 @@ import {
   ThermometerSun,
   Droplets,
   Wind,
-  Eye
+  Eye,
+  Shield
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import RouteAnalyzer from "./route-analyzer";
 
 interface TripOptimizerProps {
   tripId: number;
@@ -45,6 +47,7 @@ interface OptimizationPreferences {
 }
 
 export default function TripOptimizer({ tripId }: TripOptimizerProps) {
+  const [activeTab, setActiveTab] = useState('route');
   const [preferences, setPreferences] = useState<OptimizationPreferences>({
     priority: 'fuel_efficiency',
     rvType: 'travel_trailer',
@@ -169,42 +172,69 @@ export default function TripOptimizer({ tripId }: TripOptimizerProps) {
         </CardHeader>
       </Card>
 
-      <Tabs defaultValue="route" className="w-full">
+      <div className="w-full">
         <div className="bg-gray-50 rounded-lg p-2">
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-5 gap-2">
             <button
-              onClick={() => {}}
-              className="py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors bg-forest text-white shadow-sm"
+              onClick={() => setActiveTab('route')}
+              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors ${
+                activeTab === 'route' 
+                  ? 'bg-forest text-white shadow-sm' 
+                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+              }`}
             >
               <Route className="w-4 h-4 mr-2" />
               Route Optimization
             </button>
             <button
-              onClick={() => {}}
-              className="py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+              onClick={() => setActiveTab('campgrounds')}
+              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors ${
+                activeTab === 'campgrounds' 
+                  ? 'bg-forest text-white shadow-sm' 
+                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+              }`}
             >
               <MapPin className="w-4 h-4 mr-2" />
               Campground Predictions
             </button>
             <button
-              onClick={() => {}}
-              className="py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+              onClick={() => setActiveTab('activities')}
+              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors ${
+                activeTab === 'activities' 
+                  ? 'bg-forest text-white shadow-sm' 
+                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+              }`}
             >
               <CloudSun className="w-4 h-4 mr-2" />
               Weather Activities
             </button>
             <button
-              onClick={() => {}}
-              className="py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+              onClick={() => setActiveTab('timing')}
+              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors ${
+                activeTab === 'timing' 
+                  ? 'bg-forest text-white shadow-sm' 
+                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+              }`}
             >
               <Clock className="w-4 h-4 mr-2" />
               Traffic Timing
+            </button>
+            <button
+              onClick={() => setActiveTab('safety')}
+              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center transition-colors ${
+                activeTab === 'safety' 
+                  ? 'bg-forest text-white shadow-sm' 
+                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
+              }`}
+            >
+              <Shield className="w-4 h-4 mr-2" />
+              Route Safety
             </button>
           </div>
         </div>
 
         {/* Route Optimization Tab */}
-        <TabsContent value="route" className="space-y-4">
+        {activeTab === 'route' && <div className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -358,10 +388,10 @@ export default function TripOptimizer({ tripId }: TripOptimizerProps) {
               </CardContent>
             </Card>
           )}
-        </TabsContent>
+        </div>}
 
         {/* Campground Predictions Tab */}
-        <TabsContent value="campgrounds" className="space-y-4">
+        {activeTab === 'campgrounds' && <div className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -460,10 +490,10 @@ export default function TripOptimizer({ tripId }: TripOptimizerProps) {
               ))}
             </div>
           )}
-        </TabsContent>
+        </div>}
 
         {/* Weather-Optimized Activities Tab */}
-        <TabsContent value="activities" className="space-y-4">
+        {activeTab === 'activities' && <div className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -530,10 +560,10 @@ export default function TripOptimizer({ tripId }: TripOptimizerProps) {
               ))}
             </div>
           )}
-        </TabsContent>
+        </div>}
 
         {/* Traffic Timing Tab */}
-        <TabsContent value="timing" className="space-y-4">
+        {activeTab === 'timing' && <div className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -607,8 +637,13 @@ export default function TripOptimizer({ tripId }: TripOptimizerProps) {
               ))}
             </div>
           )}
-        </TabsContent>
-      </Tabs>
+        </div>}
+
+        {/* Route Safety Analysis Tab */}
+        {activeTab === 'safety' && <div className="space-y-4">
+          <RouteAnalyzer tripId={tripId} />
+        </div>}
+      </div>
     </div>
   );
 }
