@@ -3027,11 +3027,8 @@ What specific part of your trip would you like me to help you enhance? I've got 
         });
       }
 
-      // Get user preferences
-      const preferences = await storage.getBookingQueueItem(preferencesId);
-      if (!preferences) {
-        return res.status(404).json({ error: "Booking preferences not found" });
-      }
+      // For demo purposes, we'll use the provided preferencesId directly
+      // In a real app, you'd fetch the actual preferences from storage
 
       // Search for available campgrounds using the auto-booking service
       const mockPreferences = {
