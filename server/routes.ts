@@ -3227,5 +3227,115 @@ What specific part of your trip would you like me to help you enhance? I've got 
   });
 
   const httpServer = createServer(app);
+  // Soundtrack API endpoints
+  app.post('/api/soundtrack/route', async (req, res) => {
+    try {
+      const { tripId, routeSegment, preferences } = req.body;
+      const { soundtrackGenerator } = await import('./services/soundtrack-generator');
+      
+      const playlist = await soundtrackGenerator.generateRoutePlaylist(tripId, routeSegment, preferences);
+      res.json(playlist);
+    } catch (error) {
+      console.error('Route playlist generation failed:', error);
+      res.status(500).json({ error: 'Failed to generate route playlist' });
+    }
+  });
+
+  app.post('/api/soundtrack/activity', async (req, res) => {
+    try {
+      const { activity, location, timeOfDay, duration, preferences } = req.body;
+      const { soundtrackGenerator } = await import('./services/soundtrack-generator');
+      
+      const soundtrack = await soundtrackGenerator.generateActivitySoundtrack(
+        activity, location, timeOfDay, duration, preferences
+      );
+      res.json(soundtrack);
+    } catch (error) {
+      console.error('Activity soundtrack generation failed:', error);
+      res.status(500).json({ error: 'Failed to generate activity soundtrack' });
+    }
+  });
+
+  app.post('/api/soundtrack/weather', async (req, res) => {
+    try {
+      const { weatherCondition, temperature, season, preferences } = req.body;
+      const { soundtrackGenerator } = await import('./services/soundtrack-generator');
+      
+      const playlist = await soundtrackGenerator.generateWeatherPlaylist(
+        weatherCondition, temperature, season, preferences
+      );
+      res.json(playlist);
+    } catch (error) {
+      console.error('Weather playlist generation failed:', error);
+      res.status(500).json({ error: 'Failed to generate weather playlist' });
+    }
+  });
+
+  app.put('/api/soundtrack/preferences/:tripId', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      const preferences = req.body;
+      
+      // Store preferences in storage (you might want to add this to your schema)
+      await storage.saveSoundtrackPreferences(parseInt(tripId), preferences);
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Failed to save soundtrack preferences:', error);
+      res.status(500).json({ error: 'Failed to save preferences' });
+    }
+  });
+
+  app.get('/api/soundtrack/preferences/:tripId', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      
+      const preferences = await storage.getSoundtrackPreferences(parseInt(tripId));
+      res.json(preferences);
+    } catch (error) {
+      console.error('Failed to load soundtrack preferences:', error);
+      res.status(404).json({ error: 'Preferences not found' });
+    }
+  });
+
+  app.get('/api/soundtrack/playlists/:tripId', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      
+      const playlists = await storage.getTripPlaylists(parseInt(tripId));
+      res.json(playlists);
+    } catch (error) {
+      console.error('Failed to load trip playlists:', error);
+      res.status(500).json({ error: 'Failed to load playlists' });
+    }
+  });
+
+  app.delete('/api/soundtrack/playlists/:playlistId', async (req, res) => {
+    try {
+      const { playlistId } = req.params;
+      
+      await storage.deletePlaylist(playlistId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Failed to delete playlist:', error);
+      res.status(500).json({ error: 'Failed to delete playlist' });
+    }
+  });
+
+  app.post('/api/soundtrack/export/:playlistId', async (req, res) => {
+    try {
+      const { playlistId } = req.params;
+      const { service } = req.body;
+      
+      // In a real implementation, this would integrate with Spotify/Apple Music APIs
+      const exportUrl = `https://music.${service}.com/playlist/exported_${playlistId}`;
+      
+      res.json({ exportUrl });
+    } catch (error) {
+      console.error('Failed to export playlist:', error);
+      res.status(500).json({ error: 'Failed to export playlist' });
+    }
+  });
+
   return httpServer;
 }

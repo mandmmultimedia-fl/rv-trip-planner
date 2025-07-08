@@ -14,7 +14,7 @@ import {
   WifiOff,
   AlertTriangle
 } from 'lucide-react';
-import { GPSTracker } from '../gps-tracker';
+import GPSTracker from '../gps-tracker';
 import { OfflineMapManager } from '../offline-map-manager';
 import { GPSEnhancedMap } from '../gps-enhanced-map';
 import { useGPS } from '@/hooks/use-gps';

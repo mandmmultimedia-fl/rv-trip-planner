@@ -514,6 +514,59 @@ export const bookingQueue = pgTable("booking_queue", {
   priorityIdx: index("booking_queue_priority_idx").on(table.priority),
 }));
 
+// Soundtrack and Music Tables
+export const soundtrackPreferences = pgTable("soundtrack_preferences", {
+  id: serial("id").primaryKey(),
+  tripId: integer("trip_id").references(() => trips.id, { onDelete: "cascade" }).unique(),
+  favoriteGenres: text("favorite_genres").array().default([]),
+  favoriteArtists: text("favorite_artists").array().default([]),
+  dislikedGenres: text("disliked_genres").array().default([]),
+  energyLevel: integer("energy_level").default(70),
+  explicitContent: boolean("explicit_content").default(false),
+  era: varchar("era", { length: 20 }).default("all"),
+  tripMood: varchar("trip_mood", { length: 50 }).default("adventure"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  tripIdIdx: index("soundtrack_preferences_trip_id_idx").on(table.tripId),
+}));
+
+export const routePlaylists = pgTable("route_playlists", {
+  id: varchar("id").primaryKey(),
+  tripId: integer("trip_id").references(() => trips.id, { onDelete: "cascade" }),
+  routeSegment: varchar("route_segment", { length: 255 }),
+  startLocation: varchar("start_location", { length: 255 }),
+  endLocation: varchar("end_location", { length: 255 }),
+  duration: integer("duration"), // minutes
+  distance: integer("distance"), // miles
+  mood: varchar("mood", { length: 50 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  playlistUrl: varchar("playlist_url", { length: 500 }),
+}, (table) => ({
+  tripIdIdx: index("route_playlists_trip_id_idx").on(table.tripId),
+  moodIdx: index("route_playlists_mood_idx").on(table.mood),
+}));
+
+export const playlistTracks = pgTable("playlist_tracks", {
+  id: varchar("id").primaryKey(),
+  playlistId: varchar("playlist_id").references(() => routePlaylists.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 255 }).notNull(),
+  artist: varchar("artist", { length: 255 }).notNull(),
+  album: varchar("album", { length: 255 }),
+  duration: integer("duration"), // seconds
+  genre: varchar("genre", { length: 100 }),
+  energy: integer("energy"), // 0-100
+  valence: integer("valence"), // 0-100
+  reasoning: text("reasoning"),
+  trackOrder: integer("track_order"),
+  previewUrl: varchar("preview_url", { length: 500 }),
+  externalUrl: varchar("external_url", { length: 500 }),
+}, (table) => ({
+  playlistIdIdx: index("playlist_tracks_playlist_id_idx").on(table.playlistId),
+  genreIdx: index("playlist_tracks_genre_idx").on(table.genre),
+  orderIdx: index("playlist_tracks_order_idx").on(table.trackOrder),
+}));
+
 // Schema validation for saved places and profiles
 export const insertSavedPlaceSchema = createInsertSchema(savedPlaces).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true, createdAt: true, updatedAt: true });
@@ -522,6 +575,9 @@ export const insertPackingListSchema = createInsertSchema(packingLists).omit({ i
 export const insertPackingItemSchema = createInsertSchema(packingItems).omit({ id: true, createdAt: true });
 export const insertBookingPreferencesSchema = createInsertSchema(bookingPreferences).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertBookingQueueSchema = createInsertSchema(bookingQueue).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertSoundtrackPreferencesSchema = createInsertSchema(soundtrackPreferences).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertRoutePlaylistSchema = createInsertSchema(routePlaylists).omit({ createdAt: true });
+export const insertPlaylistTrackSchema = createInsertSchema(playlistTracks);
 
 // Types for saved places and profiles
 export type SavedPlace = typeof savedPlaces.$inferSelect;
@@ -538,3 +594,11 @@ export type BookingPreferences = typeof bookingPreferences.$inferSelect;
 export type InsertBookingPreferences = z.infer<typeof insertBookingPreferencesSchema>;
 export type BookingQueue = typeof bookingQueue.$inferSelect;
 export type InsertBookingQueue = z.infer<typeof insertBookingQueueSchema>;
+
+// Types for soundtrack system
+export type SoundtrackPreferences = typeof soundtrackPreferences.$inferSelect;
+export type InsertSoundtrackPreferences = z.infer<typeof insertSoundtrackPreferencesSchema>;
+export type RoutePlaylist = typeof routePlaylists.$inferSelect;
+export type InsertRoutePlaylist = z.infer<typeof insertRoutePlaylistSchema>;
+export type PlaylistTrack = typeof playlistTracks.$inferSelect;
+export type InsertPlaylistTrack = z.infer<typeof insertPlaylistTrackSchema>;

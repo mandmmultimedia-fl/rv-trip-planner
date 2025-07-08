@@ -1,6 +1,7 @@
 import { 
   trips, campgrounds, itineraryDays, activities, expenses, vehicles, routes, maintenanceItems,
   savedPlaces, userProfiles, tripList, packingLists, packingItems, bookingPreferences, bookingQueue,
+  soundtrackPreferences, routePlaylists, playlistTracks,
   type Trip, type InsertTrip, 
   type Campground, type InsertCampground,
   type ItineraryDay, type InsertItineraryDay,
@@ -15,7 +16,10 @@ import {
   type PackingList, type InsertPackingList,
   type PackingItem, type InsertPackingItem,
   type BookingPreferences, type InsertBookingPreferences,
-  type BookingQueue, type InsertBookingQueue
+  type BookingQueue, type InsertBookingQueue,
+  type SoundtrackPreferences, type InsertSoundtrackPreferences,
+  type RoutePlaylist, type InsertRoutePlaylist,
+  type PlaylistTrack, type InsertPlaylistTrack
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -124,6 +128,12 @@ export interface IStorage {
   updateBookingQueue(id: number, updates: Partial<InsertBookingQueue>): Promise<BookingQueue | undefined>;
   removeFromBookingQueue(id: number): Promise<boolean>;
   getActiveBookingQueue(): Promise<BookingQueue[]>; // All active bookings across users
+
+  // Soundtrack System
+  saveSoundtrackPreferences(tripId: number, preferences: any): Promise<SoundtrackPreferences>;
+  getSoundtrackPreferences(tripId: number): Promise<SoundtrackPreferences | null>;
+  getTripPlaylists(tripId: number): Promise<RoutePlaylist[]>;
+  deletePlaylist(playlistId: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -142,6 +152,9 @@ export class MemStorage implements IStorage {
   private packingItems: Map<number, PackingItem>;
   private bookingPreferences: Map<number, BookingPreferences>;
   private bookingQueue: Map<number, BookingQueue>;
+  private soundtrackPreferences: Map<number, SoundtrackPreferences>;
+  private routePlaylists: Map<string, RoutePlaylist>;
+  private playlistTracks: Map<string, PlaylistTrack>;
   private currentId: number;
 
   constructor() {
@@ -160,6 +173,9 @@ export class MemStorage implements IStorage {
     this.packingItems = new Map();
     this.bookingPreferences = new Map();
     this.bookingQueue = new Map();
+    this.soundtrackPreferences = new Map();
+    this.routePlaylists = new Map();
+    this.playlistTracks = new Map();
     this.currentId = 1;
     
     // Populate with sample data based on the Google Sheet fields
@@ -1167,6 +1183,41 @@ export class MemStorage implements IStorage {
     return Array.from(this.bookingQueue.values()).filter(item => 
       item.status === 'searching' || item.status === 'found'
     );
+  }
+
+  // Soundtrack System Implementation
+  async saveSoundtrackPreferences(tripId: number, preferences: any): Promise<SoundtrackPreferences> {
+    const existingId = Array.from(this.soundtrackPreferences.values()).find(p => p.tripId === tripId)?.id;
+    
+    const soundtrackPref: SoundtrackPreferences = {
+      id: existingId || this.currentId++,
+      tripId,
+      favoriteGenres: preferences.favoriteGenres || [],
+      favoriteArtists: preferences.favoriteArtists || [],
+      dislikedGenres: preferences.dislikedGenres || [],
+      energyLevel: preferences.energyLevel || 70,
+      explicitContent: preferences.explicitContent || false,
+      era: preferences.era || 'all',
+      tripMood: preferences.tripMood || 'adventure',
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    
+    this.soundtrackPreferences.set(soundtrackPref.id, soundtrackPref);
+    return soundtrackPref;
+  }
+
+  async getSoundtrackPreferences(tripId: number): Promise<SoundtrackPreferences | null> {
+    const preferences = Array.from(this.soundtrackPreferences.values()).find(p => p.tripId === tripId);
+    return preferences || null;
+  }
+
+  async getTripPlaylists(tripId: number): Promise<RoutePlaylist[]> {
+    return Array.from(this.routePlaylists.values()).filter(p => p.tripId === tripId);
+  }
+
+  async deletePlaylist(playlistId: string): Promise<boolean> {
+    return this.routePlaylists.delete(playlistId);
   }
 
   private populateRealTripData() {

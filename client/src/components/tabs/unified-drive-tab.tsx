@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map, Satellite, Truck } from "lucide-react";
+import { Map, Satellite, Truck, Music } from "lucide-react";
 
 // Import existing components
 import MapGPSTab from "./map-gps-tab";
 import MyRigTab from "./my-rig-tab";
+import PersonalizedSoundtrack from "../personalized-soundtrack";
 
 interface UnifiedDriveTabProps {
   tripId: number;
@@ -24,7 +25,7 @@ export function UnifiedDriveTab({ tripId, tripData }: UnifiedDriveTabProps) {
       </div>
 
       <Tabs value={activeSubTab} onValueChange={setActiveSubTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-6">
+        <TabsList className="grid w-full grid-cols-4 mb-6">
           <TabsTrigger 
             value="map"
             className="flex items-center gap-2 data-[state=active]:bg-forest data-[state=active]:text-white"
@@ -38,6 +39,13 @@ export function UnifiedDriveTab({ tripId, tripData }: UnifiedDriveTabProps) {
           >
             <Satellite className="h-4 w-4" />
             <span className="hidden sm:inline">GPS Navigation</span>
+          </TabsTrigger>
+          <TabsTrigger 
+            value="soundtrack"
+            className="flex items-center gap-2 data-[state=active]:bg-forest data-[state=active]:text-white"
+          >
+            <Music className="h-4 w-4" />
+            <span className="hidden sm:inline">Road Soundtrack</span>
           </TabsTrigger>
           <TabsTrigger 
             value="rig"
@@ -69,6 +77,10 @@ export function UnifiedDriveTab({ tripId, tripData }: UnifiedDriveTabProps) {
               </div>
             </div>
           </div>
+        </TabsContent>
+
+        <TabsContent value="soundtrack" className="mt-0">
+          <PersonalizedSoundtrack tripId={tripId} />
         </TabsContent>
 
         <TabsContent value="rig" className="mt-0">

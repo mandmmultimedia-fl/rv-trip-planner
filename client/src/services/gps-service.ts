@@ -10,29 +10,17 @@ export interface GPSPosition {
   altitude?: number;
 }
 
-export interface GPSTrackingOptions {
-  enableHighAccuracy: boolean;
-  timeout: number;
-  maximumAge: number;
-}
-
-export interface RouteTracking {
+export interface RouteRecording {
   id: string;
+  tripId: number;
+  name: string;
   startTime: number;
   endTime?: number;
   positions: GPSPosition[];
   totalDistance: number;
-  averageSpeed: number;
-  status: 'active' | 'paused' | 'completed';
-}
-
-export interface OfflineMapTile {
-  x: number;
-  y: number;
-  z: number;
-  url: string;
-  data?: Blob;
-  timestamp: number;
+  maxSpeed: number;
+  avgSpeed: number;
+  status: 'recording' | 'paused' | 'completed';
 }
 
 export interface OfflineMapRegion {
@@ -46,93 +34,64 @@ export interface OfflineMapRegion {
   };
   minZoom: number;
   maxZoom: number;
-  tiles: OfflineMapTile[];
   downloadProgress: number;
-  lastUpdated: number;
+  totalTiles: number;
+  downloadedTiles: number;
+  status: 'pending' | 'downloading' | 'completed' | 'error';
+  downloadedAt?: number;
+  size: number; // in MB
 }
 
 class GPSService {
   private watchId: number | null = null;
   private currentPosition: GPSPosition | null = null;
-  private tracking: RouteTracking | null = null;
-  private listeners: ((position: GPSPosition) => void)[] = [];
-  private offlineMapStorage: LocalForage;
-  private trackingStorage: LocalForage;
+  private isTracking = false;
+  private currentRecording: RouteRecording | null = null;
+  private positionCallbacks: ((position: GPSPosition) => void)[] = [];
+  private errorCallbacks: ((error: GeolocationPositionError) => void)[] = [];
 
-  constructor() {
-    this.offlineMapStorage = localforage.createInstance({
-      name: 'RVTripPlanner',
-      storeName: 'offlineMaps'
-    });
-    
-    this.trackingStorage = localforage.createInstance({
-      name: 'RVTripPlanner',
-      storeName: 'gpsTracking'
-    });
-  }
-
-  /**
-   * Check if GPS is available on the device
-   */
-  isGPSAvailable(): boolean {
-    return 'geolocation' in navigator;
-  }
-
-  /**
-   * Request GPS permission and get current position
-   */
-  async getCurrentPosition(options: Partial<GPSTrackingOptions> = {}): Promise<GPSPosition> {
-    if (!this.isGPSAvailable()) {
-      throw new Error('GPS is not available on this device');
-    }
-
-    const defaultOptions: GPSTrackingOptions = {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 60000,
-      ...options
-    };
-
+  // GPS Position Tracking
+  async requestCurrentPosition(): Promise<GPSPosition> {
     return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error('Geolocation not supported'));
+        return;
+      }
+
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const gpsPosition: GPSPosition = {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
             accuracy: position.coords.accuracy,
-            timestamp: position.timestamp,
+            timestamp: Date.now(),
             speed: position.coords.speed || undefined,
             heading: position.coords.heading || undefined,
-            altitude: position.coords.altitude || undefined
+            altitude: position.coords.altitude || undefined,
           };
-          
           this.currentPosition = gpsPosition;
           resolve(gpsPosition);
         },
         (error) => {
-          reject(this.handleGPSError(error));
+          reject(error);
         },
-        defaultOptions
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 30000,
+        }
       );
     });
   }
 
-  /**
-   * Start continuous GPS tracking
-   */
-  async startTracking(options: Partial<GPSTrackingOptions> = {}): Promise<void> {
-    if (!this.isGPSAvailable()) {
-      throw new Error('GPS is not available on this device');
+  startTracking(callback?: (position: GPSPosition) => void) {
+    if (!navigator.geolocation) {
+      throw new Error('Geolocation not supported');
     }
 
-    const defaultOptions: GPSTrackingOptions = {
-      enableHighAccuracy: true,
-      timeout: 30000,
-      maximumAge: 5000,
-      ...options
-    };
-
-    this.stopTracking(); // Stop any existing tracking
+    if (callback) {
+      this.positionCallbacks.push(callback);
+    }
 
     this.watchId = navigator.geolocation.watchPosition(
       (position) => {
@@ -140,368 +99,296 @@ class GPSService {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           accuracy: position.coords.accuracy,
-          timestamp: position.timestamp,
+          timestamp: Date.now(),
           speed: position.coords.speed || undefined,
           heading: position.coords.heading || undefined,
-          altitude: position.coords.altitude || undefined
+          altitude: position.coords.altitude || undefined,
         };
 
         this.currentPosition = gpsPosition;
-        this.updateRouteTracking(gpsPosition);
-        this.notifyListeners(gpsPosition);
+        this.isTracking = true;
+
+        // Add to current recording if active
+        if (this.currentRecording && this.currentRecording.status === 'recording') {
+          this.addPositionToRecording(gpsPosition);
+        }
+
+        // Notify callbacks
+        this.positionCallbacks.forEach(cb => cb(gpsPosition));
       },
       (error) => {
-        console.error('GPS tracking error:', this.handleGPSError(error));
+        this.errorCallbacks.forEach(cb => cb(error));
       },
-      defaultOptions
+      {
+        enableHighAccuracy: true,
+        timeout: 5000,
+        maximumAge: 1000,
+      }
     );
   }
 
-  /**
-   * Stop GPS tracking
-   */
-  stopTracking(): void {
+  stopTracking() {
     if (this.watchId !== null) {
       navigator.geolocation.clearWatch(this.watchId);
       this.watchId = null;
     }
+    this.isTracking = false;
+    this.positionCallbacks = [];
+    this.errorCallbacks = [];
   }
 
-  /**
-   * Subscribe to GPS position updates
-   */
-  onPositionUpdate(callback: (position: GPSPosition) => void): () => void {
-    this.listeners.push(callback);
-    
-    // Return unsubscribe function
-    return () => {
-      const index = this.listeners.indexOf(callback);
-      if (index > -1) {
-        this.listeners.splice(index, 1);
-      }
-    };
-  }
-
-  /**
-   * Get current GPS position
-   */
-  getCurrentGPSPosition(): GPSPosition | null {
-    return this.currentPosition;
-  }
-
-  /**
-   * Start route tracking for a trip
-   */
-  async startRouteTracking(tripId: string): Promise<void> {
-    this.tracking = {
-      id: tripId,
+  // Route Recording
+  async startRecording(tripId: number, name: string): Promise<RouteRecording> {
+    const recording: RouteRecording = {
+      id: `route_${Date.now()}`,
+      tripId,
+      name,
       startTime: Date.now(),
       positions: [],
       totalDistance: 0,
-      averageSpeed: 0,
-      status: 'active'
+      maxSpeed: 0,
+      avgSpeed: 0,
+      status: 'recording',
     };
 
-    await this.trackingStorage.setItem(`route_${tripId}`, this.tracking);
-    await this.startTracking();
+    this.currentRecording = recording;
+    await localforage.setItem(`recording_${recording.id}`, recording);
+    
+    if (!this.isTracking) {
+      this.startTracking();
+    }
+
+    return recording;
   }
 
-  /**
-   * Pause route tracking
-   */
-  async pauseRouteTracking(): Promise<void> {
-    if (this.tracking) {
-      this.tracking.status = 'paused';
-      await this.trackingStorage.setItem(`route_${this.tracking.id}`, this.tracking);
+  pauseRecording() {
+    if (this.currentRecording) {
+      this.currentRecording.status = 'paused';
+      this.saveCurrentRecording();
     }
   }
 
-  /**
-   * Resume route tracking
-   */
-  async resumeRouteTracking(): Promise<void> {
-    if (this.tracking) {
-      this.tracking.status = 'active';
-      await this.trackingStorage.setItem(`route_${this.tracking.id}`, this.tracking);
+  resumeRecording() {
+    if (this.currentRecording) {
+      this.currentRecording.status = 'recording';
+      this.saveCurrentRecording();
     }
   }
 
-  /**
-   * Stop route tracking
-   */
-  async stopRouteTracking(): Promise<RouteTracking | null> {
-    if (this.tracking) {
-      this.tracking.status = 'completed';
-      this.tracking.endTime = Date.now();
+  async stopRecording(): Promise<RouteRecording | null> {
+    if (!this.currentRecording) return null;
+
+    this.currentRecording.status = 'completed';
+    this.currentRecording.endTime = Date.now();
+    
+    // Calculate final statistics
+    this.calculateRecordingStats();
+    
+    await this.saveCurrentRecording();
+    const completed = this.currentRecording;
+    this.currentRecording = null;
+    
+    return completed;
+  }
+
+  private addPositionToRecording(position: GPSPosition) {
+    if (!this.currentRecording) return;
+
+    const lastPosition = this.currentRecording.positions[this.currentRecording.positions.length - 1];
+    
+    // Add position
+    this.currentRecording.positions.push(position);
+    
+    // Calculate distance and speed
+    if (lastPosition) {
+      const distance = this.calculateDistance(lastPosition, position);
+      this.currentRecording.totalDistance += distance;
       
-      // Calculate final statistics
-      this.calculateRouteStats();
-      
-      await this.trackingStorage.setItem(`route_${this.tracking.id}`, this.tracking);
-      const completedRoute = this.tracking;
-      this.tracking = null;
-      
-      this.stopTracking();
-      return completedRoute;
+      if (position.speed && position.speed > this.currentRecording.maxSpeed) {
+        this.currentRecording.maxSpeed = position.speed;
+      }
     }
-    return null;
-  }
-
-  /**
-   * Get current route tracking data
-   */
-  getCurrentRouteTracking(): RouteTracking | null {
-    return this.tracking;
-  }
-
-  /**
-   * Get saved route tracking data
-   */
-  async getSavedRouteTracking(tripId: string): Promise<RouteTracking | null> {
-    try {
-      return await this.trackingStorage.getItem(`route_${tripId}`);
-    } catch (error) {
-      console.error('Error loading route tracking:', error);
-      return null;
+    
+    // Save periodically
+    if (this.currentRecording.positions.length % 10 === 0) {
+      this.saveCurrentRecording();
     }
   }
 
-  /**
-   * Download offline map tiles for a specific region
-   */
-  async downloadOfflineMap(region: Omit<OfflineMapRegion, 'tiles' | 'downloadProgress' | 'lastUpdated'>): Promise<void> {
-    const tiles: OfflineMapTile[] = [];
+  private calculateDistance(pos1: GPSPosition, pos2: GPSPosition): number {
+    const R = 6371e3; // Earth's radius in meters
+    const φ1 = pos1.latitude * Math.PI / 180;
+    const φ2 = pos2.latitude * Math.PI / 180;
+    const Δφ = (pos2.latitude - pos1.latitude) * Math.PI / 180;
+    const Δλ = (pos2.longitude - pos1.longitude) * Math.PI / 180;
+
+    const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ/2) * Math.sin(Δλ/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+    return R * c; // Distance in meters
+  }
+
+  private calculateRecordingStats() {
+    if (!this.currentRecording || this.currentRecording.positions.length === 0) return;
+
+    const positions = this.currentRecording.positions;
+    const duration = (this.currentRecording.endTime || Date.now()) - this.currentRecording.startTime;
+    
+    // Calculate average speed
+    if (duration > 0) {
+      this.currentRecording.avgSpeed = (this.currentRecording.totalDistance / 1000) / (duration / 3600000); // km/h
+    }
+  }
+
+  private async saveCurrentRecording() {
+    if (this.currentRecording) {
+      await localforage.setItem(`recording_${this.currentRecording.id}`, this.currentRecording);
+    }
+  }
+
+  async getRecordings(): Promise<RouteRecording[]> {
+    const recordings: RouteRecording[] = [];
+    
+    await localforage.iterate((value: any, key: string) => {
+      if (key.startsWith('recording_')) {
+        recordings.push(value as RouteRecording);
+      }
+    });
+    
+    return recordings.sort((a, b) => b.startTime - a.startTime);
+  }
+
+  async deleteRecording(recordingId: string): Promise<void> {
+    await localforage.removeItem(`recording_${recordingId}`);
+  }
+
+  // Offline Maps
+  async downloadMapRegion(region: OfflineMapRegion): Promise<void> {
+    const tileUrlTemplate = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    
+    region.status = 'downloading';
+    region.downloadProgress = 0;
+    region.downloadedTiles = 0;
+    
+    await localforage.setItem(`map_region_${region.id}`, region);
+    
+    const tiles = this.generateTileList(region);
+    region.totalTiles = tiles.length;
+    
     let downloadedCount = 0;
     
-    // Calculate total tiles needed
-    const totalTiles = this.calculateTileCount(region.bounds, region.minZoom, region.maxZoom);
-    
-    // Create region with initial data
-    const offlineRegion: OfflineMapRegion = {
-      ...region,
-      tiles: [],
-      downloadProgress: 0,
-      lastUpdated: Date.now()
-    };
-
-    try {
-      // Generate tile URLs and download
-      for (let zoom = region.minZoom; zoom <= region.maxZoom; zoom++) {
-        const tileBounds = this.getTileBounds(region.bounds, zoom);
+    for (const tile of tiles) {
+      try {
+        const response = await fetch(tileUrlTemplate
+          .replace('{z}', tile.z.toString())
+          .replace('{x}', tile.x.toString())
+          .replace('{y}', tile.y.toString()));
         
-        for (let x = tileBounds.minX; x <= tileBounds.maxX; x++) {
-          for (let y = tileBounds.minY; y <= tileBounds.maxY; y++) {
-            const tileUrl = this.getTileUrl(x, y, zoom);
-            
-            try {
-              const response = await fetch(tileUrl);
-              if (response.ok) {
-                const blob = await response.blob();
-                const tile: OfflineMapTile = {
-                  x,
-                  y,
-                  z: zoom,
-                  url: tileUrl,
-                  data: blob,
-                  timestamp: Date.now()
-                };
-                
-                tiles.push(tile);
-                downloadedCount++;
-                
-                // Update progress
-                offlineRegion.downloadProgress = (downloadedCount / totalTiles) * 100;
-                await this.offlineMapStorage.setItem(`region_${region.id}`, offlineRegion);
-              }
-            } catch (error) {
-              console.error(`Failed to download tile ${x},${y},${zoom}:`, error);
-            }
+        if (response.ok) {
+          const blob = await response.blob();
+          const tileKey = `tile_${region.id}_${tile.z}_${tile.x}_${tile.y}`;
+          await localforage.setItem(tileKey, blob);
+          
+          downloadedCount++;
+          region.downloadedTiles = downloadedCount;
+          region.downloadProgress = (downloadedCount / tiles.length) * 100;
+          
+          // Update progress periodically
+          if (downloadedCount % 10 === 0) {
+            await localforage.setItem(`map_region_${region.id}`, region);
           }
         }
+      } catch (error) {
+        console.error(`Failed to download tile ${tile.z}/${tile.x}/${tile.y}:`, error);
       }
-      
-      // Save final region data
-      offlineRegion.tiles = tiles;
-      offlineRegion.downloadProgress = 100;
-      await this.offlineMapStorage.setItem(`region_${region.id}`, offlineRegion);
-      
-    } catch (error) {
-      console.error('Error downloading offline map:', error);
-      throw error;
     }
+    
+    region.status = 'completed';
+    region.downloadProgress = 100;
+    region.downloadedAt = Date.now();
+    region.size = Math.round((downloadedCount * 15) / 1024); // Estimate ~15KB per tile
+    
+    await localforage.setItem(`map_region_${region.id}`, region);
   }
 
-  /**
-   * Get offline map regions
-   */
-  async getOfflineMapRegions(): Promise<OfflineMapRegion[]> {
+  private generateTileList(region: OfflineMapRegion): Array<{x: number, y: number, z: number}> {
+    const tiles: Array<{x: number, y: number, z: number}> = [];
+    
+    for (let z = region.minZoom; z <= region.maxZoom; z++) {
+      const minX = this.lonToTileX(region.bounds.west, z);
+      const maxX = this.lonToTileX(region.bounds.east, z);
+      const minY = this.latToTileY(region.bounds.north, z);
+      const maxY = this.latToTileY(region.bounds.south, z);
+      
+      for (let x = minX; x <= maxX; x++) {
+        for (let y = minY; y <= maxY; y++) {
+          tiles.push({x, y, z});
+        }
+      }
+    }
+    
+    return tiles;
+  }
+
+  private lonToTileX(lon: number, zoom: number): number {
+    return Math.floor((lon + 180) / 360 * Math.pow(2, zoom));
+  }
+
+  private latToTileY(lat: number, zoom: number): number {
+    return Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, zoom));
+  }
+
+  async getOfflineRegions(): Promise<OfflineMapRegion[]> {
     const regions: OfflineMapRegion[] = [];
     
-    try {
-      await this.offlineMapStorage.iterate((value: OfflineMapRegion, key: string) => {
-        if (key.startsWith('region_')) {
-          regions.push(value);
-        }
-      });
-    } catch (error) {
-      console.error('Error loading offline map regions:', error);
-    }
+    await localforage.iterate((value: any, key: string) => {
+      if (key.startsWith('map_region_')) {
+        regions.push(value as OfflineMapRegion);
+      }
+    });
     
     return regions;
   }
 
-  /**
-   * Delete offline map region
-   */
-  async deleteOfflineMapRegion(regionId: string): Promise<void> {
-    try {
-      await this.offlineMapStorage.removeItem(`region_${regionId}`);
-    } catch (error) {
-      console.error('Error deleting offline map region:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Get offline map tile if available
-   */
-  async getOfflineTile(x: number, y: number, z: number): Promise<string | null> {
-    try {
-      const regions = await this.getOfflineMapRegions();
-      
-      for (const region of regions) {
-        const tile = region.tiles.find(t => t.x === x && t.y === y && t.z === z);
-        if (tile && tile.data) {
-          return URL.createObjectURL(tile.data);
-        }
-      }
-      
-      return null;
-    } catch (error) {
-      console.error('Error getting offline tile:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Calculate distance between two GPS positions
-   */
-  calculateDistance(pos1: GPSPosition, pos2: GPSPosition): number {
-    const R = 6371; // Earth's radius in kilometers
-    const dLat = this.toRadians(pos2.latitude - pos1.latitude);
-    const dLon = this.toRadians(pos2.longitude - pos1.longitude);
+  async deleteOfflineRegion(regionId: string): Promise<void> {
+    // Delete region metadata
+    await localforage.removeItem(`map_region_${regionId}`);
     
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(this.toRadians(pos1.latitude)) * Math.cos(this.toRadians(pos2.latitude)) *
-              Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c; // Distance in kilometers
-  }
-
-  private updateRouteTracking(position: GPSPosition): void {
-    if (!this.tracking || this.tracking.status !== 'active') {
-      return;
-    }
-
-    this.tracking.positions.push(position);
-    
-    // Calculate distance if we have a previous position
-    if (this.tracking.positions.length > 1) {
-      const lastPos = this.tracking.positions[this.tracking.positions.length - 2];
-      const distance = this.calculateDistance(lastPos, position);
-      this.tracking.totalDistance += distance;
-    }
-    
-    // Calculate average speed
-    if (this.tracking.positions.length > 1) {
-      const timeElapsed = (Date.now() - this.tracking.startTime) / 1000 / 3600; // hours
-      this.tracking.averageSpeed = this.tracking.totalDistance / timeElapsed;
-    }
-    
-    // Save to storage
-    this.trackingStorage.setItem(`route_${this.tracking.id}`, this.tracking);
-  }
-
-  private calculateRouteStats(): void {
-    if (!this.tracking) return;
-    
-    const positions = this.tracking.positions;
-    if (positions.length < 2) return;
-    
-    let totalDistance = 0;
-    for (let i = 1; i < positions.length; i++) {
-      totalDistance += this.calculateDistance(positions[i-1], positions[i]);
-    }
-    
-    this.tracking.totalDistance = totalDistance;
-    
-    const timeElapsed = (this.tracking.endTime! - this.tracking.startTime) / 1000 / 3600; // hours
-    this.tracking.averageSpeed = totalDistance / timeElapsed;
-  }
-
-  private notifyListeners(position: GPSPosition): void {
-    this.listeners.forEach(listener => {
-      try {
-        listener(position);
-      } catch (error) {
-        console.error('Error in GPS listener:', error);
+    // Delete all tiles for this region
+    await localforage.iterate((value: any, key: string) => {
+      if (key.startsWith(`tile_${regionId}_`)) {
+        localforage.removeItem(key);
       }
     });
   }
 
-  private handleGPSError(error: GeolocationPositionError): Error {
-    switch (error.code) {
-      case error.PERMISSION_DENIED:
-        return new Error('GPS access denied by user');
-      case error.POSITION_UNAVAILABLE:
-        return new Error('GPS position unavailable');
-      case error.TIMEOUT:
-        return new Error('GPS request timed out');
-      default:
-        return new Error('Unknown GPS error');
-    }
+  async getOfflineTile(regionId: string, z: number, x: number, y: number): Promise<Blob | null> {
+    const tileKey = `tile_${regionId}_${z}_${x}_${y}`;
+    return await localforage.getItem(tileKey);
   }
 
-  private toRadians(degrees: number): number {
-    return degrees * (Math.PI / 180);
+  // Utility methods
+  getCurrentPosition(): GPSPosition | null {
+    return this.currentPosition;
   }
 
-  private getTileUrl(x: number, y: number, z: number): string {
-    // Using OpenStreetMap tile server
-    return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+  isCurrentlyTracking(): boolean {
+    return this.isTracking;
   }
 
-  private calculateTileCount(bounds: OfflineMapRegion['bounds'], minZoom: number, maxZoom: number): number {
-    let count = 0;
-    
-    for (let zoom = minZoom; zoom <= maxZoom; zoom++) {
-      const tileBounds = this.getTileBounds(bounds, zoom);
-      const width = tileBounds.maxX - tileBounds.minX + 1;
-      const height = tileBounds.maxY - tileBounds.minY + 1;
-      count += width * height;
-    }
-    
-    return count;
+  getCurrentRecording(): RouteRecording | null {
+    return this.currentRecording;
   }
 
-  private getTileBounds(bounds: OfflineMapRegion['bounds'], zoom: number) {
-    const minX = Math.floor(this.lon2tile(bounds.west, zoom));
-    const maxX = Math.floor(this.lon2tile(bounds.east, zoom));
-    const minY = Math.floor(this.lat2tile(bounds.north, zoom));
-    const maxY = Math.floor(this.lat2tile(bounds.south, zoom));
-    
-    return { minX, maxX, minY, maxY };
+  onPositionUpdate(callback: (position: GPSPosition) => void) {
+    this.positionCallbacks.push(callback);
   }
 
-  private lon2tile(lon: number, zoom: number): number {
-    return (lon + 180) / 360 * Math.pow(2, zoom);
-  }
-
-  private lat2tile(lat: number, zoom: number): number {
-    return (1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, zoom);
+  onError(callback: (error: GeolocationPositionError) => void) {
+    this.errorCallbacks.push(callback);
   }
 }
 
-// Create singleton instance
 export const gpsService = new GPSService();
