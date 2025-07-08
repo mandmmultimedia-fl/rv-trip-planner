@@ -70,7 +70,7 @@ export default function PackingListPage() {
   const queryClient = useQueryClient();
 
   // Fetch packing lists
-  const { data: packingLists = [], isLoading } = useQuery({
+  const { data: packingLists = [], isLoading } = useQuery<PackingListWithItems[]>({
     queryKey: ["/api/packing-lists/demo-user"],
   });
 

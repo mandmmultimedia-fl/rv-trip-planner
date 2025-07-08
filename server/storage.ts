@@ -94,7 +94,7 @@ export interface IStorage {
   removeUserTrip(id: number): Promise<boolean>;
 
   // Packing Lists
-  getPackingLists(userId: string): Promise<PackingList[]>;
+  getPackingLists(userId: string): Promise<(PackingList & { items: PackingItem[] })[]>;
   getPackingListsByTrip(tripId: number): Promise<PackingList[]>;
   getPackingListWithItems(id: number): Promise<PackingList & { items: PackingItem[] }>;
   createPackingList(list: InsertPackingList): Promise<PackingList>;
@@ -982,8 +982,12 @@ export class MemStorage implements IStorage {
   }
 
   // Packing Lists
-  async getPackingLists(userId: string): Promise<PackingList[]> {
-    return Array.from(this.packingLists.values()).filter(list => list.userId === userId);
+  async getPackingLists(userId: string): Promise<(PackingList & { items: PackingItem[] })[]> {
+    const lists = Array.from(this.packingLists.values()).filter(list => list.userId === userId);
+    return lists.map(list => ({
+      ...list,
+      items: Array.from(this.packingItems.values()).filter(item => item.packingListId === list.id)
+    }));
   }
 
   async getPackingListsByTrip(tripId: number): Promise<PackingList[]> {
@@ -1638,8 +1642,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Packing Lists
-  async getPackingLists(userId: string): Promise<PackingList[]> {
-    return await db.select().from(packingLists).where(eq(packingLists.userId, userId));
+  async getPackingLists(userId: string): Promise<(PackingList & { items: PackingItem[] })[]> {
+    const lists = await db.select().from(packingLists).where(eq(packingLists.userId, userId));
+    console.log(`Found ${lists.length} lists for user ${userId}`);
+    
+    // For each list, get its items
+    const listsWithItems = await Promise.all(
+      lists.map(async (list) => {
+        const items = await db.select().from(packingItems).where(eq(packingItems.packingListId, list.id));
+        console.log(`List ${list.id} has ${items.length} items`);
+        return { ...list, items };
+      })
+    );
+    
+    return listsWithItems;
   }
 
   async getPackingListsByTrip(tripId: number): Promise<PackingList[]> {
