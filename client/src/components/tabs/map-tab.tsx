@@ -202,20 +202,7 @@ export default function MapTab({ tripId }: MapTabProps) {
 
 
 
-      {/* Route Builder Integration Info */}
-      <Card className="bg-blue-50 border-blue-200">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-blue-700">
-              <Route className="h-5 w-5" />
-              <span className="font-medium">Route Building</span>
-            </div>
-            <div className="text-sm text-blue-600">
-              Use the "Create Route" button to access the full Route Builder with smart destination search, fuel cost calculations, and multi-leg planning tools.
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+
 
       {/* Map Header with Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -254,14 +241,11 @@ export default function MapTab({ tripId }: MapTabProps) {
             Campgrounds
           </Button>
           <Button
-            variant="outline"
-            size="sm"
             onClick={handleCreateRoute}
-            className="flex items-center gap-2 bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
+            className="flex items-center gap-2 bg-forest text-white hover:bg-forest-600"
           >
             <Plus className="h-4 w-4" />
             Create Route
-            <ExternalLink className="h-3 w-3" />
           </Button>
         </div>
       </div>
