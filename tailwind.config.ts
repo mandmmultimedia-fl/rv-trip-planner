@@ -51,6 +51,16 @@ export default {
           "4": "var(--chart-4)",
           "5": "var(--chart-5)",
         },
+        forest: {
+          50: "var(--forest-50)",
+          100: "var(--forest-100)",
+          200: "var(--forest-200)",
+          DEFAULT: "var(--forest-500)",
+          500: "var(--forest-500)",
+          600: "var(--forest-600)",
+          700: "var(--forest-700)",
+          900: "var(--forest-900)",
+        },
         sidebar: {
           DEFAULT: "var(--sidebar-background)",
           foreground: "var(--sidebar-foreground)",
