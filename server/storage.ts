@@ -2,6 +2,8 @@ import {
   trips, campgrounds, itineraryDays, activities, expenses, vehicles, routes, maintenanceItems,
   savedPlaces, userProfiles, tripList, packingLists, packingItems, bookingPreferences, bookingQueue,
   soundtrackPreferences, routePlaylists, playlistTracks,
+  users, tripShares, tripComments, tripLikes, userFollows, tripCollaborators, 
+  communityPosts, postComments, postLikes,
   type Trip, type InsertTrip, 
   type Campground, type InsertCampground,
   type ItineraryDay, type InsertItineraryDay,
@@ -19,7 +21,16 @@ import {
   type BookingQueue, type InsertBookingQueue,
   type SoundtrackPreferences, type InsertSoundtrackPreferences,
   type RoutePlaylist, type InsertRoutePlaylist,
-  type PlaylistTrack, type InsertPlaylistTrack
+  type PlaylistTrack, type InsertPlaylistTrack,
+  type User, type InsertUser,
+  type TripShare, type InsertTripShare,
+  type TripComment, type InsertTripComment,
+  type TripLike, type InsertTripLike,
+  type UserFollow, type InsertUserFollow,
+  type TripCollaborator, type InsertTripCollaborator,
+  type CommunityPost, type InsertCommunityPost,
+  type PostComment, type InsertPostComment,
+  type PostLike, type InsertPostLike
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -134,6 +145,61 @@ export interface IStorage {
   getSoundtrackPreferences(tripId: number): Promise<SoundtrackPreferences | null>;
   getTripPlaylists(tripId: number): Promise<RoutePlaylist[]>;
   deletePlaylist(playlistId: string): Promise<boolean>;
+
+  // Social Features - Users
+  getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined>;
+  searchUsers(query: string): Promise<User[]>;
+
+  // Social Features - Trip Sharing
+  createTripShare(share: InsertTripShare): Promise<TripShare>;
+  getTripShareByCode(shareCode: string): Promise<TripShare | undefined>;
+  getTripSharesByUser(userId: string): Promise<TripShare[]>;
+  updateTripShare(id: number, updates: Partial<InsertTripShare>): Promise<TripShare | undefined>;
+  deleteTripShare(id: number): Promise<boolean>;
+
+  // Social Features - Comments
+  getCommentsByTrip(tripId: number): Promise<TripComment[]>;
+  createTripComment(comment: InsertTripComment): Promise<TripComment>;
+  updateTripComment(id: number, updates: Partial<InsertTripComment>): Promise<TripComment | undefined>;
+  deleteTripComment(id: number): Promise<boolean>;
+
+  // Social Features - Likes
+  getTripLikes(tripId: number): Promise<TripLike[]>;
+  createTripLike(like: InsertTripLike): Promise<TripLike>;
+  deleteTripLike(tripId: number, userId: string): Promise<boolean>;
+
+  // Social Features - Followers
+  getFollowers(userId: string): Promise<UserFollow[]>;
+  getFollowing(userId: string): Promise<UserFollow[]>;
+  createUserFollow(follow: InsertUserFollow): Promise<UserFollow>;
+  deleteUserFollow(followerId: string, followingId: string): Promise<boolean>;
+
+  // Social Features - Collaborators
+  getTripCollaborators(tripId: number): Promise<TripCollaborator[]>;
+  createTripCollaborator(collaborator: InsertTripCollaborator): Promise<TripCollaborator>;
+  updateTripCollaborator(id: number, updates: Partial<InsertTripCollaborator>): Promise<TripCollaborator | undefined>;
+  deleteTripCollaborator(id: number): Promise<boolean>;
+
+  // Social Features - Community Posts
+  getCommunityPosts(options?: { userId?: string; postType?: string; limit?: number }): Promise<CommunityPost[]>;
+  getCommunityPost(id: number): Promise<CommunityPost | undefined>;
+  createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost>;
+  updateCommunityPost(id: number, updates: Partial<InsertCommunityPost>): Promise<CommunityPost | undefined>;
+  deleteCommunityPost(id: number): Promise<boolean>;
+
+  // Social Features - Post Comments
+  getPostComments(postId: number): Promise<PostComment[]>;
+  createPostComment(comment: InsertPostComment): Promise<PostComment>;
+  updatePostComment(id: number, updates: Partial<InsertPostComment>): Promise<PostComment | undefined>;
+  deletePostComment(id: number): Promise<boolean>;
+
+  // Social Features - Post Likes
+  getPostLikes(postId: number): Promise<PostLike[]>;
+  createPostLike(like: InsertPostLike): Promise<PostLike>;
+  deletePostLike(postId: number, userId: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -155,6 +221,18 @@ export class MemStorage implements IStorage {
   private soundtrackPreferences: Map<number, SoundtrackPreferences>;
   private routePlaylists: Map<string, RoutePlaylist>;
   private playlistTracks: Map<string, PlaylistTrack>;
+  
+  // Social Features Storage
+  private users: Map<string, User>;
+  private tripShares: Map<number, TripShare>;
+  private tripComments: Map<number, TripComment>;
+  private tripLikes: Map<number, TripLike>;
+  private userFollows: Map<number, UserFollow>;
+  private tripCollaborators: Map<number, TripCollaborator>;
+  private communityPosts: Map<number, CommunityPost>;
+  private postComments: Map<number, PostComment>;
+  private postLikes: Map<number, PostLike>;
+  
   private currentId: number;
 
   constructor() {
@@ -176,6 +254,18 @@ export class MemStorage implements IStorage {
     this.soundtrackPreferences = new Map();
     this.routePlaylists = new Map();
     this.playlistTracks = new Map();
+    
+    // Initialize social features storage
+    this.users = new Map();
+    this.tripShares = new Map();
+    this.tripComments = new Map();
+    this.tripLikes = new Map();
+    this.userFollows = new Map();
+    this.tripCollaborators = new Map();
+    this.communityPosts = new Map();
+    this.postComments = new Map();
+    this.postLikes = new Map();
+    
     this.currentId = 1;
     
     // Populate with sample data based on the Google Sheet fields
@@ -1218,6 +1308,285 @@ export class MemStorage implements IStorage {
 
   async deletePlaylist(playlistId: string): Promise<boolean> {
     return this.routePlaylists.delete(playlistId);
+  }
+
+  // Social Features Implementation
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.username === username);
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const user: User = {
+      ...insertUser,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.users.set(user.id, user);
+    return user;
+  }
+
+  async updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updated = { ...user, ...updates, updatedAt: new Date() };
+    this.users.set(id, updated);
+    return updated;
+  }
+
+  async searchUsers(query: string): Promise<User[]> {
+    const lowerQuery = query.toLowerCase();
+    return Array.from(this.users.values()).filter(user => 
+      user.username.toLowerCase().includes(lowerQuery) ||
+      user.firstName?.toLowerCase().includes(lowerQuery) ||
+      user.lastName?.toLowerCase().includes(lowerQuery)
+    );
+  }
+
+  // Trip Sharing
+  async createTripShare(insertShare: InsertTripShare): Promise<TripShare> {
+    const id = this.currentId++;
+    const share: TripShare = {
+      id,
+      ...insertShare,
+      createdAt: new Date()
+    };
+    this.tripShares.set(id, share);
+    return share;
+  }
+
+  async getTripShareByCode(shareCode: string): Promise<TripShare | undefined> {
+    return Array.from(this.tripShares.values()).find(share => share.shareCode === shareCode);
+  }
+
+  async getTripSharesByUser(userId: string): Promise<TripShare[]> {
+    return Array.from(this.tripShares.values()).filter(share => share.createdBy === userId);
+  }
+
+  async updateTripShare(id: number, updates: Partial<InsertTripShare>): Promise<TripShare | undefined> {
+    const share = this.tripShares.get(id);
+    if (!share) return undefined;
+    
+    const updated = { ...share, ...updates };
+    this.tripShares.set(id, updated);
+    return updated;
+  }
+
+  async deleteTripShare(id: number): Promise<boolean> {
+    return this.tripShares.delete(id);
+  }
+
+  // Trip Comments
+  async getCommentsByTrip(tripId: number): Promise<TripComment[]> {
+    return Array.from(this.tripComments.values()).filter(comment => comment.tripId === tripId);
+  }
+
+  async createTripComment(insertComment: InsertTripComment): Promise<TripComment> {
+    const id = this.currentId++;
+    const comment: TripComment = {
+      id,
+      ...insertComment,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.tripComments.set(id, comment);
+    return comment;
+  }
+
+  async updateTripComment(id: number, updates: Partial<InsertTripComment>): Promise<TripComment | undefined> {
+    const comment = this.tripComments.get(id);
+    if (!comment) return undefined;
+    
+    const updated = { ...comment, ...updates, updatedAt: new Date() };
+    this.tripComments.set(id, updated);
+    return updated;
+  }
+
+  async deleteTripComment(id: number): Promise<boolean> {
+    return this.tripComments.delete(id);
+  }
+
+  // Trip Likes
+  async getTripLikes(tripId: number): Promise<TripLike[]> {
+    return Array.from(this.tripLikes.values()).filter(like => like.tripId === tripId);
+  }
+
+  async createTripLike(insertLike: InsertTripLike): Promise<TripLike> {
+    const id = this.currentId++;
+    const like: TripLike = {
+      id,
+      ...insertLike,
+      createdAt: new Date()
+    };
+    this.tripLikes.set(id, like);
+    return like;
+  }
+
+  async deleteTripLike(tripId: number, userId: string): Promise<boolean> {
+    const like = Array.from(this.tripLikes.values()).find(l => l.tripId === tripId && l.userId === userId);
+    if (!like) return false;
+    return this.tripLikes.delete(like.id);
+  }
+
+  // User Follows
+  async getFollowers(userId: string): Promise<UserFollow[]> {
+    return Array.from(this.userFollows.values()).filter(follow => follow.followingId === userId);
+  }
+
+  async getFollowing(userId: string): Promise<UserFollow[]> {
+    return Array.from(this.userFollows.values()).filter(follow => follow.followerId === userId);
+  }
+
+  async createUserFollow(insertFollow: InsertUserFollow): Promise<UserFollow> {
+    const id = this.currentId++;
+    const follow: UserFollow = {
+      id,
+      ...insertFollow,
+      createdAt: new Date()
+    };
+    this.userFollows.set(id, follow);
+    return follow;
+  }
+
+  async deleteUserFollow(followerId: string, followingId: string): Promise<boolean> {
+    const follow = Array.from(this.userFollows.values()).find(f => f.followerId === followerId && f.followingId === followingId);
+    if (!follow) return false;
+    return this.userFollows.delete(follow.id);
+  }
+
+  // Trip Collaborators
+  async getTripCollaborators(tripId: number): Promise<TripCollaborator[]> {
+    return Array.from(this.tripCollaborators.values()).filter(collab => collab.tripId === tripId);
+  }
+
+  async createTripCollaborator(insertCollaborator: InsertTripCollaborator): Promise<TripCollaborator> {
+    const id = this.currentId++;
+    const collaborator: TripCollaborator = {
+      id,
+      ...insertCollaborator,
+      invitedAt: new Date()
+    };
+    this.tripCollaborators.set(id, collaborator);
+    return collaborator;
+  }
+
+  async updateTripCollaborator(id: number, updates: Partial<InsertTripCollaborator>): Promise<TripCollaborator | undefined> {
+    const collaborator = this.tripCollaborators.get(id);
+    if (!collaborator) return undefined;
+    
+    const updated = { ...collaborator, ...updates };
+    this.tripCollaborators.set(id, updated);
+    return updated;
+  }
+
+  async deleteTripCollaborator(id: number): Promise<boolean> {
+    return this.tripCollaborators.delete(id);
+  }
+
+  // Community Posts
+  async getCommunityPosts(options?: { userId?: string; postType?: string; limit?: number }): Promise<CommunityPost[]> {
+    let posts = Array.from(this.communityPosts.values());
+    
+    if (options?.userId) {
+      posts = posts.filter(post => post.userId === options.userId);
+    }
+    
+    if (options?.postType) {
+      posts = posts.filter(post => post.postType === options.postType);
+    }
+    
+    posts = posts.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    
+    if (options?.limit) {
+      posts = posts.slice(0, options.limit);
+    }
+    
+    return posts;
+  }
+
+  async getCommunityPost(id: number): Promise<CommunityPost | undefined> {
+    return this.communityPosts.get(id);
+  }
+
+  async createCommunityPost(insertPost: InsertCommunityPost): Promise<CommunityPost> {
+    const id = this.currentId++;
+    const post: CommunityPost = {
+      id,
+      ...insertPost,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.communityPosts.set(id, post);
+    return post;
+  }
+
+  async updateCommunityPost(id: number, updates: Partial<InsertCommunityPost>): Promise<CommunityPost | undefined> {
+    const post = this.communityPosts.get(id);
+    if (!post) return undefined;
+    
+    const updated = { ...post, ...updates, updatedAt: new Date() };
+    this.communityPosts.set(id, updated);
+    return updated;
+  }
+
+  async deleteCommunityPost(id: number): Promise<boolean> {
+    return this.communityPosts.delete(id);
+  }
+
+  // Post Comments
+  async getPostComments(postId: number): Promise<PostComment[]> {
+    return Array.from(this.postComments.values()).filter(comment => comment.postId === postId);
+  }
+
+  async createPostComment(insertComment: InsertPostComment): Promise<PostComment> {
+    const id = this.currentId++;
+    const comment: PostComment = {
+      id,
+      ...insertComment,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.postComments.set(id, comment);
+    return comment;
+  }
+
+  async updatePostComment(id: number, updates: Partial<InsertPostComment>): Promise<PostComment | undefined> {
+    const comment = this.postComments.get(id);
+    if (!comment) return undefined;
+    
+    const updated = { ...comment, ...updates, updatedAt: new Date() };
+    this.postComments.set(id, updated);
+    return updated;
+  }
+
+  async deletePostComment(id: number): Promise<boolean> {
+    return this.postComments.delete(id);
+  }
+
+  // Post Likes
+  async getPostLikes(postId: number): Promise<PostLike[]> {
+    return Array.from(this.postLikes.values()).filter(like => like.postId === postId);
+  }
+
+  async createPostLike(insertLike: InsertPostLike): Promise<PostLike> {
+    const id = this.currentId++;
+    const like: PostLike = {
+      id,
+      ...insertLike,
+      createdAt: new Date()
+    };
+    this.postLikes.set(id, like);
+    return like;
+  }
+
+  async deletePostLike(postId: number, userId: string): Promise<boolean> {
+    const like = Array.from(this.postLikes.values()).find(l => l.postId === postId && l.userId === userId);
+    if (!like) return false;
+    return this.postLikes.delete(like.id);
   }
 
   private populateRealTripData() {

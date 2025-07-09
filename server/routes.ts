@@ -3337,5 +3337,568 @@ What specific part of your trip would you like me to help you enhance? I've got 
     }
   });
 
+  // ============================================
+  // Social Features API Endpoints
+  // ============================================
+
+  // Users endpoints
+  app.get('/api/users/search', async (req, res) => {
+    try {
+      const { query } = req.query;
+      if (!query) {
+        return res.status(400).json({ error: 'Search query is required' });
+      }
+      
+      const users = await storage.searchUsers(query as string);
+      res.json(users);
+    } catch (error) {
+      console.error('User search error:', error);
+      res.status(500).json({ error: 'Failed to search users' });
+    }
+  });
+
+  app.get('/api/users/:id', async (req, res) => {
+    try {
+      const user = await storage.getUser(req.params.id);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error('Get user error:', error);
+      res.status(500).json({ error: 'Failed to get user' });
+    }
+  });
+
+  app.post('/api/users', async (req, res) => {
+    try {
+      const userData = req.body;
+      const user = await storage.createUser(userData);
+      res.status(201).json(user);
+    } catch (error) {
+      console.error('Create user error:', error);
+      res.status(500).json({ error: 'Failed to create user' });
+    }
+  });
+
+  app.patch('/api/users/:id', async (req, res) => {
+    try {
+      const updates = req.body;
+      const user = await storage.updateUser(req.params.id, updates);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error('Update user error:', error);
+      res.status(500).json({ error: 'Failed to update user' });
+    }
+  });
+
+  // Trip sharing endpoints
+  app.post('/api/trips/:tripId/share', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      const { createdBy, permissions, description } = req.body;
+      
+      const shareData = {
+        tripId: parseInt(tripId),
+        createdBy,
+        shareCode: generateShareCode(),
+        permissions: permissions || 'view',
+        description: description || '',
+        isActive: true
+      };
+      
+      const tripShare = await storage.createTripShare(shareData);
+      res.status(201).json(tripShare);
+    } catch (error) {
+      console.error('Create trip share error:', error);
+      res.status(500).json({ error: 'Failed to create trip share' });
+    }
+  });
+
+  app.get('/api/trip-shares/code/:shareCode', async (req, res) => {
+    try {
+      const { shareCode } = req.params;
+      const tripShare = await storage.getTripShareByCode(shareCode);
+      
+      if (!tripShare) {
+        return res.status(404).json({ error: 'Trip share not found' });
+      }
+      
+      res.json(tripShare);
+    } catch (error) {
+      console.error('Get trip share error:', error);
+      res.status(500).json({ error: 'Failed to get trip share' });
+    }
+  });
+
+  app.get('/api/trip-shares/user/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const tripShares = await storage.getTripSharesByUser(userId);
+      res.json(tripShares);
+    } catch (error) {
+      console.error('Get user trip shares error:', error);
+      res.status(500).json({ error: 'Failed to get user trip shares' });
+    }
+  });
+
+  app.patch('/api/trip-shares/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const tripShare = await storage.updateTripShare(parseInt(id), updates);
+      if (!tripShare) {
+        return res.status(404).json({ error: 'Trip share not found' });
+      }
+      
+      res.json(tripShare);
+    } catch (error) {
+      console.error('Update trip share error:', error);
+      res.status(500).json({ error: 'Failed to update trip share' });
+    }
+  });
+
+  app.delete('/api/trip-shares/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteTripShare(parseInt(id));
+      
+      if (!success) {
+        return res.status(404).json({ error: 'Trip share not found' });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete trip share error:', error);
+      res.status(500).json({ error: 'Failed to delete trip share' });
+    }
+  });
+
+  // Trip comments endpoints
+  app.get('/api/trips/:tripId/comments', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      const comments = await storage.getCommentsByTrip(parseInt(tripId));
+      res.json(comments);
+    } catch (error) {
+      console.error('Get trip comments error:', error);
+      res.status(500).json({ error: 'Failed to get trip comments' });
+    }
+  });
+
+  app.post('/api/trips/:tripId/comments', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      const { userId, content } = req.body;
+      
+      const commentData = {
+        tripId: parseInt(tripId),
+        userId,
+        content
+      };
+      
+      const comment = await storage.createTripComment(commentData);
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error('Create trip comment error:', error);
+      res.status(500).json({ error: 'Failed to create trip comment' });
+    }
+  });
+
+  app.patch('/api/trip-comments/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const comment = await storage.updateTripComment(parseInt(id), updates);
+      if (!comment) {
+        return res.status(404).json({ error: 'Trip comment not found' });
+      }
+      
+      res.json(comment);
+    } catch (error) {
+      console.error('Update trip comment error:', error);
+      res.status(500).json({ error: 'Failed to update trip comment' });
+    }
+  });
+
+  app.delete('/api/trip-comments/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteTripComment(parseInt(id));
+      
+      if (!success) {
+        return res.status(404).json({ error: 'Trip comment not found' });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete trip comment error:', error);
+      res.status(500).json({ error: 'Failed to delete trip comment' });
+    }
+  });
+
+  // Trip likes endpoints
+  app.get('/api/trips/:tripId/likes', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      const likes = await storage.getTripLikes(parseInt(tripId));
+      res.json(likes);
+    } catch (error) {
+      console.error('Get trip likes error:', error);
+      res.status(500).json({ error: 'Failed to get trip likes' });
+    }
+  });
+
+  app.post('/api/trips/:tripId/likes', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      const { userId } = req.body;
+      
+      const likeData = {
+        tripId: parseInt(tripId),
+        userId
+      };
+      
+      const like = await storage.createTripLike(likeData);
+      res.status(201).json(like);
+    } catch (error) {
+      console.error('Create trip like error:', error);
+      res.status(500).json({ error: 'Failed to create trip like' });
+    }
+  });
+
+  app.delete('/api/trips/:tripId/likes/:userId', async (req, res) => {
+    try {
+      const { tripId, userId } = req.params;
+      const success = await storage.deleteTripLike(parseInt(tripId), userId);
+      
+      if (!success) {
+        return res.status(404).json({ error: 'Trip like not found' });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete trip like error:', error);
+      res.status(500).json({ error: 'Failed to delete trip like' });
+    }
+  });
+
+  // User follows endpoints
+  app.get('/api/users/:userId/followers', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const followers = await storage.getFollowers(userId);
+      res.json(followers);
+    } catch (error) {
+      console.error('Get followers error:', error);
+      res.status(500).json({ error: 'Failed to get followers' });
+    }
+  });
+
+  app.get('/api/users/:userId/following', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const following = await storage.getFollowing(userId);
+      res.json(following);
+    } catch (error) {
+      console.error('Get following error:', error);
+      res.status(500).json({ error: 'Failed to get following' });
+    }
+  });
+
+  app.post('/api/users/:userId/follow', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { followerId } = req.body;
+      
+      const followData = {
+        followerId,
+        followingId: userId
+      };
+      
+      const follow = await storage.createUserFollow(followData);
+      res.status(201).json(follow);
+    } catch (error) {
+      console.error('Create user follow error:', error);
+      res.status(500).json({ error: 'Failed to create user follow' });
+    }
+  });
+
+  app.delete('/api/users/:userId/follow/:followerId', async (req, res) => {
+    try {
+      const { userId, followerId } = req.params;
+      const success = await storage.deleteUserFollow(followerId, userId);
+      
+      if (!success) {
+        return res.status(404).json({ error: 'User follow not found' });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete user follow error:', error);
+      res.status(500).json({ error: 'Failed to delete user follow' });
+    }
+  });
+
+  // Trip collaborators endpoints
+  app.get('/api/trips/:tripId/collaborators', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      const collaborators = await storage.getTripCollaborators(parseInt(tripId));
+      res.json(collaborators);
+    } catch (error) {
+      console.error('Get trip collaborators error:', error);
+      res.status(500).json({ error: 'Failed to get trip collaborators' });
+    }
+  });
+
+  app.post('/api/trips/:tripId/collaborators', async (req, res) => {
+    try {
+      const { tripId } = req.params;
+      const { userId, permissions, invitedBy } = req.body;
+      
+      const collaboratorData = {
+        tripId: parseInt(tripId),
+        userId,
+        permissions: permissions || 'view',
+        invitedBy,
+        status: 'pending'
+      };
+      
+      const collaborator = await storage.createTripCollaborator(collaboratorData);
+      res.status(201).json(collaborator);
+    } catch (error) {
+      console.error('Create trip collaborator error:', error);
+      res.status(500).json({ error: 'Failed to create trip collaborator' });
+    }
+  });
+
+  app.patch('/api/trip-collaborators/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const collaborator = await storage.updateTripCollaborator(parseInt(id), updates);
+      if (!collaborator) {
+        return res.status(404).json({ error: 'Trip collaborator not found' });
+      }
+      
+      res.json(collaborator);
+    } catch (error) {
+      console.error('Update trip collaborator error:', error);
+      res.status(500).json({ error: 'Failed to update trip collaborator' });
+    }
+  });
+
+  app.delete('/api/trip-collaborators/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteTripCollaborator(parseInt(id));
+      
+      if (!success) {
+        return res.status(404).json({ error: 'Trip collaborator not found' });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete trip collaborator error:', error);
+      res.status(500).json({ error: 'Failed to delete trip collaborator' });
+    }
+  });
+
+  // Enhanced community posts endpoints (replacing the existing mock ones)
+  app.get('/api/community/posts', async (req, res) => {
+    try {
+      const { userId, postType, limit } = req.query;
+      
+      const options = {
+        userId: userId as string,
+        postType: postType as string,
+        limit: limit ? parseInt(limit as string) : undefined
+      };
+      
+      const posts = await storage.getCommunityPosts(options);
+      res.json(posts);
+    } catch (error) {
+      console.error('Get community posts error:', error);
+      res.status(500).json({ error: 'Failed to get community posts' });
+    }
+  });
+
+  app.get('/api/community/posts/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const post = await storage.getCommunityPost(parseInt(id));
+      
+      if (!post) {
+        return res.status(404).json({ error: 'Community post not found' });
+      }
+      
+      res.json(post);
+    } catch (error) {
+      console.error('Get community post error:', error);
+      res.status(500).json({ error: 'Failed to get community post' });
+    }
+  });
+
+  app.post('/api/community/posts', async (req, res) => {
+    try {
+      const postData = req.body;
+      const post = await storage.createCommunityPost(postData);
+      res.status(201).json(post);
+    } catch (error) {
+      console.error('Create community post error:', error);
+      res.status(500).json({ error: 'Failed to create community post' });
+    }
+  });
+
+  app.patch('/api/community/posts/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const post = await storage.updateCommunityPost(parseInt(id), updates);
+      if (!post) {
+        return res.status(404).json({ error: 'Community post not found' });
+      }
+      
+      res.json(post);
+    } catch (error) {
+      console.error('Update community post error:', error);
+      res.status(500).json({ error: 'Failed to update community post' });
+    }
+  });
+
+  app.delete('/api/community/posts/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteCommunityPost(parseInt(id));
+      
+      if (!success) {
+        return res.status(404).json({ error: 'Community post not found' });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete community post error:', error);
+      res.status(500).json({ error: 'Failed to delete community post' });
+    }
+  });
+
+  // Post comments endpoints
+  app.get('/api/community/posts/:postId/comments', async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const comments = await storage.getPostComments(parseInt(postId));
+      res.json(comments);
+    } catch (error) {
+      console.error('Get post comments error:', error);
+      res.status(500).json({ error: 'Failed to get post comments' });
+    }
+  });
+
+  app.post('/api/community/posts/:postId/comments', async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const { userId, content } = req.body;
+      
+      const commentData = {
+        postId: parseInt(postId),
+        userId,
+        content
+      };
+      
+      const comment = await storage.createPostComment(commentData);
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error('Create post comment error:', error);
+      res.status(500).json({ error: 'Failed to create post comment' });
+    }
+  });
+
+  app.patch('/api/post-comments/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const comment = await storage.updatePostComment(parseInt(id), updates);
+      if (!comment) {
+        return res.status(404).json({ error: 'Post comment not found' });
+      }
+      
+      res.json(comment);
+    } catch (error) {
+      console.error('Update post comment error:', error);
+      res.status(500).json({ error: 'Failed to update post comment' });
+    }
+  });
+
+  app.delete('/api/post-comments/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deletePostComment(parseInt(id));
+      
+      if (!success) {
+        return res.status(404).json({ error: 'Post comment not found' });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete post comment error:', error);
+      res.status(500).json({ error: 'Failed to delete post comment' });
+    }
+  });
+
+  // Post likes endpoints
+  app.get('/api/community/posts/:postId/likes', async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const likes = await storage.getPostLikes(parseInt(postId));
+      res.json(likes);
+    } catch (error) {
+      console.error('Get post likes error:', error);
+      res.status(500).json({ error: 'Failed to get post likes' });
+    }
+  });
+
+  app.post('/api/community/posts/:postId/likes', async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const { userId } = req.body;
+      
+      const likeData = {
+        postId: parseInt(postId),
+        userId
+      };
+      
+      const like = await storage.createPostLike(likeData);
+      res.status(201).json(like);
+    } catch (error) {
+      console.error('Create post like error:', error);
+      res.status(500).json({ error: 'Failed to create post like' });
+    }
+  });
+
+  app.delete('/api/community/posts/:postId/likes/:userId', async (req, res) => {
+    try {
+      const { postId, userId } = req.params;
+      const success = await storage.deletePostLike(parseInt(postId), userId);
+      
+      if (!success) {
+        return res.status(404).json({ error: 'Post like not found' });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete post like error:', error);
+      res.status(500).json({ error: 'Failed to delete post like' });
+    }
+  });
+
   return httpServer;
 }

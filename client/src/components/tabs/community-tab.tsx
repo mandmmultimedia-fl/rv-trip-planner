@@ -1,475 +1,638 @@
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import React, { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
 import { 
-  Users, 
+  MessageCircle, 
+  Heart, 
   Share2, 
-  MessageSquare, 
-  ThumbsUp, 
-  Eye, 
-  Calendar, 
+  Users, 
   MapPin, 
+  Calendar,
   Search,
-  Filter,
   Plus,
   TrendingUp,
-  Heart,
-  BookOpen,
-  HelpCircle,
-  Star,
-  Send,
-  ExternalLink
-} from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import ShareTripModal from "@/components/social/share-trip-modal";
-import type { Trip, CommunityPost, User } from "@shared/schema";
+  Filter
+} from 'lucide-react';
 
-interface CommunityTabProps {
-  tripId: number;
-}
-
-interface CommunityPostWithAuthor extends CommunityPost {
-  author: User;
+interface CommunityPost {
+  id: number;
+  title: string;
+  content: string;
+  postType: 'recommendation' | 'question' | 'experience' | 'tip';
+  userId: string;
+  author: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    profileImageUrl?: string;
+    experienceLevel: 'beginner' | 'intermediate' | 'expert';
+  };
+  location?: string;
+  tags: string[];
+  likesCount: number;
+  commentsCount: number;
+  sharesCount: number;
   isLiked: boolean;
+  createdAt: string;
+  tripId?: number;
 }
 
-export default function CommunityTab({ tripId }: CommunityTabProps) {
+interface TripShare {
+  id: number;
+  tripId: number;
+  shareCode: string;
+  permissions: 'view' | 'edit' | 'admin';
+  description: string;
+  isActive: boolean;
+  createdBy: string;
+  createdAt: string;
+  trip: {
+    id: number;
+    title: string;
+    description: string;
+    startDate: string;
+    endDate: string;
+    location: string;
+  };
+}
+
+export default function CommunityTab() {
+  const [activeTab, setActiveTab] = useState('feed');
+  const [newPostType, setNewPostType] = useState<'recommendation' | 'question' | 'experience' | 'tip'>('recommendation');
+  const [newPostTitle, setNewPostTitle] = useState('');
+  const [newPostContent, setNewPostContent] = useState('');
+  const [newPostLocation, setNewPostLocation] = useState('');
+  const [newPostTags, setNewPostTags] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterType, setFilterType] = useState('all');
+  const [shareDescription, setShareDescription] = useState('');
+  const [sharePermissions, setSharePermissions] = useState<'view' | 'edit' | 'admin'>('view');
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [activeView, setActiveView] = useState<'feed' | 'my-shares' | 'discover'>('feed');
-  const [postType, setPostType] = useState<'all' | 'trip_share' | 'question' | 'recommendation' | 'experience'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [newPostContent, setNewPostContent] = useState('');
-  const [newPostType, setNewPostType] = useState<'question' | 'recommendation' | 'experience'>('question');
-  const [newPostTitle, setNewPostTitle] = useState('');
-  const [showNewPost, setShowNewPost] = useState(false);
 
-  const { data: trip } = useQuery({
-    queryKey: [`/api/trips/${tripId}`],
-    enabled: !!tripId,
+  // Fetch community posts
+  const { data: communityPosts = [], isLoading: postsLoading } = useQuery({
+    queryKey: ['/api/community/posts', filterType, searchQuery],
+    queryFn: () => apiRequest(`/api/community/posts?type=${filterType}&search=${searchQuery}`),
   });
 
-  const { data: communityPosts, isLoading: postsLoading } = useQuery({
-    queryKey: ['/api/community/posts', postType, searchQuery],
-    queryFn: async () => {
-      let url = '/api/community/posts';
-      const params = new URLSearchParams();
-      if (postType !== 'all') params.append('type', postType);
-      if (searchQuery) params.append('search', searchQuery);
-      if (params.toString()) url += `?${params.toString()}`;
-      
-      const response = await apiRequest('GET', url);
-      return await response.json();
-    },
+  // Fetch user's trip shares
+  const { data: myShares = [], isLoading: sharesLoading } = useQuery({
+    queryKey: ['/api/trip-shares/user', 'current-user'],
+    queryFn: () => apiRequest('/api/trip-shares/user/current-user'),
   });
 
-  const { data: myShares } = useQuery({
-    queryKey: [`/api/trips/${tripId}/shares`],
-    enabled: !!tripId && activeView === 'my-shares',
-  });
-
-  const { data: trendingPosts } = useQuery({
+  // Fetch trending posts
+  const { data: trendingPosts = [], isLoading: trendingLoading } = useQuery({
     queryKey: ['/api/community/trending'],
-    enabled: activeView === 'discover',
+    queryFn: () => apiRequest('/api/community/trending'),
   });
 
+  // Create post mutation
   const createPostMutation = useMutation({
     mutationFn: async (postData: any) => {
-      const response = await apiRequest('POST', '/api/community/posts', postData);
-      return await response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/community/posts'] });
-      setShowNewPost(false);
-      setNewPostTitle('');
-      setNewPostContent('');
-      toast({
-        title: "Post Created",
-        description: "Your post has been shared with the community.",
+      return await apiRequest('/api/community/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(postData)
       });
     },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/community/posts'] });
+      setNewPostTitle('');
+      setNewPostContent('');
+      setNewPostLocation('');
+      setNewPostTags('');
+      toast({
+        title: "Success",
+        description: "Post created successfully!",
+        variant: "default",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to create post. Please try again.",
+        variant: "destructive",
+      });
+    }
   });
 
+  // Create trip share mutation
+  const createTripShareMutation = useMutation({
+    mutationFn: async (shareData: any) => {
+      return await apiRequest(`/api/trips/${shareData.tripId}/share`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(shareData)
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/trip-shares/user'] });
+      setShareDescription('');
+      setSharePermissions('view');
+      toast({
+        title: "Success",
+        description: "Trip shared successfully!",
+        variant: "default",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to share trip. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Like post mutation
   const likePostMutation = useMutation({
     mutationFn: async (postId: number) => {
-      const response = await apiRequest('POST', `/api/community/posts/${postId}/like`);
-      return await response.json();
+      return await apiRequest(`/api/community/posts/${postId}/like`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: 'current-user' })
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/community/posts'] });
-    },
+    }
   });
 
   const handleCreatePost = () => {
-    if (!newPostTitle.trim() || !newPostContent.trim()) return;
-    
-    createPostMutation.mutate({
+    if (!newPostTitle.trim() || !newPostContent.trim()) {
+      toast({
+        title: "Error",
+        description: "Please fill in both title and content fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const postData = {
       title: newPostTitle,
       content: newPostContent,
       postType: newPostType,
-      userId: 'current-user', // Would come from auth
-      isPublic: true,
-    });
+      userId: 'current-user',
+      author: {
+        id: 'current-user',
+        firstName: 'Current',
+        lastName: 'User',
+        profileImageUrl: null,
+        experienceLevel: 'intermediate'
+      },
+      location: newPostLocation || undefined,
+      tags: newPostTags.split(',').map(tag => tag.trim()).filter(tag => tag),
+      isLiked: false
+    };
+
+    createPostMutation.mutate(postData);
   };
 
-  const getPostTypeIcon = (type: string) => {
+  const handleShareTrip = (tripId: number) => {
+    const shareData = {
+      tripId,
+      createdBy: 'current-user',
+      permissions: sharePermissions,
+      description: shareDescription
+    };
+
+    createTripShareMutation.mutate(shareData);
+  };
+
+  const handleLikePost = (postId: number) => {
+    likePostMutation.mutate(postId);
+  };
+
+  const getPostTypeColor = (type: string) => {
     switch (type) {
-      case 'trip_share': return <Share2 className="w-4 h-4" />;
-      case 'question': return <HelpCircle className="w-4 h-4" />;
-      case 'recommendation': return <Star className="w-4 h-4" />;
-      case 'experience': return <BookOpen className="w-4 h-4" />;
-      default: return <MessageSquare className="w-4 h-4" />;
+      case 'recommendation': return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300';
+      case 'question': return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300';
+      case 'experience': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
+      case 'tip': return 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300';
     }
   };
 
-  const getPostTypeBadge = (type: string) => {
-    const colors = {
-      trip_share: 'bg-blue-100 text-blue-800',
-      question: 'bg-orange-100 text-orange-800',
-      recommendation: 'bg-green-100 text-green-800',
-      experience: 'bg-purple-100 text-purple-800',
-    };
-    return colors[type as keyof typeof colors] || 'bg-gray-100 text-gray-800';
+  const getExperienceColor = (level: string) => {
+    switch (level) {
+      case 'beginner': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
+      case 'intermediate': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
+      case 'expert': return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300';
+    }
   };
 
-  if (!trip) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-          <p className="text-gray-500">Loading community features...</p>
-        </div>
-      </div>
-    );
-  }
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
 
   return (
     <div className="unified-tab-content">
-      {/* Header */}
-      <div className="unified-section-header">
-        <h2 className="unified-text-h2">RV Community</h2>
-        <div className="flex gap-2">
-          <Button 
-            onClick={() => setShowNewPost(true)}
-            className="bg-forest hover:bg-forest/90 text-white"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            New Post
-          </Button>
-          <ShareTripModal trip={trip}>
-            <Button variant="outline">
-              <Share2 className="w-4 h-4 mr-2" />
-              Share Trip
-            </Button>
-          </ShareTripModal>
+      <div className="unified-tab-header">
+        <div className="flex items-center gap-2">
+          <Users className="w-5 h-5 text-forest-600" />
+          <h2 className="unified-text-h2">Community</h2>
         </div>
+        <p className="unified-text-muted">
+          Connect with fellow RV enthusiasts, share experiences, and discover new adventures
+        </p>
       </div>
 
-      {/* Navigation Tabs */}
-      <Tabs value={activeView} onValueChange={(value) => setActiveView(value as any)}>
-        <div className="bg-gray-50 rounded-lg p-2">
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              onClick={() => setActiveView('feed')}
-              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors ${
-                activeView === 'feed'
-                  ? 'bg-forest text-white shadow-sm'
-                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
-              }`}
-            >
-              <MessageSquare className="w-4 h-4" />
-              Community Feed
-            </button>
-            <button
-              onClick={() => setActiveView('my-shares')}
-              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors ${
-                activeView === 'my-shares'
-                  ? 'bg-forest text-white shadow-sm'
-                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
-              }`}
-            >
-              <Share2 className="w-4 h-4" />
-              My Shares
-            </button>
-            <button
-              onClick={() => setActiveView('discover')}
-              className={`py-3 px-4 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors ${
-                activeView === 'discover'
-                  ? 'bg-forest text-white shadow-sm'
-                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
-              }`}
-            >
-              <TrendingUp className="w-4 h-4" />
-              Discover
-            </button>
-          </div>
-        </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="feed">Community Feed</TabsTrigger>
+          <TabsTrigger value="my-shares">My Shares</TabsTrigger>
+          <TabsTrigger value="discover">Discover</TabsTrigger>
+        </TabsList>
 
-        {/* Community Feed */}
         <TabsContent value="feed" className="space-y-6">
-          {/* Filters */}
-          <div className="flex gap-4 items-center">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <Input
-                  placeholder="Search posts..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <Select value={postType} onValueChange={(value) => setPostType(value as any)}>
-              <SelectTrigger className="w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Posts</SelectItem>
-                <SelectItem value="trip_share">Trip Shares</SelectItem>
-                <SelectItem value="question">Questions</SelectItem>
-                <SelectItem value="recommendation">Recommendations</SelectItem>
-                <SelectItem value="experience">Experiences</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* New Post Form */}
-          {showNewPost && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Share with the Community</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+          {/* Create New Post */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Plus className="w-5 h-5" />
+                Share with the Community
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label>Post Type</Label>
-                  <Select value={newPostType} onValueChange={(value) => setNewPostType(value as any)}>
+                  <label className="text-sm font-medium">Post Type</label>
+                  <Select value={newPostType} onValueChange={(value: any) => setNewPostType(value)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="question">Ask a Question</SelectItem>
-                      <SelectItem value="recommendation">Share a Recommendation</SelectItem>
-                      <SelectItem value="experience">Share an Experience</SelectItem>
+                      <SelectItem value="recommendation">Recommendation</SelectItem>
+                      <SelectItem value="question">Question</SelectItem>
+                      <SelectItem value="experience">Experience</SelectItem>
+                      <SelectItem value="tip">Tip</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label>Title</Label>
+                  <label className="text-sm font-medium">Location (Optional)</label>
                   <Input
-                    value={newPostTitle}
-                    onChange={(e) => setNewPostTitle(e.target.value)}
-                    placeholder="What's your post about?"
+                    placeholder="e.g., Utah, Yellowstone, Southwest"
+                    value={newPostLocation}
+                    onChange={(e) => setNewPostLocation(e.target.value)}
                   />
                 </div>
-                <div>
-                  <Label>Content</Label>
-                  <Textarea
-                    value={newPostContent}
-                    onChange={(e) => setNewPostContent(e.target.value)}
-                    placeholder="Share your thoughts..."
-                    rows={4}
-                  />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium">Title</label>
+                <Input
+                  placeholder="What's your post about?"
+                  value={newPostTitle}
+                  onChange={(e) => setNewPostTitle(e.target.value)}
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium">Content</label>
+                <Textarea
+                  placeholder="Share your thoughts, experiences, or questions..."
+                  value={newPostContent}
+                  onChange={(e) => setNewPostContent(e.target.value)}
+                  rows={4}
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium">Tags (Optional)</label>
+                <Input
+                  placeholder="e.g., boondocking, state-parks, solar"
+                  value={newPostTags}
+                  onChange={(e) => setNewPostTags(e.target.value)}
+                />
+              </div>
+              
+              <Button 
+                onClick={handleCreatePost}
+                disabled={createPostMutation.isPending}
+                className="w-full"
+              >
+                {createPostMutation.isPending ? 'Publishing...' : 'Publish Post'}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Search and Filter */}
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="flex-1">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Input
+                      placeholder="Search posts..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button
-                    onClick={handleCreatePost}
-                    disabled={createPostMutation.isPending || !newPostTitle.trim() || !newPostContent.trim()}
-                    className="bg-forest hover:bg-forest/90 text-white"
-                  >
-                    <Send className="w-4 h-4 mr-2" />
-                    {createPostMutation.isPending ? 'Posting...' : 'Post'}
-                  </Button>
-                  <Button variant="outline" onClick={() => setShowNewPost(false)}>
-                    Cancel
-                  </Button>
+                  <Select value={filterType} onValueChange={setFilterType}>
+                    <SelectTrigger className="w-40">
+                      <SelectValue placeholder="Filter by type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Posts</SelectItem>
+                      <SelectItem value="recommendation">Recommendations</SelectItem>
+                      <SelectItem value="question">Questions</SelectItem>
+                      <SelectItem value="experience">Experiences</SelectItem>
+                      <SelectItem value="tip">Tips</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Posts List */}
-          <div className="space-y-4">
-            {postsLoading ? (
-              <div className="space-y-4">
-                {[1, 2, 3].map((i) => (
-                  <Card key={i} className="animate-pulse">
-                    <CardContent className="p-6">
-                      <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 bg-gray-300 rounded-full"></div>
-                        <div className="flex-1 space-y-2">
-                          <div className="h-4 bg-gray-300 rounded w-1/4"></div>
-                          <div className="h-4 bg-gray-300 rounded w-3/4"></div>
-                          <div className="h-20 bg-gray-300 rounded"></div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
               </div>
-            ) : communityPosts?.length ? (
-              communityPosts.map((post: CommunityPostWithAuthor) => (
-                <Card key={post.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-3">
-                      <Avatar>
-                        <AvatarImage src={post.author?.profileImageUrl} />
-                        <AvatarFallback>
-                          {post.author?.firstName?.[0]}{post.author?.lastName?.[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className="font-medium">{post.author?.firstName} {post.author?.lastName}</div>
-                          <Badge className={getPostTypeBadge(post.postType)}>
-                            {getPostTypeIcon(post.postType)}
-                            <span className="ml-1 capitalize">{post.postType.replace('_', ' ')}</span>
-                          </Badge>
-                          <span className="text-sm text-gray-500">
-                            {new Date(post.createdAt).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <h3 className="font-semibold text-lg mb-2">{post.title}</h3>
-                        <p className="text-gray-700 mb-4">{post.content}</p>
-                        
-                        {post.location && (
-                          <div className="flex items-center gap-1 text-sm text-gray-500 mb-3">
-                            <MapPin className="w-3 h-3" />
-                            {post.location}
-                          </div>
-                        )}
+            </CardContent>
+          </Card>
 
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
-                          <button
-                            onClick={() => likePostMutation.mutate(post.id)}
-                            className={`flex items-center gap-1 hover:text-red-500 transition-colors ${
-                              post.isLiked ? 'text-red-500' : ''
-                            }`}
-                          >
-                            <Heart className={`w-4 h-4 ${post.isLiked ? 'fill-current' : ''}`} />
-                            {post.likesCount}
-                          </button>
-                          <div className="flex items-center gap-1">
-                            <MessageSquare className="w-4 h-4" />
-                            {post.commentsCount}
+          {/* Community Posts */}
+          {postsLoading ? (
+            <div className="text-center py-8">Loading community posts...</div>
+          ) : (
+            <div className="space-y-4">
+              {communityPosts.map((post: CommunityPost) => (
+                <Card key={post.id} className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <Avatar>
+                          <AvatarImage src={post.author.profileImageUrl} />
+                          <AvatarFallback>
+                            {post.author.firstName[0]}{post.author.lastName[0]}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">
+                              {post.author.firstName} {post.author.lastName}
+                            </span>
+                            <Badge className={getExperienceColor(post.author.experienceLevel)}>
+                              {post.author.experienceLevel}
+                            </Badge>
                           </div>
-                          <div className="flex items-center gap-1">
-                            <Eye className="w-4 h-4" />
-                            {post.sharesCount}
+                          <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <Calendar className="w-4 h-4" />
+                            {formatDate(post.createdAt)}
+                            {post.location && (
+                              <>
+                                <MapPin className="w-4 h-4 ml-2" />
+                                {post.location}
+                              </>
+                            )}
                           </div>
-                          {post.tripId && (
-                            <Button variant="ghost" size="sm">
-                              <ExternalLink className="w-3 h-3 mr-1" />
-                              View Trip
-                            </Button>
-                          )}
                         </div>
                       </div>
+                      <Badge className={getPostTypeColor(post.postType)}>
+                        {post.postType}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <h3 className="font-semibold text-lg mb-2">{post.title}</h3>
+                    <p className="text-gray-700 dark:text-gray-300 mb-4 whitespace-pre-wrap">
+                      {post.content}
+                    </p>
+                    
+                    {post.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {post.tags.map((tag, index) => (
+                          <Badge key={index} variant="outline" className="text-xs">
+                            #{tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                    
+                    <div className="flex items-center gap-4 pt-4 border-t">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleLikePost(post.id)}
+                        className={post.isLiked ? 'text-red-600' : ''}
+                      >
+                        <Heart className={`w-4 h-4 mr-1 ${post.isLiked ? 'fill-current' : ''}`} />
+                        {post.likesCount}
+                      </Button>
+                      <Button variant="ghost" size="sm">
+                        <MessageCircle className="w-4 h-4 mr-1" />
+                        {post.commentsCount}
+                      </Button>
+                      <Button variant="ghost" size="sm">
+                        <Share2 className="w-4 h-4 mr-1" />
+                        {post.sharesCount}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="my-shares" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Share Current Trip</CardTitle>
+              <CardDescription>
+                Share your current trip with the community or specific users
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="text-sm font-medium">Share Description</label>
+                <Textarea
+                  placeholder="Tell others about your trip..."
+                  value={shareDescription}
+                  onChange={(e) => setShareDescription(e.target.value)}
+                  rows={3}
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium">Permissions</label>
+                <Select value={sharePermissions} onValueChange={(value: any) => setSharePermissions(value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="view">View Only</SelectItem>
+                    <SelectItem value="edit">Can Edit</SelectItem>
+                    <SelectItem value="admin">Full Access</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <Button 
+                onClick={() => handleShareTrip(2)} // Using current trip ID
+                disabled={createTripShareMutation.isPending}
+                className="w-full"
+              >
+                {createTripShareMutation.isPending ? 'Sharing...' : 'Share Trip'}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* My Shared Trips */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">My Shared Trips</h3>
+            {sharesLoading ? (
+              <div className="text-center py-8">Loading shared trips...</div>
+            ) : myShares.length === 0 ? (
+              <Card>
+                <CardContent className="pt-6 text-center">
+                  <p className="text-gray-500">No shared trips yet.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              myShares.map((share: TripShare) => (
+                <Card key={share.id}>
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <CardTitle className="text-lg">{share.trip?.title || 'Shared Trip'}</CardTitle>
+                        <CardDescription>{share.description}</CardDescription>
+                      </div>
+                      <Badge variant={share.isActive ? 'default' : 'secondary'}>
+                        {share.isActive ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      <p className="text-sm">
+                        <span className="font-medium">Share Code:</span> {share.shareCode}
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-medium">Permissions:</span> {share.permissions}
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-medium">Created:</span> {formatDate(share.createdAt)}
+                      </p>
                     </div>
                   </CardContent>
                 </Card>
               ))
-            ) : (
-              <div className="text-center py-12">
-                <MessageSquare className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                <h3 className="text-lg font-medium mb-2">No posts yet</h3>
-                <p className="text-gray-500 mb-4">Be the first to share with the community!</p>
-                <Button 
-                  onClick={() => setShowNewPost(true)}
-                  className="bg-forest hover:bg-forest/90 text-white"
-                >
-                  Create First Post
-                </Button>
-              </div>
             )}
           </div>
         </TabsContent>
 
-        {/* My Shares */}
-        <TabsContent value="my-shares" className="space-y-6">
-          <div className="text-center py-12">
-            <Share2 className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-            <h3 className="text-lg font-medium mb-2">Your Shared Trips</h3>
-            <p className="text-gray-500 mb-4">Manage your shared trips and collaborations</p>
-            <ShareTripModal trip={trip}>
-              <Button className="bg-forest hover:bg-forest/90 text-white">
-                Share Your Trip
-              </Button>
-            </ShareTripModal>
-          </div>
-        </TabsContent>
-
-        {/* Discover */}
         <TabsContent value="discover" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5" />
-                  Trending This Week
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {[
-                    { title: "Best RV Parks in Utah", likes: 84, comments: 23 },
-                    { title: "Solar Setup for Extended Boondocking", likes: 67, comments: 45 },
-                    { title: "Must-See Hidden Gems in Arizona", likes: 52, comments: 18 },
-                  ].map((trend, i) => (
-                    <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div>
-                        <div className="font-medium">{trend.title}</div>
-                        <div className="text-sm text-gray-500">
-                          {trend.likes} likes • {trend.comments} comments
-                        </div>
-                      </div>
-                      <Badge variant="secondary">{i + 1}</Badge>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  Active RVers
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {[
-                    { name: "Sarah & Mike", posts: 12, followers: 234 },
-                    { name: "Adventure Couple", posts: 8, followers: 189 },
-                    { name: "Solo RV Life", posts: 15, followers: 156 },
-                  ].map((rver, i) => (
-                    <div key={i} className="flex items-center gap-3">
-                      <Avatar>
-                        <AvatarFallback>{rver.name[0]}</AvatarFallback>
-                      </Avatar>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="w-5 h-5" />
+                Trending Posts
+              </CardTitle>
+              <CardDescription>
+                Most popular posts in the RV community
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {trendingLoading ? (
+                <div className="text-center py-8">Loading trending posts...</div>
+              ) : (
+                <div className="space-y-4">
+                  {trendingPosts.map((post: any, index: number) => (
+                    <div key={index} className="flex items-center justify-between p-4 rounded-lg border">
                       <div className="flex-1">
-                        <div className="font-medium">{rver.name}</div>
-                        <div className="text-sm text-gray-500">
-                          {rver.posts} posts • {rver.followers} followers
+                        <h4 className="font-medium">{post.title}</h4>
+                        <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                          <span className="flex items-center gap-1">
+                            <Heart className="w-4 h-4" />
+                            {post.likes}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <MessageCircle className="w-4 h-4" />
+                            {post.comments}
+                          </span>
                         </div>
                       </div>
-                      <Button variant="outline" size="sm">Follow</Button>
+                      <Badge variant="outline">#{index + 1}</Badge>
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Featured RV Communities</CardTitle>
+              <CardDescription>
+                Popular RV communities and groups to join
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg border">
+                  <h4 className="font-medium">Boondocking Enthusiasts</h4>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Tips and tricks for off-grid RV living
+                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Badge variant="outline">1,234 members</Badge>
+                    <Button size="sm" variant="outline">Join</Button>
+                  </div>
+                </div>
+                
+                <div className="p-4 rounded-lg border">
+                  <h4 className="font-medium">National Parks RVers</h4>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Exploring America's national parks by RV
+                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Badge variant="outline">856 members</Badge>
+                    <Button size="sm" variant="outline">Join</Button>
+                  </div>
+                </div>
+                
+                <div className="p-4 rounded-lg border">
+                  <h4 className="font-medium">RV Maintenance & Repair</h4>
+                  <p className="text-sm text-gray-500 mt-1">
+                    DIY tips and professional advice
+                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Badge variant="outline">2,103 members</Badge>
+                    <Button size="sm" variant="outline">Join</Button>
+                  </div>
+                </div>
+                
+                <div className="p-4 rounded-lg border">
+                  <h4 className="font-medium">Solo RV Travelers</h4>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Support and meetups for solo adventurers
+                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Badge variant="outline">567 members</Badge>
+                    <Button size="sm" variant="outline">Join</Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>
