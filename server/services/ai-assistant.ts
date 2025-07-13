@@ -86,6 +86,10 @@ Example dad jokes to use:
 - "Why don't RVs ever get lost? They always know where they're WHEELING!"`;
 
     if (tripContext) {
+      // Debug logging
+      console.log('AI Assistant tripContext routes:', tripContext.routes);
+      console.log('AI Assistant tripContext route count:', tripContext.routes?.length);
+      
       // Calculate total route distance and fuel costs
       const totalDistance = tripContext.routes?.reduce((sum, route) => sum + (route.distance || 0), 0) || 0;
       const avgFuelEconomy = tripContext.rvType === 'travel-trailer' ? 10 : 
@@ -93,6 +97,8 @@ Example dad jokes to use:
                            tripContext.rvType === 'fifth-wheel' ? 9 : 8;
       const avgFuelPrice = 3.85; // Current average diesel price
       const estimatedFuelCost = Math.round((totalDistance / avgFuelEconomy) * avgFuelPrice);
+      
+      console.log('AI Assistant calculated - Distance:', totalDistance, 'Fuel Cost:', estimatedFuelCost);
       
       const routeInfo = tripContext.routes?.map(route => 
         `  • ${route.fromLocation} → ${route.toLocation}: ${route.distance || 0} miles`

@@ -1807,6 +1807,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Messages array is required' });
       }
 
+      // Debug logging to see what tripContext data we're getting
+      console.log('RV Harvey tripContext:', JSON.stringify(tripContext, null, 2));
+      
       const response = await aiAssistantService.sendMessage(messages, tripContext);
       res.json({ response });
     } catch (error) {
