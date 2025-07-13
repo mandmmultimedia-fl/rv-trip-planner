@@ -399,11 +399,11 @@ export default function BudgetTab({ tripId }: BudgetTabProps) {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="planner">Budget Planner</TabsTrigger>
-          <TabsTrigger value="tracking">Expense Tracking</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="scenarios">Scenarios</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 gap-1">
+          <TabsTrigger value="planner" className="text-xs sm:text-sm px-2 py-1">Budget Planner</TabsTrigger>
+          <TabsTrigger value="tracking" className="text-xs sm:text-sm px-2 py-1">Expense Tracking</TabsTrigger>
+          <TabsTrigger value="analytics" className="text-xs sm:text-sm px-2 py-1">Analytics</TabsTrigger>
+          <TabsTrigger value="scenarios" className="text-xs sm:text-sm px-2 py-1">Scenarios</TabsTrigger>
         </TabsList>
 
         <TabsContent value="planner" className="space-y-6">
