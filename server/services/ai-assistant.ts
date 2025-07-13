@@ -86,6 +86,18 @@ Example dad jokes to use:
 - "Why don't RVs ever get lost? They always know where they're WHEELING!"`;
 
     if (tripContext) {
+      // Calculate total route distance and fuel costs
+      const totalDistance = tripContext.routes?.reduce((sum, route) => sum + (route.distance || 0), 0) || 0;
+      const avgFuelEconomy = tripContext.rvType === 'travel-trailer' ? 10 : 
+                           tripContext.rvType === 'motorhome' ? 8 : 
+                           tripContext.rvType === 'fifth-wheel' ? 9 : 8;
+      const avgFuelPrice = 3.85; // Current average diesel price
+      const estimatedFuelCost = Math.round((totalDistance / avgFuelEconomy) * avgFuelPrice);
+      
+      const routeInfo = tripContext.routes?.map(route => 
+        `  • ${route.fromLocation} → ${route.toLocation}: ${route.distance || 0} miles`
+      ).join('\n') || '  • No routes planned yet';
+
       const contextPrompt = `
 
 CURRENT TRIP CONTEXT:
@@ -95,6 +107,27 @@ CURRENT TRIP CONTEXT:
 - RV Type: ${tripContext.rvType}
 - Travelers: ${tripContext.travelers}
 - Budget: ${tripContext.budget ? `$${tripContext.budget}` : 'Not specified'}
+
+ROUTE INFORMATION:
+- Total Distance: ${totalDistance} miles
+- Estimated Fuel Economy: ${avgFuelEconomy} MPG
+- Estimated Fuel Cost: $${estimatedFuelCost}
+- Route Details:
+${routeInfo}
+
+CAMPGROUNDS (${tripContext.campgrounds?.length || 0} booked):
+${tripContext.campgrounds?.map(cg => `  • ${cg.name} - ${cg.location}`).join('\n') || '  • No campgrounds booked yet'}
+
+ACTIVITIES (${tripContext.activities?.length || 0} planned):
+${tripContext.activities?.map(act => `  • ${act.name} - ${act.description}`).join('\n') || '  • No activities planned yet'}
+
+IMPORTANT: You have access to all this trip data! When users ask about:
+- Route distances: Use the total distance of ${totalDistance} miles
+- Fuel costs: Use the estimated $${estimatedFuelCost} based on ${avgFuelEconomy} MPG
+- Campgrounds: Reference the ${tripContext.campgrounds?.length || 0} campgrounds listed above
+- Activities: Reference the ${tripContext.activities?.length || 0} activities listed above
+
+NEVER ask users to provide route information manually - you already have it! Always use the actual data above.
 
 Use this context to provide specific, personalized advice about their trip. Reference their destinations, dates, and RV type in your responses.`;
 
