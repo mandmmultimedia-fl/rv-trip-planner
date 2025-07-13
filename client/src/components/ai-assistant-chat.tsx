@@ -106,7 +106,8 @@ export function AIAssistantChat({ tripContext, className = "" }: AIAssistantChat
     }
 
     try {
-      await sendMessage(messageToSend, tripContext);
+      console.log('Sending message with tripContext:', tripContext);
+      await sendMessage(messageToSend, currentConversation.id, tripContext);
       setMessageInput('');
     } catch (error) {
       toast({
