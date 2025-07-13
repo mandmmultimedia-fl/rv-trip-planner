@@ -399,11 +399,11 @@ export default function BudgetTab({ tripId }: BudgetTabProps) {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 gap-1">
-          <TabsTrigger value="planner" className="text-xs sm:text-sm px-2 py-1">Budget Planner</TabsTrigger>
-          <TabsTrigger value="tracking" className="text-xs sm:text-sm px-2 py-1">Expense Tracking</TabsTrigger>
-          <TabsTrigger value="analytics" className="text-xs sm:text-sm px-2 py-1">Analytics</TabsTrigger>
-          <TabsTrigger value="scenarios" className="text-xs sm:text-sm px-2 py-1">Scenarios</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 gap-1 h-auto min-h-[80px] lg:min-h-[40px] p-1">
+          <TabsTrigger value="planner" className="text-xs sm:text-sm px-2 py-2 h-auto min-h-[36px]">Budget Planner</TabsTrigger>
+          <TabsTrigger value="tracking" className="text-xs sm:text-sm px-2 py-2 h-auto min-h-[36px]">Expense Tracking</TabsTrigger>
+          <TabsTrigger value="analytics" className="text-xs sm:text-sm px-2 py-2 h-auto min-h-[36px]">Analytics</TabsTrigger>
+          <TabsTrigger value="scenarios" className="text-xs sm:text-sm px-2 py-2 h-auto min-h-[36px]">Scenarios</TabsTrigger>
         </TabsList>
 
         <TabsContent value="planner" className="space-y-6">
