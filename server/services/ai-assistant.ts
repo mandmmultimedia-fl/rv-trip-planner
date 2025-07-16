@@ -91,7 +91,7 @@ Example dad jokes to use:
       console.log('AI Assistant tripContext route count:', tripContext.routes?.length);
       
       // Calculate total route distance and fuel costs
-      const totalDistance = tripContext.routes?.reduce((sum, route) => sum + (route.distance || 0), 0) || 0;
+      const totalDistance = tripContext.routes?.reduce((sum, route) => sum + (route.miles || 0), 0) || 0;
       const avgFuelEconomy = tripContext.rvType === 'travel-trailer' ? 10 : 
                            tripContext.rvType === 'motorhome' ? 8 : 
                            tripContext.rvType === 'fifth-wheel' ? 9 : 8;
@@ -101,7 +101,7 @@ Example dad jokes to use:
       console.log('AI Assistant calculated - Distance:', totalDistance, 'Fuel Cost:', estimatedFuelCost);
       
       const routeInfo = tripContext.routes?.map(route => 
-        `  • ${route.fromLocation} → ${route.toLocation}: ${route.distance || 0} miles`
+        `  • ${route.fromLocation} → ${route.toLocation}: ${route.miles || 0} miles`
       ).join('\n') || '  • No routes planned yet';
 
       const contextPrompt = `

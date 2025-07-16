@@ -201,7 +201,7 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
 
   const handleSendMessage = async () => {
     const messageToSend = messageInput.trim();
-    if (!messageToSend) return;
+    if (!messageToSend || isLoading) return; // Prevent multiple submissions
 
     if (!currentConversation) {
       await handleStartConversation(messageToSend);
