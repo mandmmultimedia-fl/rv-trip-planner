@@ -39,6 +39,7 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
   const [quickSuggestions, setQuickSuggestions] = useState<string[]>([]);
   const [pendingActions, setPendingActions] = useState<SimpleAction[]>([]);
   const [autoSpeak, setAutoSpeak] = useState(false);
+  const [lastClickTime, setLastClickTime] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -199,7 +200,21 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
     }
   };
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = async (e?: React.MouseEvent) => {
+    // Prevent default and stop propagation
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
+    // Debounce rapid clicks (prevent clicks within 1 second)
+    const now = Date.now();
+    if (now - lastClickTime < 1000) {
+      console.log('Preventing rapid click');
+      return;
+    }
+    setLastClickTime(now);
+    
     const messageToSend = messageInput.trim();
     if (!messageToSend || isLoading) return; // Prevent multiple submissions
 
@@ -207,7 +222,11 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
     setMessageInput('');
 
     if (!currentConversation) {
-      await handleStartConversation(messageToSend);
+      try {
+        await handleStartConversation(messageToSend);
+      } catch (error) {
+        setMessageInput(messageToSend); // Restore on error
+      }
       return;
     }
 
@@ -480,6 +499,7 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
                       disabled={isLoading || (!messageInput.trim() && !transcript.trim())}
                       size="sm"
                       className="h-8 w-8 p-0 bg-orange-500 hover:bg-orange-600 disabled:opacity-50"
+                      type="button"
                     >
                       <Send className="h-3 w-3" />
                     </Button>
