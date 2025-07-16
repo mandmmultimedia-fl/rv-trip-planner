@@ -150,6 +150,10 @@ ${tripContext.currentLocation ? `- Current Location: ${tripContext.currentLocati
         content: msg.content
       }));
 
+      // Debug logging
+      console.log('Client service - tripContext being sent:', tripContext);
+      console.log('Client service - routes in tripContext:', tripContext?.routes);
+
       // Send to server endpoint
       const response = await apiRequest('POST', '/api/ai-assistant/chat', {
         messages,

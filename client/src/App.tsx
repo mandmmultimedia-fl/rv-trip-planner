@@ -15,32 +15,32 @@ import NotFound from "@/pages/not-found";
 
 function AppWithChatbot() {
   const [match, params] = useRoute("/trip/:id");
-  const tripId = params?.id;
+  const tripId = params?.id || '2'; // Default to trip 2 if no trip ID in URL
 
-  // Fetch trip data for chatbot context (only when on a trip page)
+  // Fetch trip data for chatbot context (always fetch default trip for RV Harvey)
   const { data: trip } = useQuery({
     queryKey: [`/api/trips/${tripId}`],
-    enabled: !!tripId,
+    enabled: true, // Always enabled so RV Harvey always has context
   });
 
   const { data: campgrounds } = useQuery({
     queryKey: [`/api/trips/${tripId}/campgrounds`],
-    enabled: !!tripId,
+    enabled: true, // Always enabled so RV Harvey always has context
   });
 
   const { data: activities } = useQuery({
     queryKey: [`/api/trips/${tripId}/activities`],
-    enabled: !!tripId,
+    enabled: true, // Always enabled so RV Harvey always has context
   });
 
   const { data: routes } = useQuery({
     queryKey: [`/api/trips/${tripId}/routes`],
-    enabled: !!tripId,
+    enabled: true, // Always enabled so RV Harvey always has context
   });
 
   const { data: vehicles } = useQuery({
     queryKey: [`/api/trips/${tripId}/vehicles`],
-    enabled: !!tripId,
+    enabled: true, // Always enabled so RV Harvey always has context
   });
 
   // Build trip context for AI assistant
@@ -57,6 +57,10 @@ function AppWithChatbot() {
     activities: (activities as any[]) || [],
     routes: (routes as any[]) || []
   } : undefined;
+
+  // Debug logging to track tripContext
+  console.log('App.tsx - tripContext:', tripContext);
+  console.log('App.tsx - routes data:', routes);
 
   return (
     <>
