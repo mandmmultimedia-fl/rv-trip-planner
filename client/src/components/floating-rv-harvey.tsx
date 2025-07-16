@@ -203,17 +203,20 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
     const messageToSend = messageInput.trim();
     if (!messageToSend || isLoading) return; // Prevent multiple submissions
 
+    // Clear input immediately to prevent multiple submissions
+    setMessageInput('');
+
     if (!currentConversation) {
       await handleStartConversation(messageToSend);
-      setMessageInput('');
       return;
     }
 
     try {
       await sendMessage(messageToSend, tripContext);
-      setMessageInput('');
       inputRef.current?.focus();
     } catch (error) {
+      // Restore message on error
+      setMessageInput(messageToSend);
       toast({
         title: "Message Failed",
         description: "Could not send message",
@@ -223,13 +226,15 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !isLoading) {
       e.preventDefault();
       handleSendMessage();
     }
   };
 
   const handleSuggestionClick = (suggestion: string) => {
+    if (isLoading) return; // Prevent clicks during loading
+    
     if (currentConversation) {
       setMessageInput(suggestion);
       inputRef.current?.focus();
@@ -474,7 +479,7 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
                       onClick={handleSendMessage}
                       disabled={isLoading || (!messageInput.trim() && !transcript.trim())}
                       size="sm"
-                      className="h-8 w-8 p-0 bg-orange-500 hover:bg-orange-600"
+                      className="h-8 w-8 p-0 bg-orange-500 hover:bg-orange-600 disabled:opacity-50"
                     >
                       <Send className="h-3 w-3" />
                     </Button>
