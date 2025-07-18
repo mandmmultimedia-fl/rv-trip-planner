@@ -12,6 +12,7 @@ import SavedPlacesPage from "@/pages/saved-places";
 import ProfilePage from "@/pages/profile";
 import MyTripsPage from "@/pages/my-trips";
 import PackingListPage from "@/pages/packing-list";
+import TripMemoryScrapbookPage from "@/pages/trip-memory-scrapbook";
 import NotFound from "@/pages/not-found";
 import { useState } from "react";
 
@@ -86,6 +87,7 @@ function AppWithChatbot() {
         <Route path="/" component={() => <TripPlanner />} />
         <Route path="/trip-planner" component={() => <TripPlanner />} />
         <Route path="/trip/:id" component={TripPlanner} />
+        <Route path="/scrapbook/:tripId?" component={TripMemoryScrapbookPage} />
         <Route path="/saved-places" component={SavedPlacesPage} />
         <Route path="/profile" component={ProfilePage} />
         <Route path="/my-trips" component={MyTripsPage} />

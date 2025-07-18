@@ -18,8 +18,9 @@ import { UnifiedPlanTab } from "@/components/tabs/unified-plan-tab";
 import { UnifiedDriveTab } from "@/components/tabs/unified-drive-tab";
 import { UnifiedExploreTab } from "@/components/tabs/unified-explore-tab";
 import CommunityTab from "@/components/tabs/community-tab";
+import { ScrapbookGenerator } from "@/components/scrapbook-generator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users, Satellite, Bot, BookOpen } from "lucide-react";
+import { BarChart3, Construction, MapPin, Truck, Mountain, CloudSun, Calculator, Navigation, Menu, Map, Zap, Wand2, Users, Satellite, Bot, BookOpen, Book } from "lucide-react";
 
 export default function TripPlanner() {
   const { id } = useParams();
@@ -30,7 +31,7 @@ export default function TripPlanner() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Tab order for swipe navigation
-  const tabs = ["dashboard", "planning", "campgrounds", "my-rig", "activities", "weather", "budget", "community", "map-gps", "travel-log"];
+  const tabs = ["dashboard", "plan", "drive", "explore", "budget", "community", "scrapbook"];
   const [showWizard, setShowWizard] = useState(false);
 
   const { data: trip, isLoading, refetch } = useQuery({
@@ -211,7 +212,7 @@ export default function TripPlanner() {
                 Swipe left/right to navigate tabs • {tabs.indexOf(activeTab) + 1} of {tabs.length}
               </div>
             )}
-            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 lg:grid-cols-6 bg-transparent border-b rounded-none h-auto p-0 md:overflow-x-auto">
+            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 bg-transparent border-b rounded-none h-auto p-0 md:overflow-x-auto">
               <TabsTrigger 
                 value="dashboard" 
                 className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
@@ -253,6 +254,13 @@ export default function TripPlanner() {
               >
                 <Users className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
                 <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Community</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="scrapbook"
+                className="flex flex-col items-center justify-center space-y-1 py-4 px-2 sm:px-3 lg:px-4 border-b-2 border-transparent data-[state=active]:border-forest data-[state=active]:text-forest rounded-none min-h-[64px] sm:min-h-[60px] touch-manipulation active:bg-gray-100 transition-colors"
+              >
+                <Book className="h-5 w-5 sm:h-4 sm:w-4 shrink-0" />
+                <span className="text-[10px] sm:text-xs lg:text-sm leading-tight text-center font-medium">Scrapbook</span>
               </TabsTrigger>
             </TabsList>
 
@@ -302,6 +310,18 @@ export default function TripPlanner() {
                     </p>
                   </div>
                   <CommunityTab tripId={tripId} />
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="scrapbook">
+                <div className="unified-tab-content">
+                  <div className="unified-tab-header">
+                    <h2 className="unified-tab-title">Trip Memory Scrapbook</h2>
+                    <p className="unified-tab-description">
+                      Create beautiful digital scrapbooks from your RV trip memories with one click
+                    </p>
+                  </div>
+                  <ScrapbookGenerator tripId={tripId.toString()} tripName={trip?.name || 'RV Trip'} />
                 </div>
               </TabsContent>
             </div>
