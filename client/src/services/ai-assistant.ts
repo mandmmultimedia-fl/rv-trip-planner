@@ -324,25 +324,45 @@ ${tripContext.currentLocation ? `- Current Location: ${tripContext.currentLocati
   }
 
   private async executeRouteAction(actionText: string, tripId: string): Promise<void> {
-    const routeMatch = actionText.match(/(?:route.*?(?:from|to))\s+([^.!?]+)/i);
-    if (!routeMatch) return;
+    console.log('Executing route action with text:', actionText);
+    
+    // Better parsing for "from X to Y" patterns
+    const fromToMatch = actionText.match(/from\s+([^,]+),?\s+[^,]*\s+to\s+([^.!?]+)/i);
+    if (fromToMatch) {
+      const fromLocation = fromToMatch[1].trim();
+      const toLocation = fromToMatch[2].trim();
+      
+      const action: SimpleAction = {
+        type: 'add_route',
+        tripId,
+        data: {
+          fromLocation,
+          toLocation,
+          routeDescription: 'Added by RV Harvey',
+          miles: 25 // Default for scenic routes
+        }
+      };
 
-    const destination = routeMatch[1].trim();
-    const action: SimpleAction = {
-      type: 'add_route',
-      tripId,
-      data: {
-        toLocation: destination,
-        notes: 'Added by RV Harvey'
+      console.log('Executing route action:', action);
+      const result = await simpleActions.executeAction(action);
+      console.log('Route action result:', result);
+      
+      if (result.success) {
+        toast({
+          title: "🚍 RV Harvey Added a Route!",
+          description: result.message,
+          duration: 6000,
+        });
+      } else {
+        console.error('Route action failed:', result);
+        toast({
+          title: "Route Failed",
+          description: result.message,
+          variant: "destructive"
+        });
       }
-    };
-
-    const result = await simpleActions.executeAction(action);
-    if (result.success) {
-      toast({
-        title: "Route Added!",
-        description: result.message,
-      });
+    } else {
+      console.log('No valid from/to pattern found in:', actionText);
     }
   }
 

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FloatingRVHarvey } from "@/components/floating-rv-harvey";
+import { TripsSelector } from "@/components/trips-selector";
 import { TripContext } from "@/services/ai-assistant";
 import TripPlanner from "@/pages/trip-planner";
 import SavedPlacesPage from "@/pages/saved-places";
@@ -12,10 +13,12 @@ import ProfilePage from "@/pages/profile";
 import MyTripsPage from "@/pages/my-trips";
 import PackingListPage from "@/pages/packing-list";
 import NotFound from "@/pages/not-found";
+import { useState } from "react";
 
 function AppWithChatbot() {
   const [match, params] = useRoute("/trip/:id");
-  const tripId = params?.id || '2'; // Default to trip 2 if no trip ID in URL
+  const [currentTripId, setCurrentTripId] = useState(2);
+  const tripId = params?.id || String(currentTripId); // Use selected trip or URL param
 
   // Fetch trip data for chatbot context (always fetch default trip for RV Harvey)
   const { data: trip } = useQuery({
@@ -62,8 +65,23 @@ function AppWithChatbot() {
   console.log('App.tsx - tripContext:', tripContext);
   console.log('App.tsx - routes data:', routes);
 
+  const handleTripSelect = (newTripId: number) => {
+    setCurrentTripId(newTripId);
+  };
+
+  const handleNewTrip = () => {
+    console.log('Create new trip functionality coming soon!');
+  };
+
   return (
     <>
+      <div className="container mx-auto px-4 py-4">
+        <TripsSelector 
+          currentTripId={currentTripId}
+          onTripSelect={handleTripSelect}
+          onNewTrip={handleNewTrip}
+        />
+      </div>
       <Switch>
         <Route path="/" component={() => <TripPlanner />} />
         <Route path="/trip-planner" component={() => <TripPlanner />} />
