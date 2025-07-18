@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Progress } from '@/components/ui/progress';
 import { Book, Camera, Download, Eye, Heart, MapPin, Calendar, Clock, Star } from 'lucide-react';
 import { scrapbookService, ScrapbookPage, ScrapbookTemplate } from '@/services/scrapbook-service';
+import { PhotoImport } from '@/components/photo-import';
 import { toast } from '@/hooks/use-toast';
 
 interface ScrapbookGeneratorProps {
@@ -21,6 +22,7 @@ export function ScrapbookGenerator({ tripId, tripName }: ScrapbookGeneratorProps
   const [selectedTemplate, setSelectedTemplate] = useState<ScrapbookTemplate | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [savedScrapbooks, setSavedScrapbooks] = useState<ScrapbookPage[]>([]);
+  const [photoMemories, setPhotoMemories] = useState<any[]>([]);
 
   // Load saved scrapbooks on mount
   useEffect(() => {
@@ -32,6 +34,27 @@ export function ScrapbookGenerator({ tripId, tripName }: ScrapbookGeneratorProps
   }, []);
 
   const templates = scrapbookService.getTemplates();
+
+  // Fetch trip data for photo matching
+  const { data: trip } = useQuery({
+    queryKey: [`/api/trips/${tripId}`],
+    enabled: !!tripId
+  });
+
+  const { data: campgrounds = [] } = useQuery({
+    queryKey: [`/api/trips/${tripId}/campgrounds`],
+    enabled: !!tripId
+  });
+
+  const { data: activities = [] } = useQuery({
+    queryKey: [`/api/trips/${tripId}/activities`],
+    enabled: !!tripId
+  });
+
+  const { data: routes = [] } = useQuery({
+    queryKey: [`/api/trips/${tripId}/routes`],
+    enabled: !!tripId
+  });
 
   const handleGenerateScrapbook = async () => {
     if (!tripId) {
@@ -46,7 +69,7 @@ export function ScrapbookGenerator({ tripId, tripName }: ScrapbookGeneratorProps
     setIsGenerating(true);
     try {
       console.log('Generating scrapbook for trip ID:', tripId);
-      const scrapbook = await scrapbookService.generateScrapbook(tripId);
+      const scrapbook = await scrapbookService.generateScrapbook(tripId, photoMemories);
       console.log('Scrapbook generated:', scrapbook);
       setGeneratedScrapbook(scrapbook);
       setSavedScrapbooks(scrapbookService.getSavedScrapbooks());
@@ -62,6 +85,15 @@ export function ScrapbookGenerator({ tripId, tripName }: ScrapbookGeneratorProps
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const handlePhotosMatched = (newPhotoMemories: any[]) => {
+    setPhotoMemories(newPhotoMemories);
+    toast({
+      title: 'Photos Ready!',
+      description: `${newPhotoMemories.length} personal photos ready to include in your scrapbook`,
+      duration: 4000,
+    });
   };
 
   const handleExportScrapbook = async (scrapbook: ScrapbookPage) => {
@@ -163,6 +195,21 @@ export function ScrapbookGenerator({ tripId, tripName }: ScrapbookGeneratorProps
           </div>
         </CardContent>
       </Card>
+
+      {/* Photo Import Section */}
+      {trip && campgrounds && activities && routes && (
+        <PhotoImport
+          tripId={tripId}
+          tripData={{
+            campgrounds,
+            activities,
+            routes,
+            startDate: trip.startDate,
+            endDate: trip.endDate
+          }}
+          onPhotosMatched={handlePhotosMatched}
+        />
+      )}
 
       {/* Generated Scrapbook Preview */}
       {generatedScrapbook && (
