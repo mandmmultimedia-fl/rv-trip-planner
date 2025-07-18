@@ -92,6 +92,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/trips/:tripId/campgrounds", async (req, res) => {
+    try {
+      const validatedData = insertCampgroundSchema.parse({
+        ...req.body,
+        tripId: parseInt(req.params.tripId)
+      });
+      const campground = await storage.createCampground(validatedData);
+      res.status(201).json(campground);
+    } catch (error) {
+      console.error("Failed to create campground:", error);
+      res.status(400).json({ error: "Invalid campground data" });
+    }
+  });
+
   app.post("/api/campgrounds", async (req, res) => {
     try {
       const validatedData = insertCampgroundSchema.parse(req.body);
@@ -303,6 +317,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/trips/:tripId/activities", async (req, res) => {
+    try {
+      const validatedData = insertActivitySchema.parse({
+        ...req.body,
+        tripId: parseInt(req.params.tripId)
+      });
+      const activity = await storage.createActivity(validatedData);
+      res.status(201).json(activity);
+    } catch (error) {
+      console.error("Failed to create activity:", error);
+      res.status(400).json({ error: "Invalid activity data" });
+    }
+  });
+
   app.post("/api/activities", async (req, res) => {
     try {
       const validatedData = insertActivitySchema.parse(req.body);
@@ -446,6 +474,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(routes);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch routes" });
+    }
+  });
+
+  app.post("/api/trips/:tripId/routes", async (req, res) => {
+    try {
+      const validatedData = insertRouteSchema.parse({
+        ...req.body,
+        tripId: parseInt(req.params.tripId)
+      });
+      const route = await storage.createRoute(validatedData);
+      res.status(201).json(route);
+    } catch (error) {
+      console.error("Failed to create route:", error);
+      res.status(400).json({ error: "Invalid route data" });
     }
   });
 

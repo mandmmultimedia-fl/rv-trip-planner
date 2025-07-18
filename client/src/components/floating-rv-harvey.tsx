@@ -284,8 +284,9 @@ export function FloatingRVHarvey({ tripContext }: FloatingRVHarveyProps) {
       
       if (result.success) {
         toast({
-          title: "Action Completed",
+          title: "🚍 RV Harvey Added Something!",
           description: result.message,
+          duration: 6000, // Show longer for navigation instructions
         });
         
         // Remove from pending actions

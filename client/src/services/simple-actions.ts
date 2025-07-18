@@ -48,7 +48,8 @@ export class SimpleActionService {
         toLocation: routeData.toLocation || routeData.to || 'Unknown',
         miles: routeData.distance || routeData.miles || 0,
         driveTime: routeData.estimatedTime || routeData.duration || '0 hours',
-        routeDescription: routeData.notes || routeData.description || 'Added by RV Harvey'
+        routeDescription: routeData.notes || routeData.description || 'Added by RV Harvey',
+        dayNumber: routeData.dayNumber || null
       };
 
       const response = await apiRequest(`/api/trips/${tripId}/routes`, 'POST', route);
@@ -58,7 +59,7 @@ export class SimpleActionService {
 
       return {
         success: true,
-        message: `Route from ${route.fromLocation} to ${route.toLocation} added successfully!`,
+        message: `Route from ${route.fromLocation} to ${route.toLocation} added successfully! 📍 Find it in Plan > Routes tab.`,
         data: response
       };
     } catch (error) {
@@ -89,7 +90,7 @@ export class SimpleActionService {
 
       return {
         success: true,
-        message: `Campground ${campground.name} added successfully!`,
+        message: `Campground ${campground.name} added successfully! 🏕️ Find it in Plan > Campgrounds tab.`,
         data: response
       };
     } catch (error) {
@@ -119,7 +120,7 @@ export class SimpleActionService {
 
       return {
         success: true,
-        message: `Activity ${activity.name} added successfully!`,
+        message: `Activity ${activity.name} added successfully! 🎯 Find it in Explore > Activities tab.`,
         data: response
       };
     } catch (error) {
