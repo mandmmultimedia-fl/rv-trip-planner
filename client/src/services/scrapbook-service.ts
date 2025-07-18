@@ -51,75 +51,104 @@ class ScrapbookService {
   // Generate scrapbook automatically from trip data
   async generateScrapbook(tripId: string): Promise<ScrapbookPage> {
     try {
+      console.log('Starting scrapbook generation for trip:', tripId);
+      
       // Fetch trip data
       const [trip, campgrounds, activities, routes, expenses] = await Promise.all([
-        apiRequest(`/api/trips/${tripId}`),
-        apiRequest(`/api/trips/${tripId}/campgrounds`),
-        apiRequest(`/api/trips/${tripId}/activities`),
-        apiRequest(`/api/trips/${tripId}/routes`),
-        apiRequest(`/api/trips/${tripId}/expenses`)
+        fetch(`/api/trips/${tripId}`).then(res => res.json()),
+        fetch(`/api/trips/${tripId}/campgrounds`).then(res => res.json()),
+        fetch(`/api/trips/${tripId}/activities`).then(res => res.json()),
+        fetch(`/api/trips/${tripId}/routes`).then(res => res.json()),
+        fetch(`/api/trips/${tripId}/expenses`).then(res => res.json())
       ]);
+
+      console.log('Fetched data:', { trip, campgrounds, activities, routes });
+
+      if (!trip) {
+        throw new Error('Trip data not found');
+      }
+
+      if (!Array.isArray(campgrounds)) {
+        console.warn('Campgrounds is not an array:', campgrounds);
+      }
+      if (!Array.isArray(activities)) {
+        console.warn('Activities is not an array:', activities);
+      }
+      if (!Array.isArray(routes)) {
+        console.warn('Routes is not an array:', routes);
+      }
 
       // Generate memories from trip data
       const memories: ScrapbookMemory[] = [];
       
       // Add campground memories
-      campgrounds.forEach((campground: any, index: number) => {
-        memories.push({
-          id: `memory_campground_${campground.id}`,
-          tripId: tripId,
-          title: `Stayed at ${campground.name}`,
-          description: `${campground.amenities?.join(', ') || 'Great campground'} - ${campground.location}`,
-          location: campground.location,
-          date: campground.checkInDate,
-          photos: [this.generateSceneryPhoto(campground.location, 'campground')],
-          category: 'campground',
-          rating: 4 + Math.random(), // Random rating between 4-5
-          tags: ['camping', 'RV', ...(campground.amenities || [])],
-          timestamp: Date.now() + index * 1000
+      if (Array.isArray(campgrounds)) {
+        campgrounds.forEach((campground: any, index: number) => {
+          memories.push({
+            id: `memory_campground_${campground.id}`,
+            tripId: tripId,
+            title: `Stayed at ${campground.name}`,
+            description: `${campground.amenities?.join(', ') || 'Great campground'} - ${campground.location}`,
+            location: campground.location,
+            date: campground.checkInDate,
+            photos: [this.generateSceneryPhoto(campground.location, 'campground')],
+            category: 'campground',
+            rating: 4 + Math.random(), // Random rating between 4-5
+            tags: ['camping', 'RV', ...(campground.amenities || [])],
+            timestamp: Date.now() + index * 1000
+          });
         });
-      });
+      }
 
       // Add activity memories
-      activities.forEach((activity: any, index: number) => {
-        memories.push({
-          id: `memory_activity_${activity.id}`,
-          tripId: tripId,
-          title: activity.name,
-          description: activity.description || `Amazing ${activity.category} experience!`,
-          location: activity.location,
-          date: this.estimateActivityDate(activity, campgrounds),
-          photos: [this.generateSceneryPhoto(activity.location, activity.category)],
-          category: 'activity',
-          rating: 4 + Math.random(),
-          tags: [activity.category, 'adventure', 'RV trip'],
-          timestamp: Date.now() + index * 1000
+      if (Array.isArray(activities)) {
+        activities.forEach((activity: any, index: number) => {
+          memories.push({
+            id: `memory_activity_${activity.id}`,
+            tripId: tripId,
+            title: activity.name,
+            description: activity.description || `Amazing ${activity.category} experience!`,
+            location: activity.location,
+            date: this.estimateActivityDate(activity, campgrounds),
+            photos: [this.generateSceneryPhoto(activity.location, activity.category)],
+            category: 'activity',
+            rating: 4 + Math.random(),
+            tags: [activity.category, 'adventure', 'RV trip'],
+            timestamp: Date.now() + index * 1000
+          });
         });
-      });
+      }
 
       // Add route memories
-      routes.forEach((route: any, index: number) => {
-        memories.push({
-          id: `memory_route_${route.id}`,
-          tripId: tripId,
-          title: `${route.fromLocation} to ${route.toLocation}`,
-          description: route.routeDescription || `Beautiful ${route.miles} mile drive`,
-          location: `${route.fromLocation} - ${route.toLocation}`,
-          date: this.estimateRouteDate(route, campgrounds),
-          photos: [this.generateSceneryPhoto(route.toLocation, 'scenic')],
-          category: 'route',
-          rating: 4 + Math.random(),
-          tags: ['driving', 'scenic', 'RV travel'],
-          timestamp: Date.now() + index * 1000
+      if (Array.isArray(routes)) {
+        routes.forEach((route: any, index: number) => {
+          memories.push({
+            id: `memory_route_${route.id}`,
+            tripId: tripId,
+            title: `${route.fromLocation} to ${route.toLocation}`,
+            description: route.routeDescription || `Beautiful ${route.miles} mile drive`,
+            location: `${route.fromLocation} - ${route.toLocation}`,
+            date: this.estimateRouteDate(route, campgrounds),
+            photos: [this.generateSceneryPhoto(route.toLocation, 'scenic')],
+            category: 'route',
+            rating: 4 + Math.random(),
+            tags: ['driving', 'scenic', 'RV travel'],
+            timestamp: Date.now() + index * 1000
+          });
         });
-      });
+      }
 
       // Sort memories by date
       memories.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
       // Calculate stats
       const uniqueStates = new Set();
-      [...campgrounds, ...activities, ...routes].forEach((item: any) => {
+      const allItems = [
+        ...(Array.isArray(campgrounds) ? campgrounds : []),
+        ...(Array.isArray(activities) ? activities : []),
+        ...(Array.isArray(routes) ? routes : [])
+      ];
+      allItems.forEach((item: any) => {
         if (item.location) {
           const state = this.extractState(item.location);
           if (state) uniqueStates.add(state);
@@ -127,10 +156,10 @@ class ScrapbookService {
       });
 
       const stats = {
-        totalMiles: routes.reduce((sum: number, route: any) => sum + (route.miles || 0), 0),
+        totalMiles: Array.isArray(routes) ? routes.reduce((sum: number, route: any) => sum + (route.miles || 0), 0) : 0,
         totalDays: this.calculateTripDays(trip.startDate, trip.endDate),
-        campgroundsVisited: campgrounds.length,
-        activitiesCompleted: activities.length,
+        campgroundsVisited: Array.isArray(campgrounds) ? campgrounds.length : 0,
+        activitiesCompleted: Array.isArray(activities) ? activities.length : 0,
         statesVisited: Array.from(uniqueStates) as string[]
       };
 
@@ -152,6 +181,8 @@ class ScrapbookService {
       // Save to localStorage
       this.saveScrapbook(scrapbook);
 
+      console.log('Scrapbook generated successfully:', scrapbook);
+
       toast({
         title: 'Scrapbook Created!',
         description: `Generated ${memories.length} memories from your ${trip.name} trip`,
@@ -161,7 +192,16 @@ class ScrapbookService {
       return scrapbook;
     } catch (error) {
       console.error('Failed to generate scrapbook:', error);
-      throw new Error('Failed to generate scrapbook');
+      console.error('Error details:', error.message, error.stack);
+      
+      toast({
+        title: 'Generation Failed',
+        description: `Error: ${error.message || 'Unknown error occurred'}`,
+        variant: 'destructive',
+        duration: 6000,
+      });
+      
+      throw error;
     }
   }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,10 +22,14 @@ export function ScrapbookGenerator({ tripId, tripName }: ScrapbookGeneratorProps
   const [previewOpen, setPreviewOpen] = useState(false);
   const [savedScrapbooks, setSavedScrapbooks] = useState<ScrapbookPage[]>([]);
 
-  // Load saved scrapbooks
-  useState(() => {
-    setSavedScrapbooks(scrapbookService.getSavedScrapbooks());
-  });
+  // Load saved scrapbooks on mount
+  useEffect(() => {
+    try {
+      setSavedScrapbooks(scrapbookService.getSavedScrapbooks());
+    } catch (error) {
+      console.error('Failed to load saved scrapbooks:', error);
+    }
+  }, []);
 
   const templates = scrapbookService.getTemplates();
 
@@ -41,14 +45,18 @@ export function ScrapbookGenerator({ tripId, tripName }: ScrapbookGeneratorProps
 
     setIsGenerating(true);
     try {
+      console.log('Generating scrapbook for trip ID:', tripId);
       const scrapbook = await scrapbookService.generateScrapbook(tripId);
+      console.log('Scrapbook generated:', scrapbook);
       setGeneratedScrapbook(scrapbook);
       setSavedScrapbooks(scrapbookService.getSavedScrapbooks());
     } catch (error) {
       console.error('Failed to generate scrapbook:', error);
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
       toast({
         title: 'Generation Failed',
-        description: 'Failed to generate your scrapbook. Please try again.',
+        description: `Failed to generate your scrapbook: ${error.message || 'Unknown error'}`,
         variant: 'destructive',
       });
     } finally {
