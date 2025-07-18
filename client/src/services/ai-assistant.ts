@@ -284,28 +284,38 @@ ${tripContext.currentLocation ? `- Current Location: ${tripContext.currentLocati
     if (!tripContext?.tripId) return;
 
     try {
-      // Parse route actions
-      const routeMatches = aiResponse.match(/(?:let me add|i'll add).*?route.*?(?:from|to)\s+([^.!?]+)/gi);
+      console.log('Parsing AI response for actions:', aiResponse);
+
+      // Parse route actions - more flexible patterns
+      const routeMatches = aiResponse.match(/(?:let me add|i'll add|adding).*?route.*?(?:from|to|between)\s+([^.!?]+)/gi);
       if (routeMatches) {
+        console.log('Found route matches:', routeMatches);
         for (const match of routeMatches) {
           await this.executeRouteAction(match, tripContext.tripId);
         }
       }
 
-      // Parse campground actions  
-      const campgroundMatches = aiResponse.match(/(?:let me add|i'll add)\s+([^.!?]*?campground[^.!?]*)/gi);
+      // Parse campground actions - more flexible patterns
+      const campgroundMatches = aiResponse.match(/(?:let me add|i'll add|adding)\s+([^.!?]*?campground[^.!?]*)/gi);
       if (campgroundMatches) {
+        console.log('Found campground matches:', campgroundMatches);
         for (const match of campgroundMatches) {
           await this.executeCampgroundAction(match, tripContext.tripId);
         }
       }
 
-      // Parse activity actions
-      const activityMatches = aiResponse.match(/(?:let me add|i'll add)\s+([^.!?]*?activity[^.!?]*)/gi);
+      // Parse activity actions - more flexible patterns  
+      const activityMatches = aiResponse.match(/(?:let me add|i'll add|adding)\s+([^.!?]*?activity[^.!?]*)/gi);
       if (activityMatches) {
+        console.log('Found activity matches:', activityMatches);
         for (const match of activityMatches) {
           await this.executeActivityAction(match, tripContext.tripId);
         }
+      }
+
+      // If no matches found, log for debugging
+      if (!routeMatches && !campgroundMatches && !activityMatches) {
+        console.log('No action patterns found in AI response');
       }
 
     } catch (error) {
