@@ -32,6 +32,8 @@ export function PhotoImport({ tripId, tripData, onPhotosMatched }: PhotoImportPr
     setProgress(0);
 
     try {
+      console.log('Starting photo import process...');
+      
       // Check device support
       const hasAccess = await photoLocationService.requestPhotoAccess();
       if (!hasAccess) {
@@ -39,11 +41,23 @@ export function PhotoImport({ tripId, tripData, onPhotosMatched }: PhotoImportPr
       }
 
       setProgress(20);
+      console.log('Photo access confirmed, importing photos...');
       
       // Import photos from device
       const photos = await photoLocationService.importPhotosFromDevice();
+      console.log('Photos imported:', photos.length);
       setImportedPhotos(photos);
       setProgress(50);
+
+      if (photos.length === 0) {
+        toast({
+          title: 'No Photos Selected',
+          description: 'Please select some photos to import and analyze.',
+          variant: 'destructive',
+          duration: 4000,
+        });
+        return;
+      }
 
       toast({
         title: 'Photos Imported!',
@@ -53,9 +67,11 @@ export function PhotoImport({ tripId, tripData, onPhotosMatched }: PhotoImportPr
 
       setProgress(70);
       setIsMatching(true);
+      console.log('Starting photo matching with trip data...');
 
       // Match photos with trip data
       const matches = await photoLocationService.matchPhotosWithTrip(photos, tripData);
+      console.log('Photo matching complete:', matches.length, 'matches found');
       setMatchedPhotos(matches);
       setProgress(100);
 
@@ -70,13 +86,15 @@ export function PhotoImport({ tripId, tripData, onPhotosMatched }: PhotoImportPr
 
       // Generate scrapbook memories from matched photos
       const photoMemories = photoLocationService.generatePhotoMemories(matches);
+      console.log('Generated photo memories:', photoMemories.length);
       onPhotosMatched(photoMemories);
 
     } catch (error) {
       console.error('Photo import failed:', error);
+      console.error('Error details:', error.message, error.stack);
       toast({
         title: 'Import Failed',
-        description: error instanceof Error ? error.message : 'Failed to import photos',
+        description: error instanceof Error ? error.message : 'Failed to import photos. Please try again.',
         variant: 'destructive',
         duration: 6000,
       });
