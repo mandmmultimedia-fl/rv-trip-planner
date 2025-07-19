@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import SharedHeader from "@/components/shared-header";
+import { NewTripWizard } from "@/components/new-trip-wizard";
 import type { Trip, TripListItem, InsertTripListItem } from "@shared/schema";
 
 const TRIP_ROLES = [
@@ -32,6 +33,7 @@ const STATUS_COLORS: Record<string, string> = {
 export default function MyTripsPage() {
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [isAddTripDialogOpen, setIsAddTripDialogOpen] = useState(false);
+  const [isNewTripWizardOpen, setIsNewTripWizardOpen] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -134,6 +136,11 @@ export default function MyTripsPage() {
     });
   };
 
+  const handleTripCreated = (tripId: number) => {
+    // Navigate to the newly created trip
+    setLocation(`/trip-planner?tripId=${tripId}`);
+  };
+
   const filteredTrips = userTrips?.filter(tripItem => {
     if (roleFilter === "all") return true;
     return tripItem.role === roleFilter;
@@ -177,11 +184,15 @@ export default function MyTripsPage() {
         </div>
         
         <div className="flex gap-2">
+          <Button onClick={() => setIsNewTripWizardOpen(true)} className="flex items-center gap-2">
+            <Plus className="h-4 w-4" />
+            Create New Trip
+          </Button>
           <Dialog open={isAddTripDialogOpen} onOpenChange={setIsAddTripDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="flex items-center gap-2">
+              <Button variant="outline" className="flex items-center gap-2">
                 <Plus className="h-4 w-4" />
-                Add Trip
+                Add Sample Trip
               </Button>
             </DialogTrigger>
             <DialogContent>
@@ -398,6 +409,13 @@ export default function MyTripsPage() {
         </div>
       )}
       </div>
+
+      {/* New Trip Wizard */}
+      <NewTripWizard
+        open={isNewTripWizardOpen}
+        onOpenChange={setIsNewTripWizardOpen}
+        onTripCreated={handleTripCreated}
+      />
     </div>
   );
 }
