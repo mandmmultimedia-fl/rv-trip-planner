@@ -345,7 +345,7 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] p-0 gap-0">
+      <DialogContent className="max-w-4xl max-h-[90vh] p-0 gap-0 overflow-hidden">
         {/* Fixed Header */}
         <div className="p-6 pb-4 border-b bg-white sticky top-0 z-10">
           <div className="flex items-center justify-between mb-4">
@@ -371,7 +371,14 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 pb-24" style={{ maxHeight: 'calc(90vh - 240px)' }}>
+        <div 
+          className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-6 pb-24 -webkit-overflow-scrolling-touch" 
+          style={{ 
+            maxHeight: 'calc(90vh - 240px)',
+            WebkitOverflowScrolling: 'touch',
+            overscrollBehavior: 'contain'
+          }}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep}
@@ -379,8 +386,11 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
+              style={{ minHeight: '100%' }}
             >
-              {currentStepData.content}
+              <div style={{ minHeight: 'max-content' }}>
+                {currentStepData.content}
+              </div>
             </motion.div>
           </AnimatePresence>
         </div>
