@@ -345,8 +345,8 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
+        <DialogHeader className="flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               {currentStepData.icon}
@@ -369,7 +369,7 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
           </div>
         </DialogHeader>
 
-        <div className="py-6">
+        <div className="flex-1 overflow-y-auto py-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep}
@@ -377,13 +377,16 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
+              className="h-full"
             >
-              {currentStepData.content}
+              <div className="min-h-full">
+                {currentStepData.content}
+              </div>
             </motion.div>
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center justify-between pt-6 border-t">
+        <div className="flex items-center justify-between pt-6 border-t flex-shrink-0">
           <Button
             variant="outline"
             onClick={prevStep}
