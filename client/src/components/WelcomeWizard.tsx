@@ -345,9 +345,10 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
-        <DialogHeader className="flex-shrink-0">
-          <div className="flex items-center justify-between">
+      <DialogContent className="max-w-4xl max-h-[90vh] p-0 gap-0">
+        {/* Fixed Header */}
+        <div className="p-6 pb-4 border-b bg-white sticky top-0 z-10">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-3">
               {currentStepData.icon}
               <div>
@@ -360,16 +361,17 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
             </Badge>
           </div>
           
-          <div className="pt-4">
+          <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm text-gray-600">Progress</span>
               <span className="text-sm font-semibold text-gray-900">{Math.round(progress)}%</span>
             </div>
             <Progress value={progress} className="h-2" />
           </div>
-        </DialogHeader>
+        </div>
 
-        <div className="flex-1 overflow-y-auto py-6">
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-6 py-6" style={{ maxHeight: 'calc(90vh - 200px)' }}>
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep}
@@ -377,52 +379,52 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
-              className="h-full"
             >
-              <div className="min-h-full">
-                {currentStepData.content}
-              </div>
+              {currentStepData.content}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center justify-between pt-6 border-t flex-shrink-0">
-          <Button
-            variant="outline"
-            onClick={prevStep}
-            disabled={currentStep === 0}
-            className="flex items-center space-x-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Previous</span>
-          </Button>
-          
-          <div className="flex space-x-2">
-            {steps.map((_, index) => (
-              <div
-                key={index}
-                className={`w-2 h-2 rounded-full transition-colors ${
-                  completedSteps.has(index)
-                    ? 'bg-green-500'
-                    : index === currentStep
-                    ? 'bg-blue-500'
-                    : 'bg-gray-300'
-                }`}
-              />
-            ))}
+        {/* Fixed Footer */}
+        <div className="p-6 pt-4 border-t bg-white sticky bottom-0">
+          <div className="flex items-center justify-between">
+            <Button
+              variant="outline"
+              onClick={prevStep}
+              disabled={currentStep === 0}
+              className="flex items-center space-x-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Previous</span>
+            </Button>
+            
+            <div className="flex space-x-2">
+              {steps.map((_, index) => (
+                <div
+                  key={index}
+                  className={`w-2 h-2 rounded-full transition-colors ${
+                    completedSteps.has(index)
+                      ? 'bg-green-500'
+                      : index === currentStep
+                      ? 'bg-blue-500'
+                      : 'bg-gray-300'
+                  }`}
+                />
+              ))}
+            </div>
+            
+            {currentStep === steps.length - 1 ? (
+              <Button onClick={handleComplete} className="flex items-center space-x-2 bg-green-600 hover:bg-green-700">
+                <CheckCircle className="w-4 h-4" />
+                <span>Get Started!</span>
+              </Button>
+            ) : (
+              <Button onClick={nextStep} className="flex items-center space-x-2">
+                <span>Next</span>
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            )}
           </div>
-          
-          {currentStep === steps.length - 1 ? (
-            <Button onClick={handleComplete} className="flex items-center space-x-2 bg-green-600 hover:bg-green-700">
-              <CheckCircle className="w-4 h-4" />
-              <span>Get Started!</span>
-            </Button>
-          ) : (
-            <Button onClick={nextStep} className="flex items-center space-x-2">
-              <span>Next</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          )}
         </div>
       </DialogContent>
     </Dialog>
