@@ -322,16 +322,25 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
     }
   ];
 
+  const scrollToTop = () => {
+    const scrollContainer = document.querySelector('[data-scroll-container]');
+    if (scrollContainer) {
+      scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const nextStep = () => {
     setCompletedSteps(prev => new Set([...Array.from(prev), currentStep]));
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
+      setTimeout(scrollToTop, 100); // Reset scroll position after step change
     }
   };
 
   const prevStep = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
+      setTimeout(scrollToTop, 100); // Reset scroll position after step change
     }
   };
 
@@ -371,24 +380,29 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
         </div>
 
         {/* Scrollable Content */}
-        <div 
-          className="flex-1 overflow-auto p-6"
-          style={{ 
-            WebkitOverflowScrolling: 'touch',
-            touchAction: 'pan-y'
-          }}
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentStep}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              {currentStepData.content}
-            </motion.div>
-          </AnimatePresence>
+        <div className="flex-1 relative">
+          <div 
+            data-scroll-container
+            className="absolute inset-0 overflow-y-scroll overflow-x-hidden p-6 pb-0"
+            style={{ 
+              WebkitOverflowScrolling: 'touch',
+              touchAction: 'manipulation',
+              scrollBehavior: 'smooth'
+            }}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentStep}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.3 }}
+                className="min-h-full pb-6"
+              >
+                {currentStepData.content}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Fixed Footer */}
