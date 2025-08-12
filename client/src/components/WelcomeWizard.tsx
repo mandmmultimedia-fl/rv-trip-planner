@@ -345,9 +345,9 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] p-0 gap-0 overflow-hidden">
+      <DialogContent className="max-w-4xl h-[90vh] p-0 gap-0 flex flex-col">
         {/* Fixed Header */}
-        <div className="p-6 pb-4 border-b bg-white sticky top-0 z-10">
+        <div className="flex-shrink-0 p-6 pb-4 border-b bg-white">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-3">
               {currentStepData.icon}
@@ -372,11 +372,10 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
 
         {/* Scrollable Content */}
         <div 
-          className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-6 pb-24 -webkit-overflow-scrolling-touch" 
+          className="flex-1 overflow-auto p-6"
           style={{ 
-            maxHeight: 'calc(90vh - 240px)',
             WebkitOverflowScrolling: 'touch',
-            overscrollBehavior: 'contain'
+            touchAction: 'pan-y'
           }}
         >
           <AnimatePresence mode="wait">
@@ -386,17 +385,14 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
-              style={{ minHeight: '100%' }}
             >
-              <div style={{ minHeight: 'max-content' }}>
-                {currentStepData.content}
-              </div>
+              {currentStepData.content}
             </motion.div>
           </AnimatePresence>
         </div>
 
         {/* Fixed Footer */}
-        <div className="p-6 pt-4 border-t bg-white">
+        <div className="flex-shrink-0 p-6 pt-4 border-t bg-white">
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
