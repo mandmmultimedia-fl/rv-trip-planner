@@ -371,7 +371,7 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-6" style={{ maxHeight: 'calc(90vh - 200px)' }}>
+        <div className="flex-1 overflow-y-auto px-6 py-6 pb-24" style={{ maxHeight: 'calc(90vh - 240px)' }}>
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep}
@@ -386,7 +386,7 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
         </div>
 
         {/* Fixed Footer */}
-        <div className="p-6 pt-4 border-t bg-white sticky bottom-0">
+        <div className="p-6 pt-4 border-t bg-white">
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
