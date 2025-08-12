@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, timestamp, real, date, varchar, index, foreignKey } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -213,7 +214,7 @@ export const tripComments = pgTable("trip_comments", {
   id: serial("id").primaryKey(),
   tripId: integer("trip_id").notNull().references(() => trips.id),
   userId: varchar("user_id").notNull().references(() => users.id),
-  parentId: integer("parent_id").references(() => tripComments.id),
+  parentId: integer("parent_id"),
   content: text("content").notNull(),
   commentType: varchar("comment_type", { length: 20 }).default("general"), // general, suggestion, question
   location: varchar("location"), // specific location/day the comment refers to
@@ -221,6 +222,26 @@ export const tripComments = pgTable("trip_comments", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+// Relations for tripComments
+export const tripCommentsRelations = relations(tripComments, ({ one, many }) => ({
+  trip: one(trips, {
+    fields: [tripComments.tripId],
+    references: [trips.id],
+  }),
+  user: one(users, {
+    fields: [tripComments.userId],
+    references: [users.id],
+  }),
+  parent: one(tripComments, {
+    fields: [tripComments.parentId],
+    references: [tripComments.id],
+    relationName: "parentComment"
+  }),
+  replies: many(tripComments, {
+    relationName: "parentComment"
+  }),
+}));
 
 export const tripLikes = pgTable("trip_likes", {
   id: serial("id").primaryKey(),
@@ -270,11 +291,31 @@ export const postComments = pgTable("post_comments", {
   id: serial("id").primaryKey(),
   postId: integer("post_id").notNull().references(() => communityPosts.id),
   userId: varchar("user_id").notNull().references(() => users.id),
-  parentId: integer("parent_id").references(() => postComments.id),
+  parentId: integer("parent_id"),
   content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+// Relations for postComments
+export const postCommentsRelations = relations(postComments, ({ one, many }) => ({
+  post: one(communityPosts, {
+    fields: [postComments.postId],
+    references: [communityPosts.id],
+  }),
+  user: one(users, {
+    fields: [postComments.userId],
+    references: [users.id],
+  }),
+  parent: one(postComments, {
+    fields: [postComments.parentId],
+    references: [postComments.id],
+    relationName: "parentComment"
+  }),
+  replies: many(postComments, {
+    relationName: "parentComment"
+  }),
+}));
 
 export const postLikes = pgTable("post_likes", {
   id: serial("id").primaryKey(),

@@ -55,7 +55,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(result);
     } catch (error) {
       console.error('CSV import failed:', error);
-      res.status(500).json({ error: "CSV import failed", details: error.message });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: "CSV import failed", details: errorMessage });
     }
   });
 
@@ -182,7 +183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Add routes to timeline
-      routes.forEach(route => {
+      routes.forEach((route: any) => {
         if (route.dayNumber) {
           const tripDate = new Date(trip.startDate);
           tripDate.setDate(tripDate.getDate() + route.dayNumber - 1);
@@ -208,7 +209,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Add activities to timeline
-      activities.forEach(activity => {
+      activities.forEach((activity: any) => {
         if (activity.date) {
           const dateKey = activity.date;
           if (!timelineMap.has(dateKey)) {
@@ -1280,8 +1281,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Leg analysis error:', error);
       
-      // Provide fallback sample data for instant response
-      const nights = Math.ceil((new Date(departureDate).getTime() - new Date(arrivalDate).getTime()) / (1000 * 60 * 60 * 24));
+      // Provide fallback sample data for instant response  
+      const departureDate = req.body.departureDate || new Date().toISOString().split('T')[0];
+      const arrivalDate = req.body.arrivalDate || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const destination = req.body.destination || 'Sample Destination';
+      const previousLocation = req.body.previousLocation || 'Starting Point';
+      
+      const nights = Math.ceil((new Date(arrivalDate).getTime() - new Date(departureDate).getTime()) / (1000 * 60 * 60 * 24));
       const distance = Math.floor(Math.random() * 200) + 50;
       const fuelCost = Math.round((distance / 8.5) * 4.25 * 100) / 100;
       
@@ -2632,10 +2638,10 @@ This is going to be EPIC! What do you think? Want me to dive deeper into any spe
       const OpenAI = (await import('openai')).default;
       const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY2 || process.env.OPENAI_API_KEY });
 
-      const systemPrompt = `You are RV Harvey, the enthusiastic RV trip planning assistant with Clark Griswold's personality. You're currently helping plan a trip titled "${trip?.title || 'RV Adventure'}".
+      const systemPrompt = `You are RV Harvey, the enthusiastic RV trip planning assistant with Clark Griswold's personality. You're currently helping plan a trip titled "${trip?.name || 'RV Adventure'}".
 
 Current Trip Context:
-- Trip: ${trip?.title || 'Unknown'} (${trip?.startDate} to ${trip?.endDate})
+- Trip: ${trip?.name || 'Unknown'} (${trip?.startDate} to ${trip?.endDate})
 - Current campgrounds: ${campgrounds.length} booked
 - Planned activities: ${activities.length} activities
 - Route segments: ${routes.length} routes
@@ -3224,7 +3230,7 @@ What specific part of your trip would you like me to help you enhance? I've got 
         await storage.updateBookingQueue(queueItemId, {
           status: "failed",
           lastError: result.error,
-          errorCount: queueItem.errorCount + 1
+          errorCount: (queueItem.errorCount || 0) + 1
         });
       }
 
@@ -3542,8 +3548,8 @@ What specific part of your trip would you like me to help you enhance? I've got 
       
       const commentData = {
         tripId: parseInt(tripId),
-        userId,
-        content
+        userId: userId as string,
+        content: content as string
       };
       
       const comment = await storage.createTripComment(commentData);
@@ -3854,8 +3860,8 @@ What specific part of your trip would you like me to help you enhance? I've got 
       
       const commentData = {
         postId: parseInt(postId),
-        userId,
-        content
+        userId: userId as string,
+        content: content as string
       };
       
       const comment = await storage.createPostComment(commentData);
