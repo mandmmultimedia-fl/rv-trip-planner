@@ -7,6 +7,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { FloatingRVHarvey } from "@/components/floating-rv-harvey";
 import { TripsSelector } from "@/components/trips-selector";
 import { TripContext } from "@/services/ai-assistant";
+import { WelcomeWizard } from "@/components/WelcomeWizard";
+import { useWelcomeWizard } from "@/hooks/useWelcomeWizard";
 import TripPlanner from "@/pages/trip-planner";
 import SavedPlacesPage from "@/pages/saved-places";
 import ProfilePage from "@/pages/profile";
@@ -20,6 +22,9 @@ function AppWithChatbot() {
   const [match, params] = useRoute("/trip/:id");
   const [currentTripId, setCurrentTripId] = useState(2);
   const tripId = params?.id || String(currentTripId); // Use selected trip or URL param
+  
+  // Welcome wizard state
+  const { showWelcome, isLoading, completeWelcome, skipWelcome } = useWelcomeWizard();
 
   // Fetch trip data for chatbot context (always fetch default trip for RV Harvey)
   const { data: trip } = useQuery({
@@ -76,6 +81,13 @@ function AppWithChatbot() {
 
   return (
     <>
+      {/* Welcome Wizard */}
+      <WelcomeWizard 
+        isOpen={showWelcome && !isLoading}
+        onComplete={completeWelcome}
+        onClose={skipWelcome}
+      />
+      
       <div className="container mx-auto px-4 py-4">
         <TripsSelector 
           currentTripId={currentTripId}

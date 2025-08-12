@@ -15,7 +15,7 @@ Preferred communication style: Simple, everyday language.
 - **UI Framework**: Radix UI components with shadcn/ui design system
 - **Styling**: Tailwind CSS with custom RV-themed color palette
 - **Build Tool**: Vite
-- **UI/UX Decisions**: Unified design system for consistency across 6 main tabs and sub-tabs, including a forest green theme, consistent typography, responsive grid system, and mobile optimization. All sub-tabs maintain a consistent design with active tabs showing a green background and white text. A modern floating chatbot interface for RV Harvey is available universally.
+- **UI/UX Decisions**: Unified design system for consistency across 6 main tabs and sub-tabs, including a forest green theme, consistent typography, responsive grid system, and mobile optimization. All sub-tabs maintain a consistent design with active tabs showing a green background and white text. A modern floating chatbot interface for RV Harvey is available universally. **NEW**: Interactive welcome screen wizard with 5-step onboarding flow that introduces RV Harvey AI capabilities, explains app features, and guides users through their first trip planning experience.
 
 ### Backend
 - **Runtime**: Node.js with Express.js

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Calendar, MapPin } from 'lucide-react';
+import { WelcomeButton } from './WelcomeButton';
 
 interface Trip {
   id: number;
@@ -62,10 +63,13 @@ export function TripsSelector({ currentTripId, onTripSelect, onNewTrip }: TripsS
             <MapPin className="h-5 w-5" />
             Trip Selection
           </span>
-          <Button onClick={onNewTrip} size="sm" variant="outline">
-            <Plus className="h-4 w-4 mr-1" />
-            New Trip
-          </Button>
+          <div className="flex items-center gap-2">
+            <WelcomeButton />
+            <Button onClick={onNewTrip} size="sm" variant="outline">
+              <Plus className="h-4 w-4 mr-1" />
+              New Trip
+            </Button>
+          </div>
         </CardTitle>
       </CardHeader>
       <CardContent>
