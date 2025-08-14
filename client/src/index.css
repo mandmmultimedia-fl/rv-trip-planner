@@ -788,25 +788,30 @@
   position: relative;
 }
 
-/* Mobile-specific dialog improvements */
-@media (max-width: 768px) {
+/* Mobile-specific wizard dialog improvements */
+@media (max-width: 640px) {
   [data-radix-dialog-content] {
-    height: calc(100vh - 2rem) !important;
-    max-height: calc(100vh - 2rem) !important;
-    margin: 1rem !important;
     position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) !important;
+    top: 1rem !important;
+    left: 1rem !important;
+    right: 1rem !important;
+    bottom: 1rem !important;
+    width: calc(100vw - 2rem) !important;
+    height: calc(100vh - 2rem) !important;
+    max-height: none !important;
+    max-width: none !important;
+    transform: none !important;
+    margin: 0 !important;
   }
 }
 
-/* iOS Safari specific fixes */
+/* iOS Safari safe area handling */
 @supports (-webkit-touch-callout: none) {
-  @media (max-width: 768px) {
+  @media (max-width: 640px) {
     [data-radix-dialog-content] {
-      height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem) !important;
-      max-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem) !important;
+      top: max(1rem, env(safe-area-inset-top)) !important;
+      bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+      height: calc(100vh - max(2rem, env(safe-area-inset-top) + env(safe-area-inset-bottom))) !important;
     }
   }
 }

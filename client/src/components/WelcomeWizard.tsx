@@ -325,7 +325,7 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
   const scrollToTop = () => {
     const scrollContainer = document.querySelector('[data-scroll-container]');
     if (scrollContainer) {
-      scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollContainer.scrollTop = 0;
     }
   };
 
@@ -354,7 +354,7 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl h-[85vh] max-h-[650px] min-h-[500px] sm:h-[85vh] sm:max-h-[600px] p-0 gap-0 flex flex-col">
+      <DialogContent className="max-w-4xl w-[calc(100vw-2rem)] h-[calc(100vh-2rem)] max-h-none sm:h-[85vh] sm:max-h-[600px] sm:w-full p-0 gap-0 flex flex-col fixed inset-4 sm:inset-auto sm:relative">
         {/* Fixed Header */}
         <div className="flex-shrink-0 p-6 pb-4 border-b bg-white">
           <div className="flex items-center justify-between mb-4">
@@ -380,36 +380,21 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 relative min-h-0">
-          <div 
-            data-scroll-container
-            className="absolute inset-0 overflow-y-auto overflow-x-hidden p-6 pb-0"
-            style={{ 
-              WebkitOverflowScrolling: 'touch',
-              touchAction: 'pan-y',
-              scrollBehavior: 'smooth',
-              overscrollBehavior: 'contain',
-              scrollbarWidth: 'none',
-              msOverflowStyle: 'none',
-              scrollPadding: '20px'
-            }}
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentStep}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.3 }}
-                className="pb-6"
-                style={{ minHeight: 'calc(100% + 1px)' }}
-              >
-                {currentStepData.content}
-                {/* Extra space to prevent bottom scroll lock */}
-                <div style={{ height: '80px' }} />
-              </motion.div>
-            </AnimatePresence>
-          </div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6" data-scroll-container>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentStep}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+              className="py-6"
+            >
+              {currentStepData.content}
+              {/* Extra space to ensure footer buttons are always accessible */}
+              <div className="h-20" />
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Fixed Footer */}
