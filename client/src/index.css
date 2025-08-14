@@ -771,3 +771,19 @@
     @apply text-sm text-muted-foreground leading-relaxed;
   }
 }
+
+/* Mobile scroll container fixes for wizard */
+[data-scroll-container]::-webkit-scrollbar {
+  display: none;
+}
+
+[data-scroll-container] {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  /* Prevent scroll boundary lock on mobile */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  /* Add momentum and prevent stuck scrolling */
+  scroll-padding: 20px;
+  position: relative;
+}

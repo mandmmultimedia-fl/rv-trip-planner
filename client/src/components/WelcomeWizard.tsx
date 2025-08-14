@@ -386,8 +386,11 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
             className="absolute inset-0 overflow-y-scroll overflow-x-hidden p-6 pb-0"
             style={{ 
               WebkitOverflowScrolling: 'touch',
-              touchAction: 'manipulation',
-              scrollBehavior: 'smooth'
+              touchAction: 'pan-y',
+              scrollBehavior: 'smooth',
+              overscrollBehavior: 'contain',
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none'
             }}
           >
             <AnimatePresence mode="wait">
@@ -397,9 +400,12 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3 }}
-                className="min-h-full pb-6"
+                className="pb-6"
+                style={{ minHeight: 'calc(100% + 1px)' }}
               >
                 {currentStepData.content}
+                {/* Extra space to prevent bottom scroll lock */}
+                <div style={{ height: '50px' }} />
               </motion.div>
             </AnimatePresence>
           </div>
