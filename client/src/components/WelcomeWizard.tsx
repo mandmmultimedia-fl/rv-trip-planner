@@ -59,7 +59,7 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <Card className="border-green-200 bg-green-50">
               <CardContent className="p-4">
                 <div className="flex items-start space-x-3">
@@ -354,9 +354,9 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl w-[calc(100vw-2rem)] h-[calc(100vh-2rem)] max-h-none sm:h-[85vh] sm:max-h-[600px] sm:w-full p-0 gap-0 flex flex-col fixed inset-4 sm:inset-auto sm:relative">
+      <DialogContent className="max-w-4xl w-[calc(100vw-1rem)] h-[calc(100vh-1rem)] max-h-none sm:h-[85vh] sm:max-h-[600px] sm:w-full p-0 gap-0 flex flex-col">
         {/* Fixed Header */}
-        <div className="flex-shrink-0 p-6 pb-4 border-b bg-white">
+        <div className="flex-shrink-0 p-3 sm:p-6 pb-3 sm:pb-4 border-b bg-white">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-3">
               {currentStepData.icon}
@@ -380,7 +380,7 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6" data-scroll-container>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-6" data-scroll-container>
           <AnimatePresence mode="wait">
             <motion.div
               key={currentStep}
@@ -388,17 +388,17 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
-              className="py-6"
+              className="py-4 sm:py-6"
             >
               {currentStepData.content}
               {/* Extra space to ensure footer buttons are always accessible */}
-              <div className="h-20" />
+              <div className="h-16 sm:h-20" />
             </motion.div>
           </AnimatePresence>
         </div>
 
         {/* Fixed Footer */}
-        <div className="flex-shrink-0 p-4 sm:p-6 pt-4 border-t bg-white">
+        <div className="flex-shrink-0 p-3 sm:p-6 pt-3 sm:pt-4 border-t bg-white">
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
