@@ -354,7 +354,7 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl h-[90vh] p-0 gap-0 flex flex-col">
+      <DialogContent className="max-w-4xl h-[85vh] max-h-[650px] min-h-[500px] sm:h-[85vh] sm:max-h-[600px] p-0 gap-0 flex flex-col">
         {/* Fixed Header */}
         <div className="flex-shrink-0 p-6 pb-4 border-b bg-white">
           <div className="flex items-center justify-between mb-4">
@@ -380,17 +380,18 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 relative">
+        <div className="flex-1 relative min-h-0">
           <div 
             data-scroll-container
-            className="absolute inset-0 overflow-y-scroll overflow-x-hidden p-6 pb-0"
+            className="absolute inset-0 overflow-y-auto overflow-x-hidden p-6 pb-0"
             style={{ 
               WebkitOverflowScrolling: 'touch',
               touchAction: 'pan-y',
               scrollBehavior: 'smooth',
               overscrollBehavior: 'contain',
               scrollbarWidth: 'none',
-              msOverflowStyle: 'none'
+              msOverflowStyle: 'none',
+              scrollPadding: '20px'
             }}
           >
             <AnimatePresence mode="wait">
@@ -405,14 +406,14 @@ export function WelcomeWizard({ isOpen, onComplete, onClose }: WelcomeWizardProp
               >
                 {currentStepData.content}
                 {/* Extra space to prevent bottom scroll lock */}
-                <div style={{ height: '50px' }} />
+                <div style={{ height: '80px' }} />
               </motion.div>
             </AnimatePresence>
           </div>
         </div>
 
         {/* Fixed Footer */}
-        <div className="flex-shrink-0 p-6 pt-4 border-t bg-white">
+        <div className="flex-shrink-0 p-4 sm:p-6 pt-4 border-t bg-white">
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
